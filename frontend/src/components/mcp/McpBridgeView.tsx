@@ -43,6 +43,7 @@ export const McpBridgeView: React.FC = () => {
         }, 250);
         let result;
         try {
+          if (!await bridge.agentRequest<boolean>('agent.connected', {})) active.abort();
           result = await handleAgentCall(call, connection.scope, active.signal);
         } catch {
           result = { status: 'failed', reason: 'The desktop could not complete the request. Check the session and framework.' };

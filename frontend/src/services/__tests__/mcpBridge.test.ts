@@ -48,6 +48,16 @@ describe('Desktop MCP session grant', () => {
       .toMatchObject({ status: 'blocked' });
   });
 
+  it('blocks exporting a saved literal authorization value to an agent', async () => {
+    const scope = apiSession('http://127.0.0.1:8732/health');
+    const payload = scope.session.ir.steps[0].apiPayload;
+    if (!payload) throw new Error('Expected an API request fixture');
+    payload.headers.Authorization = 'example credential used by the regression fixture';
+    vi.spyOn(bridge.sessionRepo, 'getById').mockResolvedValue(scope.session);
+    const call = { name: 'generate_runnable_test_script', arguments: { session_id: sessionId, framework: 'http' } };
+    expect(await handleAgentCall(call, scope, signal)).toMatchObject({ status: 'blocked' });
+  });
+
   it('returns measured results through the shared runner and rejects redirects', async () => {
     let requests = 0;
     let redirect = false;

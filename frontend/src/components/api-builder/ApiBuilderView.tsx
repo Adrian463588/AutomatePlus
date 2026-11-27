@@ -395,7 +395,11 @@ export const ApiBuilderView: React.FC = () => {
                 {headers.map((header, index) => (
                   <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
                     <label><span className="sr-only">Header name</span><input value={header.key} onChange={(event) => updateHeader(index, 'key', event.target.value)} className="field w-full font-mono" /></label>
-                    <label><span className="sr-only">Header value</span><input value={header.value} placeholder={header.secret ? 'Saved secret reference' : undefined} onChange={(event) => updateHeader(index, 'value', event.target.value)} className="field w-full font-mono" /></label>
+                    <label>
+                      <span className="sr-only">Header value</span>
+                      <input value={header.value} aria-describedby={header.secret ? `header-secret-${index}` : undefined} onChange={(event) => updateHeader(index, 'value', event.target.value)} className="field w-full font-mono" />
+                      {header.secret ? <span id={`header-secret-${index}`}>Saved secret reference</span> : null}
+                    </label>
                     <button type="button" onClick={() => setHeaders((items) => items.filter((_, itemIndex) => itemIndex !== index))} className="button-small bg-slate-800 hover:bg-rose-950 text-slate-400" aria-label={`Remove header ${index + 1}`}><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 ))}
