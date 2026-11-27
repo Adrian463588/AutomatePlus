@@ -47,6 +47,18 @@ impl AgentBridge {
             .join("mcp-server.mjs")
             .canonicalize()
             .map_err(|_| "The MCP entrypoint is missing from this installation.".to_owned())?;
+        let canonical_root = root.canonicalize().map_err(|error| error.to_string())?;
+        if !script.starts_with(canonical_root) || !script.is_file() {
+            return Err("The MCP entrypoint must be inside this installation.".to_owned());
+        }
+        let script = script
+            .to_str()
+            .ok_or("The MCP entrypoint path is not valid Unicode.")?;
+        // Windows canonical paths may carry a namespace prefix that Node's CLI rejects.
+        let entrypoint = script
+            .strip_prefix(r"\\?\")
+            .filter(|path| path.as_bytes().get(1) == Some(&b':'))
+            .unwrap_or(script);
         let listener =
             TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|error| error.to_string())?;
         listener
@@ -58,7 +70,7 @@ impl AgentBridge {
             token: token.to_owned(),
             active: None,
         };
-        Ok(json!({ "port": address.port(), "entrypoint": script }))
+        Ok(json!({ "port": address.port(), "entrypoint": entrypoint }))
     }
 
     fn poll(&mut self) -> Result<Value, String> {
@@ -166,6 +178,9 @@ mod tests {
         let config = bridge
             .open(&json!({ "token": token }), workspace)
             .expect("open");
+        let script = config["entrypoint"].as_str().expect("entrypoint");
+        assert!(!script.starts_with(r"\\?\"));
+        assert!(Path::new(script).is_file());
         let port = config["port"].as_u64().expect("port") as u16;
         let connect = || {
             let stream = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).expect("connect");
