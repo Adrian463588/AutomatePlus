@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Plus, Send, Server, Trash2, X } from 'lucide-react';
 import { MAX_API_UI_RESPONSE_BYTES } from '@automate-plus/contracts';
-import { ActionIR } from '@automate-plus/ir-schema';
+import { type ActionIR, type SecretRef } from '@automate-plus/ir-schema';
 import { ApiAssertionDraft, useAppStore } from '../../store/appStore.js';
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
@@ -10,6 +10,7 @@ type BuilderTab = 'body' | 'headers' | 'assertions' | 'extract';
 interface HeaderRow {
   key: string;
   value: string;
+  secret?: SecretRef;
 }
 
 interface ResponseSnapshot {
@@ -72,22 +73,26 @@ async function readResponseBodyBounded(response: Response): Promise<BoundedRespo
 const tabs: BuilderTab[] = ['body', 'headers', 'assertions', 'extract'];
 
 export const ApiBuilderView: React.FC = () => {
-  const { activeSession, saveApiRequest, setFeedback } = useAppStore();
+  const { activeSession: selectedSession, saveApiRequest, setFeedback } = useAppStore();
+  const activeSession = selectedSession?.platform === 'api' ? selectedSession : undefined;
   const [method, setMethod] = useState<HttpMethod>('GET');
   const [url, setUrl] = useState('');
   const [headers, setHeaders] = useState<HeaderRow[]>([]);
   const [bodyContent, setBodyContent] = useState('');
+  const [bodyEdited, setBodyEdited] = useState(false);
   const [activeTab, setActiveTab] = useState<BuilderTab>('body');
   const [assertions, setAssertions] = useState<ApiAssertionDraft[]>([]);
   const [extractions, setExtractions] = useState<Array<{ variableName: string; jsonPath: string }>>([]);
   const [lastResponse, setLastResponse] = useState<ResponseSnapshot>();
   const [requestError, setRequestError] = useState<string>();
   const [isSending, setIsSending] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const activeRequestRef = useRef<AbortController>();
 
   useEffect(() => () => activeRequestRef.current?.abort(), []);
 
   useEffect(() => {
+    setBodyEdited(false);
     const request = [...(activeSession?.ir.steps ?? [])]
       .reverse()
       .find((step) => step.action === 'httpRequest' && step.apiPayload);
@@ -108,10 +113,11 @@ export const ApiBuilderView: React.FC = () => {
       Object.entries(request.apiPayload.headers).map(([key, value]) => ({
         key,
         value: typeof value === 'string' ? value : '',
+        secret: typeof value === 'string' ? undefined : value,
       })),
     );
     setBodyContent(typeof request.apiPayload.bodyContent === 'string' ? request.apiPayload.bodyContent : '');
-    setExtractions(request.apiPayload.extractedVariables);
+    setExtractions(request.apiPayload.extractedVariables ?? []);
     const requestIndex = (activeSession?.ir.steps ?? []).reduce(
       (index, step, stepIndex) => step.action === 'httpRequest' && step.apiPayload ? stepIndex : index,
       -1,
@@ -133,7 +139,9 @@ export const ApiBuilderView: React.FC = () => {
 
   const updateHeader = (index: number, field: keyof HeaderRow, value: string) => {
     setHeaders((items) =>
-      items.map((item, itemIndex) => (itemIndex === index ? { ...item, [field]: value } : item)),
+      items.map((item, itemIndex) => (itemIndex === index
+        ? { ...item, [field]: value, secret: field === 'value' ? undefined : item.secret }
+        : item)),
     );
   };
 
@@ -151,7 +159,8 @@ export const ApiBuilderView: React.FC = () => {
   const addExtraction = () => setExtractions((items) => [...items, { variableName: '', jsonPath: '' }]);
   const cancelRequest = () => activeRequestRef.current?.abort();
 
-  const handleSend = async () => {
+  const handleRequest = async (send: boolean) => {
+    if (isSaving || isSending) return;
     if (!activeSession || activeSession.platform !== 'api') {
       setFeedback({ kind: 'blocked', message: 'Create and select an API session first.' });
       return;
@@ -166,6 +175,9 @@ export const ApiBuilderView: React.FC = () => {
     let parsedUrl: URL;
     try {
       parsedUrl = new URL(url.trim());
+      if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
+        throw new Error('Use HTTP or HTTPS and keep credentials out of the URL.');
+      }
     } catch {
       setRequestError('The request URL is not valid.');
       setFeedback({ kind: 'error', message: 'Request blocked: invalid URL.' });
@@ -173,9 +185,11 @@ export const ApiBuilderView: React.FC = () => {
     }
 
     const cleanHeaders = Object.fromEntries(
-      headers.filter((header) => header.key.trim()).map((header) => [header.key.trim(), header.value]),
+      headers.filter((header) => header.key.trim()).map((header) => [header.key.trim(), header.secret ?? header.value]),
     );
-    const body = bodyContent.trim();
+    const previous = [...activeSession.ir.steps].reverse().find((step) => step.action === 'httpRequest')?.apiPayload;
+    const body = bodyEdited ? bodyContent.trim() : previous?.bodyContent ?? bodyContent.trim();
+    const queryParams = previous?.queryParams ?? {};
     const methodAllowsBody = !['GET', 'HEAD', 'OPTIONS'].includes(method);
 
     if (body && !methodAllowsBody) {
@@ -184,7 +198,7 @@ export const ApiBuilderView: React.FC = () => {
       return;
     }
 
-    if (body && methodAllowsBody) {
+    if (bodyEdited && typeof body === 'string' && body && methodAllowsBody) {
       try {
         JSON.parse(body);
       } catch {
@@ -211,8 +225,8 @@ export const ApiBuilderView: React.FC = () => {
         method,
         url: parsedUrl.toString(),
         headers: cleanHeaders,
-        queryParams: {},
-        bodyType: body ? 'json' : 'none',
+        queryParams,
+        bodyType: body ? (bodyEdited ? 'json' : previous?.bodyType ?? 'json') : 'none',
         ...(body ? { bodyContent: body } : {}),
         extractedVariables: extractions
           .filter((item) => item.variableName.trim() && item.jsonPath.trim())
@@ -223,8 +237,36 @@ export const ApiBuilderView: React.FC = () => {
       optional: false,
     };
 
-    setIsSending(true);
     setRequestError(undefined);
+    if (!send) {
+      setIsSaving(true);
+      try {
+        await saveApiRequest(request, validAssertions);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        setRequestError(`Could not save the request: ${message}`);
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
+    const previewHeaders = new Headers();
+    try {
+      for (const [key, value] of Object.entries(cleanHeaders)) {
+        if (typeof value !== 'string') throw new Error('The response preview requires a resolved header secret.');
+        previewHeaders.set(key, value);
+      }
+      for (const [key, value] of Object.entries(queryParams)) {
+        if (typeof value !== 'string') throw new Error('The response preview requires a resolved query secret.');
+        parsedUrl.searchParams.set(key, value);
+      }
+      if (typeof body !== 'string') throw new Error('The response preview requires a resolved body secret.');
+    } catch (error) {
+      setRequestError(error instanceof Error ? error.message : String(error));
+      return;
+    }
+    setIsSending(true);
     setLastResponse(undefined);
     setFeedback({ kind: 'pending', message: 'Sending the explicitly requested API request…' });
 
@@ -241,7 +283,7 @@ export const ApiBuilderView: React.FC = () => {
       const startedAt = performance.now();
       const response = await fetch(parsedUrl, {
         method,
-        headers: cleanHeaders,
+        headers: previewHeaders,
         body: body && methodAllowsBody ? body : undefined,
         signal: controller.signal,
       });
@@ -289,7 +331,11 @@ export const ApiBuilderView: React.FC = () => {
 
   return (
     <section className="api-panel flex-1 flex flex-col min-w-0 min-h-0 bg-slate-950/60 text-xs overflow-hidden border-r border-slate-800">
-      <div className="api-request-bar bg-slate-900 border-b border-slate-800 px-4 py-2 flex items-center gap-2">
+      <header className="sprint-workspace-header p-4">
+        <h1>API Builder</h1>
+        <p>{activeSession ? 'Compose a request, then save or send it.' : 'Create or select an API session to get started.'}</p>
+      </header>
+      <div className="api-request-bar bg-slate-900 border-b border-slate-800 px-4 py-2 flex flex-wrap items-center gap-2">
         <label className="field-inline shrink-0">
           <span className="sr-only">HTTP method</span>
           <select
@@ -302,19 +348,28 @@ export const ApiBuilderView: React.FC = () => {
             <option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
           </select>
         </label>
-        <label className="flex-1 min-w-0">
+        <label className="flex-1 min-w-36">
           <span className="sr-only">Request URL</span>
           <input id="api-request-url" name="url" type="url" value={url} onChange={(event) => setUrl(event.target.value)} className="field w-full font-mono" />
         </label>
         <button
           type="button"
-          onClick={isSending ? cancelRequest : () => void handleSend()}
-          disabled={!isSending && activeSession?.platform !== 'api'}
+          onClick={isSending ? cancelRequest : () => void handleRequest(true)}
+          disabled={isSaving || (!isSending && activeSession?.platform !== 'api')}
           title={isSending ? 'Cancel the active request' : activeSession?.platform === 'api' ? 'Send the user-provided request and persist its IR' : 'Select an API session first'}
           className="button-execute bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50"
         >
           {isSending ? <X className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5" />}
           {isSending ? 'Cancel request' : 'Send request'}
+        </button>
+        <button
+          type="button"
+          onClick={() => void handleRequest(false)}
+          disabled={isSending || isSaving || activeSession?.platform !== 'api'}
+          title={activeSession?.platform === 'api' ? 'Save the request and assertions without sending' : 'Select an API session first'}
+          className="button-muted disabled:opacity-50"
+        >
+          {isSaving ? 'Saving…' : 'Save request'}
         </button>
       </div>
 
@@ -331,7 +386,7 @@ export const ApiBuilderView: React.FC = () => {
           <div id={tabPanelId} role="tabpanel" aria-labelledby={`api-builder-tab-${activeTab}`} className="flex-1 p-3 overflow-auto bg-slate-950">
             {activeTab === 'body' && (
               <label className="block h-full text-slate-400">JSON body
-                <textarea id="api-json-body" name="body" value={bodyContent} onChange={(event) => setBodyContent(event.target.value)} className="field mt-1 w-full h-[calc(100%-1.5rem)] min-h-36 font-mono resize-none" />
+                <textarea id="api-json-body" name="body" value={bodyContent} onChange={(event) => { setBodyEdited(true); setBodyContent(event.target.value); }} className="field mt-1 w-full h-[calc(100%-1.5rem)] min-h-36 font-mono resize-none" />
               </label>
             )}
 
@@ -340,7 +395,7 @@ export const ApiBuilderView: React.FC = () => {
                 {headers.map((header, index) => (
                   <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
                     <label><span className="sr-only">Header name</span><input value={header.key} onChange={(event) => updateHeader(index, 'key', event.target.value)} className="field w-full font-mono" /></label>
-                    <label><span className="sr-only">Header value</span><input value={header.value} onChange={(event) => updateHeader(index, 'value', event.target.value)} className="field w-full font-mono" /></label>
+                    <label><span className="sr-only">Header value</span><input value={header.value} placeholder={header.secret ? 'Saved secret reference' : undefined} onChange={(event) => updateHeader(index, 'value', event.target.value)} className="field w-full font-mono" /></label>
                     <button type="button" onClick={() => setHeaders((items) => items.filter((_, itemIndex) => itemIndex !== index))} className="button-small bg-slate-800 hover:bg-rose-950 text-slate-400" aria-label={`Remove header ${index + 1}`}><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 ))}
@@ -350,7 +405,7 @@ export const ApiBuilderView: React.FC = () => {
 
             {activeTab === 'assertions' && (
               <div className="space-y-2">
-                <p className="text-slate-400">Assertions are saved as API assertion actions when the request is sent.</p>
+                <p className="text-slate-400">Save these assertions with the request, then use Run session to evaluate them.</p>
                 {assertions.map((assertion, index) => (
                   <div key={index} className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 items-center">
                     <select aria-label={`Assertion type ${index + 1}`} value={assertion.action} onChange={(event) => setAssertions((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, action: event.target.value as ApiAssertionDraft['action'] } : item))} className="field">

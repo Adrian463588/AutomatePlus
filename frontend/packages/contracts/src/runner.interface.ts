@@ -15,6 +15,7 @@ export interface RunOptions {
   maxVus?: number;
   headless?: boolean;
   environmentVariables?: Record<string, string>;
+  allowedApiOrigin?: string;
 }
 
 export interface RunLogEvent {

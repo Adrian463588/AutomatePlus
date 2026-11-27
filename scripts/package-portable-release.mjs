@@ -37,6 +37,7 @@ for (const [source, destination] of [
   ['Run-AutomatePlus.bat', 'Run-AutomatePlus.bat'],
   ['runtime-packs/catalog.json', 'runtime-packs/catalog.json'],
   ['runtime-packs/manifest.json', 'runtime-packs/manifest.json'],
+  ['scripts/mcp-server.mjs', 'scripts/mcp-server.mjs'],
   ['LICENSE', 'LICENSE'],
 ]) copyLocal(join(root, source), destination);
 // The preview intentionally does not copy arbitrary build resources or user data.
@@ -100,7 +101,7 @@ for (const dependency of cargo.packages) {
 }
 copyLocal(join(root, 'assets', 'licenses', 'manifest.json'), 'licenses/upstream-provenance.json');
 writeFileSync(join(stage, 'THIRD_PARTY_NOTICES.json'), JSON.stringify({ scope: 'Locked production Node dependencies and the Windows x64 normal Rust dependency tree', dependencies: notices }, null, 2) + '\n');
-writeFileSync(join(stage, 'SETUP.txt'), 'AutomatePlus ' + version + ' Windows x64 portable preview\n\nExtract the entire ZIP. Double-click Run-AutomatePlus.bat.\nThe native app does not require Node.js or Cargo to open.\nMicrosoft Edge WebView2 Runtime must already be installed.\nUse Runtime Manager to inspect local automation dependencies. Missing packs remain Blocked.\nNo startup download, installer, cloud login or automatic browser fallback.\n--doctor, --build-dev and --browser require the developer source checkout.\nThis preview is unsigned. Verify SHA256SUMS.txt and the download source.\n\nSource and history: https://github.com/Adrian463588/AutomatePlus/releases\n');
+writeFileSync(join(stage, 'SETUP.txt'), 'AutomatePlus ' + version + ' Windows x64 portable preview\n\nExtract the entire ZIP. Double-click Run-AutomatePlus.bat.\nThe native app does not require Node.js or Cargo to open.\nMicrosoft Edge WebView2 Runtime must already be installed.\nUse Runtime Manager to inspect local automation dependencies. Missing packs remain Blocked.\nFor MCP, use an installed local Node.js 22 or later, enable access in the running app, and copy its client configuration. The packaged entrypoint is scripts/mcp-server.mjs. Keep the MCP Integration screen open.\nNo startup download, installer, cloud login or automatic browser fallback.\n--doctor, --build-dev and --browser require the developer source checkout.\nThis preview is unsigned. Verify SHA256SUMS.txt and the download source.\n\nSource and history: https://github.com/Adrian463588/AutomatePlus/releases\n');
 
 function inventory(directory) {
   return readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((entry) => {
@@ -113,7 +114,7 @@ function inventory(directory) {
 const manifest = {
   schemaVersion: 1, product: 'AutomatePlus', version, architecture: 'win-x64',
   sourceRevision, distribution: 'portable-preview', buildReceipt: receipt,
-  prerequisites: ['Windows 10/11 x64', 'Installed Microsoft Edge WebView2 Runtime', 'Verified runtime packs for automation execution'],
+  prerequisites: ['Windows 10/11 x64', 'Installed Microsoft Edge WebView2 Runtime', 'Verified runtime packs for native automation execution', 'Local Node.js 22+ for the MCP stdio entrypoint'],
   files: inventory(stage),
 };
 writeFileSync(join(stage, 'release-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

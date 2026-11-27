@@ -1,7 +1,8 @@
 @echo off
-setlocal EnableExtensions EnableDelayedExpansion
+setlocal EnableExtensions DisableDelayedExpansion
 
 set "AUTOMATEPLUS_ROOT=%~dp0"
+setlocal EnableDelayedExpansion
 if "!AUTOMATEPLUS_ROOT:~-1!"=="\" set "AUTOMATEPLUS_ROOT=!AUTOMATEPLUS_ROOT:~0,-1!"
 set "NO_PAUSE=0"
 set "MODE=native"

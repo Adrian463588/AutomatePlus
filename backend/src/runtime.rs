@@ -146,14 +146,10 @@ impl RuntimeManager {
         }
     }
 
-    fn catalog(&self) -> Result<RuntimeCatalog, String> {
+    pub(crate) fn bundled_catalog(workspace: &Path) -> Result<RuntimeCatalog, String> {
         let candidates = [
-            self.state
-                .workspace
-                .join("runtime-packs")
-                .join("catalog.json"),
-            self.state
-                .workspace
+            workspace.join("runtime-packs").join("catalog.json"),
+            workspace
                 .join("resources")
                 .join("runtime-packs")
                 .join("catalog.json"),
@@ -176,17 +172,25 @@ impl RuntimeManager {
         RuntimeCatalog::load(path)
     }
 
+    fn catalog(&self) -> Result<RuntimeCatalog, String> {
+        Self::bundled_catalog(&self.state.workspace)
+    }
+
     fn catalog_list(&self) -> Result<Value, String> {
         let catalog = self.catalog()?;
         Ok(json!({"protocolVersion": PROTOCOL_VERSION, "entries": catalog.entries}))
     }
 
-    fn selected_root(&self) -> PathBuf {
+    pub fn configured_root(&self) -> Option<PathBuf> {
         self.state
             .selected_root
             .lock()
             .ok()
             .and_then(|guard| guard.clone())
+    }
+
+    fn selected_root(&self) -> PathBuf {
+        self.configured_root()
             .unwrap_or_else(|| self.state.workspace.join("runtime-packs"))
     }
 
@@ -211,10 +215,14 @@ impl RuntimeManager {
         let canonical = path
             .canonicalize()
             .map_err(|error| format!("Unable to canonicalize selected runtime root: {error}"))?;
-        if let Ok(mut guard) = self.state.selected_root.lock() {
-            *guard = Some(canonical.clone());
-        }
         self.persist_selected_root(&canonical)?;
+        let mut guard = self
+            .state
+            .selected_root
+            .lock()
+            .map_err(|_| "Runtime selection is unavailable.".to_owned())?;
+        *guard = Some(canonical);
+        drop(guard);
         self.roots_scan()
     }
 
@@ -789,9 +797,11 @@ impl RuntimeManager {
         }
         let root = self.selected_root();
         fs::create_dir_all(&root).map_err(|error| error.to_string())?;
-        let staging = root
-            .join(".staging")
-            .join(format!("import-{}", now_nanos()));
+        let staging_parent = root.join(".staging");
+        if !is_inside(&root, &staging_parent) {
+            return Err("Runtime staging directory is outside the selected root.".to_owned());
+        }
+        let staging = staging_parent.join(format!("import-{}", now_nanos()));
         fs::create_dir_all(&staging).map_err(|error| error.to_string())?;
         let import_result = (|| -> Result<Value, String> {
             if source.is_dir() {
@@ -821,7 +831,6 @@ impl RuntimeManager {
                 return Err("Imported manifest contains no runtime packs.".to_owned());
             }
             let catalog = self.catalog()?;
-            let imported: Vec<RuntimeInstalledPack> = Vec::new();
             let mut needs_review = Vec::new();
             for pack in packs {
                 let Some(id) = pack_id(&pack) else {
@@ -842,6 +851,24 @@ impl RuntimeManager {
                     needs_review.push(json!({"id": id, "reason": "imported executable is missing or outside archive"}));
                     continue;
                 }
+                let mut imported_pack = pack.clone();
+                imported_pack["verified"] = Value::Bool(false);
+                imported_pack["healthStatus"] = Value::String("NeedsReview".to_owned());
+                let Some(mut record) = inspect_manifest_pack(&staging, &imported_pack, &catalog)
+                else {
+                    needs_review
+                        .push(json!({"id": id, "reason": "imported pack metadata is incomplete"}));
+                    continue;
+                };
+                if record.architecture != TARGET_ARCHITECTURE
+                    || !pack
+                        .get("sha256")
+                        .and_then(Value::as_str)
+                        .is_some_and(|expected| expected.eq_ignore_ascii_case(&record.sha256))
+                {
+                    needs_review.push(json!({"id": id, "reason": "imported executable checksum or architecture does not match"}));
+                    continue;
+                }
                 let target_file = root.join(path_text);
                 if target_file.exists() {
                     needs_review.push(
@@ -849,26 +876,61 @@ impl RuntimeManager {
                     );
                     continue;
                 }
-                if let Some(parent) = target_file.parent() {
-                    fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+                let parent = target_file
+                    .parent()
+                    .ok_or("Runtime import destination has no parent.")?;
+                let ancestor = parent
+                    .ancestors()
+                    .find(|path| path.exists())
+                    .ok_or("Runtime import root is unavailable.")?;
+                if !is_inside(&root, ancestor) {
+                    needs_review.push(json!({"id": id, "reason": "import destination is outside the selected root"}));
+                    continue;
                 }
-                fs::copy(&source_file, &target_file).map_err(|error| error.to_string())?;
-                let mut imported_pack = pack;
-                imported_pack["verified"] = Value::Bool(false);
-                imported_pack["healthStatus"] = Value::String("NeedsReview".to_owned());
-                if let Some(record) = inspect_manifest_pack(&root, &imported_pack, &catalog) {
-                    let _manifest_guard = self
-                        .state
-                        .manifest_write
-                        .lock()
-                        .map_err(|_| "Runtime manifest writer is unavailable.".to_owned())?;
-                    append_imported_manifest_pack(&root, &imported_pack)?;
-                    needs_review
-                        .push(serde_json::to_value(record).unwrap_or_else(|_| json!({"id": id})));
+                let _manifest_guard = self
+                    .state
+                    .manifest_write
+                    .lock()
+                    .map_err(|_| "Runtime manifest writer is unavailable.".to_owned())?;
+                if read_manifest(&root)
+                    .as_ref()
+                    .and_then(|manifest| manifest["packs"].as_array())
+                    .is_some_and(|records| {
+                        records
+                            .iter()
+                            .any(|record| pack_id(record).as_deref() == Some(id.as_str()))
+                    })
+                {
+                    needs_review.push(json!({"id": id, "reason": "a pack with this ID is already recorded in the selected root"}));
+                    continue;
                 }
+                fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+                if !is_inside(&root, &target_file) {
+                    return Err(
+                        "Runtime import destination is outside the selected root.".to_owned()
+                    );
+                }
+                let mut verified_source =
+                    File::open(&source_file).map_err(|error| error.to_string())?;
+                let mut destination = fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&target_file)
+                    .map_err(|error| error.to_string())?;
+                let copy_result = std::io::copy(&mut verified_source, &mut destination);
+                drop(destination);
+                if let Err(error) = copy_result
+                    .map_err(|error| error.to_string())
+                    .and_then(|_| append_imported_manifest_pack(&root, &imported_pack))
+                {
+                    let _ = fs::remove_file(&target_file);
+                    return Err(error);
+                }
+                record.root_path = root.to_string_lossy().into_owned();
+                needs_review.push(serde_json::to_value(record).map_err(|error| error.to_string())?);
             }
             Ok(
-                json!({"protocolVersion": PROTOCOL_VERSION, "imported": imported, "needsReview": needs_review}),
+                json!({"protocolVersion": PROTOCOL_VERSION, "imported": [], "needsReview": needs_review}),
             )
         })();
         let _ = fs::remove_dir_all(&staging);
@@ -1295,7 +1357,7 @@ fn read_manifest(root: &Path) -> Option<Value> {
     serde_json::from_str(&read_bounded_metadata(&root.join("manifest.json")).ok()?).ok()
 }
 
-fn load_selected_root(workspace: &Path) -> Option<PathBuf> {
+pub(crate) fn load_selected_root(workspace: &Path) -> Option<PathBuf> {
     let database = workspace
         .join(".automate-plus")
         .join("automate-plus.sqlite");

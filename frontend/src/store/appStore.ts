@@ -14,11 +14,12 @@ import {
 } from '@automate-plus/contracts';
 import {
   bridge,
+  MAX_FUNCTIONAL_ITERATIONS,
   NativeIpcError,
   type RuntimePreflightSummary,
 } from '../services/desktopBridge.js';
 
-export type ActiveTab = 'visual' | 'api_builder' | 'device_farm' | 'runtime' | 'mcp';
+export type ActiveTab = 'visual' | 'android' | 'api_builder' | 'device_farm' | 'runtime' | 'mcp' | 'results';
 export type FeedbackKind = 'idle' | 'pending' | 'success' | 'error' | 'blocked' | 'cancelled';
 
 export interface UiFeedback {
@@ -121,6 +122,20 @@ interface AppState {
   setActiveTab: (tab: ActiveTab) => void;
 }
 
+const selectionKey = 'automateplus.desktop.active-session';
+
+function editorTab(platform?: SessionRecord['platform']): ActiveTab {
+  return platform === 'api' ? 'api_builder' : platform === 'android' ? 'android' : 'visual';
+}
+
+function rememberSelection(projectId: string, sessionId = ''): void {
+  try {
+    globalThis.localStorage?.setItem(selectionKey, projectId + '/' + sessionId);
+  } catch {
+    // The selection is optional. Project and session writes report their own failures.
+  }
+}
+
 const emptyFeedback: UiFeedback = { kind: 'idle', message: 'Waiting for a user action.' };
 
 const initialRuntimeHostState = bridge.getRuntimeHostState();
@@ -191,9 +206,10 @@ export const useAppStore = create<AppState>((set, get) => ({
         bridge.listDeviceProfiles(),
         bridge.listDeviceGroups(),
       ]);
-      const activeProject = projects[0];
+      const [projectId, sessionId] = (globalThis.localStorage?.getItem(selectionKey) ?? '').split('/');
+      const activeProject = projects.find((item) => item.id === projectId) ?? projects[0];
       const sessions = activeProject ? await bridge.sessionRepo.getByProjectId(activeProject.id) : [];
-      const activeSession = sessions[0];
+      const activeSession = sessions.find((item) => item.id === sessionId) ?? sessions[0];
       const defaultPrimary = deviceProfiles.find((device) => device.status === 'device')?.deviceId;
 
       set({
@@ -230,7 +246,7 @@ export const useAppStore = create<AppState>((set, get) => ({
                 missingPrerequisites: nativeHostStatus.missingPrerequisites,
               },
             },
-        activeTab: activeSession?.platform === 'api' ? 'api_builder' : 'visual',
+        activeTab: editorTab(activeSession?.platform),
         feedback: projects.length === 0
           ? { kind: 'blocked', message: 'Create a project to begin. No project or target is preloaded.' }
           : activeSession ? emptyFeedback : { kind: 'blocked', message: 'Create a session before recording, running, or generating.' },
@@ -390,6 +406,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ feedback: { kind: 'pending', message: 'Saving project metadata locally…' } });
     try {
       await bridge.projectRepo.save(project);
+      rememberSelection(project.id);
       set({ projects: [...get().projects, project], activeProject: project, sessions: [], activeSession: undefined,
         selectedFramework: '', selectedLanguage: '', generatedProject: undefined, selectedGeneratedFile: '', generatedCode: '', feedback: { kind: 'success', message: `Project “${project.name}” created.` } });
       return true;
@@ -411,8 +428,9 @@ export const useAppStore = create<AppState>((set, get) => ({
         targetConfig: {}, environmentVariables: {}, steps: [], createdAt: now, updatedAt: now }, createdAt: now, updatedAt: now };
     try {
       await bridge.sessionRepo.save(session);
+      rememberSelection(project.id, session.id);
       set({ sessions: [...get().sessions, session], activeSession: session, selectedFramework: '', selectedLanguage: '',
-        generatedProject: undefined, selectedGeneratedFile: '', generatedCode: '', activeTab: platform === 'api' ? 'api_builder' : 'visual',
+        generatedProject: undefined, selectedGeneratedFile: '', generatedCode: '', activeTab: editorTab(platform),
         feedback: { kind: 'success', message: `Session “${session.name}” created. Add a real target before running.` } });
     } catch (error) {
       set({ feedback: { kind: 'error', message: `Session could not be saved: ${error instanceof Error ? error.message : String(error)}` } });
@@ -420,17 +438,22 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   selectProject: async (projectId) => {
+    if (get().isRecording) return;
     const project = await bridge.projectRepo.getById(projectId); if (!project) return;
     const sessions = await bridge.sessionRepo.getByProjectId(projectId);
+    rememberSelection(projectId, sessions[0]?.id);
     set({ activeProject: project, sessions, activeSession: sessions[0], selectedFramework: '', selectedLanguage: '',
-      generatedProject: undefined, selectedGeneratedFile: '', generatedCode: '', generationError: undefined, activeTab: sessions[0]?.platform === 'api' ? 'api_builder' : 'visual',
+      generatedProject: undefined, selectedGeneratedFile: '', generatedCode: '', generationError: undefined, activeTab: editorTab(sessions[0]?.platform),
       feedback: sessions[0] ? emptyFeedback : { kind: 'blocked', message: 'Create a session before recording, running, or generating.' } });
   },
 
   selectSession: async (sessionId) => {
+    if (get().isRecording) return;
     const session = await bridge.sessionRepo.getById(sessionId); if (!session) return;
+    if (session.projectId !== get().activeProject?.id) return;
+    rememberSelection(session.projectId, session.id);
     set({ activeSession: session, selectedFramework: '', selectedLanguage: '', generatedProject: undefined, selectedGeneratedFile: '', generatedCode: '', generationError: undefined,
-      activeTab: session.platform === 'api' ? 'api_builder' : 'visual', feedback: emptyFeedback });
+      activeTab: editorTab(session.platform), feedback: emptyFeedback });
   },
 
   setActiveDevice: (deviceId) => set({ activeDevice: deviceId || undefined }),
@@ -530,14 +553,15 @@ export const useAppStore = create<AppState>((set, get) => ({
           : undefined,
       timeoutMs: 5000, timestamp: Date.now(), optional: false,
     }));
-    const apiBuilderStep = (step: ActionIR): boolean =>
-      (step.action === 'httpRequest' && Boolean(step.apiPayload)) || API_ASSERTION_ACTIONS.has(step.action);
-    const firstApiBuilderStepIndex = activeSession.ir.steps.findIndex(apiBuilderStep);
-    const replacementSteps = activeSession.ir.steps.flatMap((step, stepIndex) => {
-      if (stepIndex === firstApiBuilderStepIndex) return [request, ...assertionSteps];
-      return apiBuilderStep(step) ? [] : [step];
-    });
-    if (firstApiBuilderStepIndex < 0) replacementSteps.push(request, ...assertionSteps);
+    const previous = activeSession.ir.steps.reduce((index, step, current) => step.action === 'httpRequest' ? current : index, -1);
+    const replacementSteps = previous === -1
+      ? [...activeSession.ir.steps, request, ...assertionSteps]
+      : [
+          ...activeSession.ir.steps.slice(0, previous),
+          { ...request, id: activeSession.ir.steps[previous].id },
+          ...assertionSteps,
+          ...activeSession.ir.steps.slice(previous + 1).filter((step) => !API_ASSERTION_ACTIONS.has(step.action)),
+        ];
     const updatedSession: SessionRecord = {
       ...activeSession,
       ir: { ...activeSession.ir, steps: nextSteps(replacementSteps), updatedAt: Date.now() },
@@ -621,7 +645,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   runTest: async (mode) => {
-    const { activeSession, selectedFramework, selectedLanguage } = get();
+    const { activeSession, selectedFramework, selectedLanguage, isRunning } = get();
+    if (isRunning) return;
     if (!activeSession) { set({ feedback: { kind: 'blocked', message: 'Create and select a session before running.' } }); return; }
     if (activeSession.ir.steps.length === 0) { set({ feedback: { kind: 'blocked', message: 'Add at least one user-created action before running.' } }); return; }
     if (mode === 'native' && (!selectedFramework || !selectedLanguage)) { set({ feedback: { kind: 'blocked', message: 'Select a registered framework and language before a native run.' } }); return; }
@@ -635,8 +660,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   runLooping: async (iterations) => {
-    const { activeSession } = get();
-    if (!activeSession || !Number.isInteger(iterations) || iterations < 1) { set({ feedback: { kind: 'blocked', message: 'A session and a positive loop count are required.' } }); return; }
+    const { activeSession, isRunning } = get();
+    if (isRunning) return;
+    if (!activeSession || !Number.isInteger(iterations) || iterations < 1 || iterations > MAX_FUNCTIONAL_ITERATIONS) {
+      set({ feedback: { kind: 'blocked', message: `Select a session and enter a loop count from 1 to ${MAX_FUNCTIONAL_ITERATIONS}.` } }); return;
+    }
     set({ isRunning: true, feedback: { kind: 'pending', message: 'Loop run requested…' } });
     const onLog = (event: RunLogEvent) => set((state) => appendRunLog(state.logs, event));
     try {
@@ -644,10 +672,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({
         isRunning: false,
         feedback: {
-          kind: summary.failedIterations === 0 ? 'success' : 'error',
-          message: summary.failedIterations === 0
-            ? `Loop completed: ${summary.successfulIterations}/${summary.totalIterations} iterations passed.`
-            : `Loop finished: ${summary.successfulIterations}/${summary.totalIterations} passed, ${summary.failedIterations} failed.`,
+          kind: summary.status === 'passed' ? 'success' : summary.status === 'blocked' ? 'blocked'
+            : summary.status === 'cancelled' ? 'cancelled' : 'error',
+          message: `Loop ${summary.status}: ${summary.successfulIterations}/${summary.totalIterations} iterations passed, ${summary.failedIterations} failed.`,
         },
       });
     } catch (error) {
@@ -656,7 +683,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   runK6Stress: async (targetRps, durationSec, maxVus) => {
-    const { activeSession } = get();
+    const { activeSession, isRunning } = get();
+    if (isRunning) return;
     if (!activeSession || activeSession.platform !== 'api' || !Number.isFinite(targetRps) || !Number.isFinite(durationSec) || targetRps <= 0 || durationSec <= 0 || (maxVus !== undefined && (!Number.isInteger(maxVus) || maxVus <= 0))) { set({ feedback: { kind: 'blocked', message: 'An API session and valid user-provided stress values are required.' } }); return; }
     set({ isRunning: true, feedback: { kind: 'pending', message: 'k6 run requested; no browser-side metrics will be synthesized.' } });
     const onLog = (event: RunLogEvent) => set((state) => appendRunLog(state.logs, event));
@@ -665,7 +693,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   runFarmTest: async (spec) => {
-    const { activeSession } = get();
+    const { activeSession, isRunning } = get();
+    if (isRunning) return;
     if (!activeSession) { set({ feedback: { kind: 'blocked', message: 'Create and select a session before launching a farm test.' } }); return; }
     if (activeSession.platform !== 'android') { set({ feedback: { kind: 'blocked', message: 'Farm replay requires an Android session.' } }); return; }
     if (activeSession.ir.steps.length === 0) { set({ feedback: { kind: 'blocked', message: 'Add at least one user-created action before launching farm replay.' } }); return; }
@@ -688,7 +717,6 @@ export const useAppStore = create<AppState>((set, get) => ({
         (progress) => {
           set({ lastFarmSummary: progress });
         },
-        get().deviceProfiles
       );
       set({
         lastFarmSummary: summary,
@@ -704,11 +732,24 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   cancelExecution: async () => {
-    await Promise.all([bridge.stopRecording(), bridge.cancelExecution()]);
-    set({ isRunning: false, feedback: { kind: 'cancelled', message: 'Cancellation requested.' } });
+    try {
+      await bridge.cancelExecution();
+      if (get().isRecording) await get().stopRecording();
+    } catch (error) {
+      set({ feedback: { kind: 'error', message: `Cancellation failed: ${error instanceof Error ? error.message : String(error)}` } });
+    }
   },
 
   clearLogs: () => set({ logs: [] }),
   setFeedback: (feedback) => set({ feedback }),
-  setActiveTab: (activeTab) => set({ activeTab }),
+  setActiveTab: (activeTab) => {
+    if (activeTab === 'visual' || activeTab === 'android' || activeTab === 'api_builder') {
+      const matched = get().sessions.find((item) => editorTab(item.platform) === activeTab);
+      if (matched && editorTab(get().activeSession?.platform) !== activeTab && !get().isRecording) {
+        void get().selectSession(matched.id);
+        return;
+      }
+    }
+    set({ activeTab });
+  },
 }));

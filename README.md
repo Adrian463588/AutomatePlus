@@ -36,6 +36,8 @@ bukan pengganti native host atau bukti physical-device acceptance.
    Recorder hanya tersedia ketika native recorder serta runtime-nya siap.
 4. **Generated code**: pilih framework, bahasa dan file; Copy/Export memakai hasil
    generator dari session tersebut, bukan template target simulasi.
+   Untuk API, **Save request** menyimpan request dan assertion secara lokal. **Run
+   session** menguji assertion, dan **Test Results** menampilkan hasil serta riwayat.
 5. **Runtime Manager**: scan, verify dan health-check dependency lokal. Download
    hanya setelah root dipilih, metadata resmi lengkap, license diterima dan mode
    online onboarding diaktifkan secara eksplisit.
@@ -46,6 +48,24 @@ Generator mencakup **27 kombinasi**: 13 Web, 9 Android, 5 API. Validasi parser/u
 bukan bukti semua generated project telah berjalan pada target fisik. Locator
 ranked/self-healing hanya menggunakan kandidat yang benar-benar tercatat, dibatasi
 jumlah retry, dan tidak mengubah kegagalan menjadi pass.
+
+## Sprint 3 dan MCP lokal
+
+Rilis publik tetap v1.7.1. Catatan kandidat lokal v1.8.0 dan setiap gate tersedia
+di [indeks Sprint 3](revisions/Sprint_03/00_INDEX.md).
+
+1. Jalankan aplikasi Windows, buat atau pilih session yang ingin dibagikan.
+2. Buka **MCP Integration** dan pilih **Enable agent access**.
+3. Salin konfigurasi ke client MCP lokal. Paket portable memuat
+   `scripts/mcp-server.mjs` dan client memerlukan Node.js 22 atau lebih baru.
+4. Gunakan **Session ID** pada layar sebagai `session_id` untuk generator, atau
+   `task_id` untuk `run_automation_task`. Biarkan **MCP Integration** terbuka.
+
+Generator memakai SessionIR yang tersimpan. Agent API dibatasi pada request
+GET/HEAD tersimpan ke satu fixture loopback. Live inspection, Web replay dan
+k6 dalam aplikasi menampilkan Blocked saat executor terverifikasi belum tersedia.
+Farm membutuhkan pack, target, dan perangkat authorized. Pilih **Revoke access**
+atau pindah layar untuk menutup koneksi. Konfigurasi berisi token sesi lokal.
 
 ## Live preview
 

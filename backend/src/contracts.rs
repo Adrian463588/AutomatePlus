@@ -108,20 +108,6 @@ pub struct PortReleaseArgs {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ProcessStartArgs {
-    pub executable: String,
-    #[serde(default)]
-    pub args: Vec<String>,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ProcessStopArgs {
-    pub process_id: u32,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct RecordingCommandArgs {
     #[serde(rename = "session")]
     pub session: Value,
@@ -432,6 +418,11 @@ impl NativeRequest {
             self.method.as_str(),
             "native.health"
                 | "native.capabilities"
+                | "agent.open"
+                | "agent.poll"
+                | "agent.finish"
+                | "agent.close"
+                | "agent.connected"
                 | "devices.discover"
                 | "device-groups.list"
                 | "device-groups.create"

@@ -82,7 +82,7 @@ async function verifyWorkbench(page, config) {
   check(await page.getByRole('button', { name: 'Downloads', exact: true }).evaluate((element) => element === document.activeElement), 'Release dialog restores trigger focus');
 
   const viewports = [[390, 844], [600, 900], [768, 1024], [840, 1024], [1024, 768], [1280, 800], [1440, 900]];
-  const views = ['Recorder', 'Runtime Manager', 'Device Farm', 'API Builder', 'MCP Agent Bridge'];
+  const views = ['Web automation', 'Android automation', 'Runtime Manager', 'Device Farm', 'API Builder', 'MCP Integration', 'Test Results'];
   const metrics = [];
   for (const [width, height] of viewports) {
     await page.setViewportSize({ width, height });
@@ -103,21 +103,21 @@ async function verifyWorkbench(page, config) {
       check(measurement.pageWidth <= width + 1, `${view} at ${width}px has no horizontal overflow`);
       check(measurement.smallControls.length === 0, `${view} at ${width}px: controls >=48px (${measurement.smallControls.join(', ')})`);
       check(measurement.unnamedButtons === 0 && measurement.tinyText === 0, `${view} at ${width}px: named controls and readable text`);
-      if (view === 'Recorder') {
+      if (view === 'Web automation') {
         const fields = await page.locator('.timeline-value input').evaluateAll((elements) => elements.every((element) => element.getBoundingClientRect().width >= 160));
         check(fields, `Timeline fields remain readable at ${width}px`);
       }
-      if (!['Recorder', 'API Builder'].includes(view)) check(measurement.layout === 'full-workspace', `${view} uses the full workspace at ${width}px`);
+      if (!['Web automation', 'Android automation', 'API Builder'].includes(view)) check(measurement.layout === 'full-workspace', `${view} uses the full workspace at ${width}px`);
       metrics.push({ view, width, height, ...measurement });
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole('button', { name: 'Recorder', exact: true }).click();
+  await page.getByRole('button', { name: 'Web automation', exact: true }).click();
   await page.screenshot({ path: '.automateplus/evidence/ui/workbench-desktop.png' });
   await page.getByRole('button', { name: 'Runtime Manager', exact: true }).click();
   await page.screenshot({ path: '.automateplus/evidence/ui/runtime-desktop.png' });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Recorder', exact: true }).click();
+  await page.getByRole('button', { name: 'Web automation', exact: true }).click();
   await page.screenshot({ path: '.automateplus/evidence/ui/workbench-mobile.png', fullPage: true });
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   await page.getByRole('button', { name: 'Downloads', exact: true }).focus();

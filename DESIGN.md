@@ -1,6 +1,6 @@
 # AutomatePlus System Design
 
-Version: 3.0.0
+Version: 3.1.0
 Status: Active implementation contract
 Desktop runtime: Tauri 2 + Rust on Windows x64
 Renderer and sidecar: React/TypeScript with local versioned IPC
@@ -56,6 +56,10 @@ Runtime-pack SHA-256 uses fixed-size streaming buffers in Rust and Node. Native 
 Topology: Browser migration shell or Tauri window → React renderer → desktopBridge and IPC 1.0 → Rust native host. The host owns SQLite, ADB with a leased serial, loopback Appium/UiAutomator2, device-bound scrcpy, checksum-verified packs, and process cleanup. The bridge also reaches the TypeScript sidecar for IR, selectors, and generators.
 
 The browser shell may persist user-created projects and sessions in browser storage for migration work, but it has no native authority. Tauri is the only release host.
+
+Projects, sessions, and functional API history use local WebView storage. The Rust host owns its SQLite device groups, device leases, and farm evidence. The MCP entrypoint keeps no parallel store. Its bounded NDJSON connection uses a per-grant token on IPv4 loopback and hands one call at a time through native IPC to the workbench. The workbench resolves the authorized saved session and delegates to the same generator or runner used locally. Revoke access, leaving the view, and a changed session each invalidate the grant or its usable scope.
+
+The same workspace root drives the native lock, runtime catalog, and SQLite whether launched by the BAT or directly from an extracted portable package. The configured Runtime Manager root supplies pack files. The bundled catalog supplies their trust metadata. Generic process IPC returns a capability error. Verified native runners alone can start and stop owned processes.
 
 ## 4. Repository modules
 

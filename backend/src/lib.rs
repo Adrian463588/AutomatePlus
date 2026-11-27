@@ -1,4 +1,5 @@
 mod adb;
+mod agent_bridge;
 mod contracts;
 mod farm;
 mod native_dialog;
@@ -13,7 +14,7 @@ mod runtime_catalog;
 use contracts::{
     DeviceGroupCommandArgs, DeviceGroupDeleteArgs, FarmCommandArgs, NativeDialogPickArgs,
     NativeRequest, NativeResponse, NativeRunArgs, PortAllocateArgs, PortReleaseArgs,
-    PortValidateArgs, ProcessStartArgs, ProcessStopArgs, RecordingCommandArgs, RecordingPlan,
+    PortValidateArgs, RecordingCommandArgs, RecordingPlan,
 };
 use persistence::Database;
 use ports::PortLeaseManager;
@@ -42,15 +43,17 @@ pub struct AppState {
     pub processes: ProcessSupervisor,
     pub runtime: RuntimeManager,
     dialog_open: Mutex<bool>,
+    agent: Mutex<agent_bridge::AgentBridge>,
     instance_lock: Option<InstanceLock>,
 }
 
 impl AppState {
     fn new() -> Self {
-        let instance_lock = InstanceLock::acquire(&workspace_root()).ok();
+        let workspace = workspace_root();
+        let instance_lock = InstanceLock::acquire(&workspace).ok();
         let database = instance_lock
             .as_ref()
-            .and_then(|_| Database::open_default().ok());
+            .and_then(|_| Database::open_at(&workspace).ok());
         if let Some(database) = &database {
             let _ = database.recover_stale_leases();
         }
@@ -59,8 +62,9 @@ impl AppState {
             farm: farm::FarmRunManager::default(),
             database: Mutex::new(database),
             processes: ProcessSupervisor::default(),
-            runtime: RuntimeManager::new(workspace_root()),
+            runtime: RuntimeManager::new(workspace),
             dialog_open: Mutex::new(false),
+            agent: Mutex::default(),
             instance_lock,
         }
     }
@@ -117,8 +121,12 @@ impl AppState {
         }
     }
 
+    fn preflight(&self) -> preflight::PreflightReport {
+        preflight::run(&workspace_root(), self.runtime.configured_root().as_deref())
+    }
+
     fn health(&self) -> contracts::NativeHealth {
-        let mut health = Preflight::run();
+        let mut health = Preflight::health(self.preflight());
         if self.instance_lock.is_none() {
             health.state = "blocked".to_owned();
             health.status = "blocked".to_owned();
@@ -136,6 +144,30 @@ impl AppState {
     fn dispatch(&self, request: NativeRequest) -> NativeResponse {
         if let Err(message) = request.validate() {
             return NativeResponse::failure(request, "PROTOCOL_ERROR", message, json!({}));
+        }
+
+        if request.method.starts_with("agent.") {
+            if self.instance_lock.is_none() {
+                return NativeResponse::failure(
+                    request,
+                    "CAPABILITY_ERROR",
+                    "Open the primary desktop instance to share a session.".to_owned(),
+                    json!({}),
+                );
+            }
+            let result = self
+                .agent
+                .lock()
+                .map_err(|_| "Agent access is unavailable.".to_owned())
+                .and_then(|mut agent| {
+                    agent.dispatch(&request.method, &request.payload, &workspace_root())
+                });
+            return match result {
+                Ok(data) => NativeResponse::success(request, data),
+                Err(message) => {
+                    NativeResponse::failure(request, "CAPABILITY_ERROR", message, json!({}))
+                }
+            };
         }
 
         if request.method.starts_with("runtime.") {
@@ -301,49 +333,12 @@ impl AppState {
                     }
                 }
             }
-            "process.start" => {
-                let args = match request.decode_payload::<ProcessStartArgs>() {
-                    Ok(args) => args,
-                    Err(message) => {
-                        return NativeResponse::failure(
-                            request,
-                            "PROTOCOL_ERROR",
-                            message,
-                            json!({}),
-                        )
-                    }
-                };
-                match self
-                    .processes
-                    .start(&workspace_root(), &args.executable, &args.args)
-                {
-                    Ok(process_id) => {
-                        NativeResponse::success(request, json!({ "processId": process_id }))
-                    }
-                    Err(message) => {
-                        NativeResponse::failure(request, "PATH_DENIED", message, json!({}))
-                    }
-                }
-            }
-            "process.stop" => {
-                let args = match request.decode_payload::<ProcessStopArgs>() {
-                    Ok(args) => args,
-                    Err(message) => {
-                        return NativeResponse::failure(
-                            request,
-                            "PROTOCOL_ERROR",
-                            message,
-                            json!({}),
-                        )
-                    }
-                };
-                match self.processes.stop(args.process_id) {
-                    Ok(stopped) => NativeResponse::success(request, json!({ "stopped": stopped })),
-                    Err(message) => {
-                        NativeResponse::failure(request, "PROCESS_TIMEOUT", message, json!({}))
-                    }
-                }
-            }
+            "process.start" | "process.stop" => NativeResponse::failure(
+                request,
+                "CAPABILITY_ERROR",
+                "Native process operations are internal to verified runners.".to_owned(),
+                json!({ "state": "blocked" }),
+            ),
             "recording.start" => {
                 let args = match request.decode_payload::<RecordingCommandArgs>() {
                     Ok(args) => args,
@@ -489,7 +484,7 @@ impl AppState {
         if self.instance_lock.is_none() {
             return Err("Another AutomatePlus instance owns the local workspace lock.".to_owned());
         }
-        let report = preflight::run(&workspace_root());
+        let report = self.preflight();
         let adb = report
             .adb_path
             .ok_or_else(|| "ADB is unavailable in the verified offline runtime pack.".to_owned())?;
@@ -622,7 +617,7 @@ impl AppState {
                 json!({}),
             ));
         }
-        let health = Preflight::run();
+        let health = self.health();
         let devices = self
             .discover()
             .map_err(|message| ("DEVICE_UNAVAILABLE", message, json!({})))?;
@@ -643,15 +638,22 @@ impl AppState {
     }
 
     fn start_farm(&self, args: FarmCommandArgs) -> Result<Value, (&'static str, String, Value)> {
+        if self.instance_lock.is_none() {
+            return Err((
+                "CAPABILITY_ERROR",
+                "The primary AutomatePlus instance owns the local workspace.".to_owned(),
+                json!({}),
+            ));
+        }
         if let Err(message) = farm::validate_spec(&args.spec) {
             return Err(("PROTOCOL_ERROR", message, json!({})));
         }
         let root = workspace_root();
-        let report = preflight::run(&root);
+        let report = self.preflight();
         if !report.components.capabilities.farm_replay {
             return Err((
                 "RUNTIME_MISSING",
-                format_blocked(&Preflight::run()),
+                format_blocked(&Preflight::health(report)),
                 json!({ "strategy": args.spec.strategy.clone() }),
             ));
         }
@@ -818,9 +820,13 @@ fn workspace_root() -> std::path::PathBuf {
     std::env::var_os("AUTOMATE_PLUS_WORKSPACE")
         .map(std::path::PathBuf::from)
         .or_else(|| {
-            std::env::current_exe()
-                .ok()
-                .and_then(|path| path.parent().map(std::path::Path::to_path_buf))
+            let executable = std::env::current_exe().ok()?;
+            let directory = executable.parent()?;
+            let packaged_root = directory.parent().filter(|parent| {
+                directory.file_name().is_some_and(|name| name == "release")
+                    && parent.join("release-manifest.json").is_file()
+            });
+            Some(packaged_root.unwrap_or(directory).to_path_buf())
         })
         .or_else(|| std::env::current_dir().ok())
         .unwrap_or_else(|| std::path::PathBuf::from("."))

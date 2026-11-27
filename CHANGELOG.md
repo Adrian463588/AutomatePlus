@@ -5,6 +5,14 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
+## 1.8.0 — Sprint 3 local candidate
+
+- Moved platform and results navigation into the workspace sidebar. Added offline API save, a separate Android launch activity, recent API results, and a collapsible execution log.
+- Removed simulated Web, Android, farm, and MCP success paths. Native farm uses its existing Rust worker, verified runtimes, and authorized devices.
+- Added a session-scoped desktop MCP connection, real shared generation and bounded local API execution, and the stdio entrypoint in the portable ZIP.
+- Unified native workspace and runtime-root resolution. Portable package verification hashes the archive and checks every extracted file.
+- Live Web and Android recording, native Web replay, in-app k6, and physical farm acceptance remain open. See the [Sprint 3 index](revisions/Sprint_03/00_INDEX.md).
+
 ## [1.7.0] - 2026-10-13
 
 ### Added

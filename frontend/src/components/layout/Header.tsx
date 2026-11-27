@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../../store/appStore.js';
-import { Play, PlaySquare, Repeat, Zap, Globe, Server, Layers, Square, Activity, Smartphone, HardDriveDownload, Bot, Download } from 'lucide-react';
+import { Play, PlaySquare, Repeat, Zap, Layers, Square, Activity, Download } from 'lucide-react';
+import { bridge, MAX_FUNCTIONAL_ITERATIONS } from '../../services/desktopBridge.js';
 
 interface HeaderProps {
   onOpenStressModal: () => void;
@@ -8,12 +9,16 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onOpenStressModal, onOpenReleasesModal }) => {
-  const { activeProject, activeSession, sessions, selectSession, isRunning, runTest, runLooping, cancelExecution, activeDevice, activeTab, setActiveTab, feedback } = useAppStore();
+  const { activeProject, activeSession, sessions, selectSession, isRunning, runTest, runLooping, cancelExecution, activeDevice, setActiveTab, feedback, selectedFramework, selectedLanguage } = useAppStore();
   const [loopCount, setLoopCount] = useState('');
   const [showLoopInput, setShowLoopInput] = useState(false);
   const hasSession = Boolean(activeSession && activeSession.ir.steps.length > 0);
-  const canLoop = Number.isInteger(Number(loopCount)) && Number(loopCount) > 0;
-  const runReason = hasSession ? 'Run the current user-created session' : activeSession ? 'Add an action before running.' : 'Create and select a session first';
+  const canLoop = Number.isInteger(Number(loopCount)) && Number(loopCount) > 0 && Number(loopCount) <= MAX_FUNCTIONAL_ITERATIONS;
+  const canRunApi = hasSession && activeSession?.platform === 'api';
+  const canRunNative = hasSession && bridge.getNativeHostStatus().nativeExecution && Boolean(selectedFramework && selectedLanguage);
+  const runReason = canRunApi ? 'Run the saved API requests and assertions' : hasSession
+    ? 'API sessions support in-app runs. Use Device Farm for Android or export the Web project.'
+    : activeSession ? 'Add an action before running.' : 'Create and select a session first';
 
   const handleStressClick = () => {
     if (activeSession?.platform === 'api') {
@@ -42,68 +47,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStressModal, onOpenRelease
         </div>
       </div>
 
-      <nav className="header-tabs flex items-center" aria-label="Workspace view">
-        <button
-          type="button"
-          onClick={() => setActiveTab('visual')}
-          aria-pressed={activeTab === 'visual'}
-          aria-label="Recorder"
-          title="Recorder"
-          className="header-tab flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
-        >
-          <Globe className="w-3.5 h-3.5 text-cyan-300" />
-          <span>Recorder</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('runtime')}
-          aria-pressed={activeTab === 'runtime'}
-          aria-label="Runtime Manager"
-          title="Scan, import, verify, and explicitly download offline runtime packs"
-          className="header-tab flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
-        >
-          <HardDriveDownload className="w-3.5 h-3.5 text-cyan-300" />
-          <span>Runtime</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('device_farm')}
-          aria-pressed={activeTab === 'device_farm'}
-          aria-label="Device Farm"
-          title="Device Farm"
-          className="header-tab flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
-        >
-          <Smartphone className="w-3.5 h-3.5 text-cyan-300" />
-          <span>Device Farm</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('api_builder')}
-          aria-pressed={activeTab === 'api_builder'}
-          aria-label="API Builder"
-          title="API Builder"
-          className="header-tab flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
-        >
-          <Server className="w-3.5 h-3.5 text-cyan-300" />
-          <span>API Builder</span>
-        </button>
-
-        <button
-          type="button"
-          id="mcp-bridge-tab-button"
-          onClick={() => setActiveTab('mcp')}
-          aria-pressed={activeTab === 'mcp'}
-          aria-label="MCP Agent Bridge"
-          title="Model Context Protocol Bridge for AI Agents"
-          className="header-tab flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
-        >
-          <Bot className="w-3.5 h-3.5 text-cyan-300" />
-          <span>MCP Bridge</span>
-        </button>
-      </nav>
 
       <div className="header-session flex items-center gap-2 font-mono text-xs min-w-0">
         <Layers className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
@@ -119,21 +62,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStressModal, onOpenRelease
         <button
           type="button"
           id="in-app-run-button"
-          disabled={isRunning || !hasSession}
+          disabled={isRunning || !canRunApi}
           onClick={() => void runTest('interactive')}
           title={runReason}
           className="button-primary disabled:opacity-50"
         >
           <Play className="w-3.5 h-3.5 fill-current" />
-          <span>In-app run</span>
+          <span>Run session</span>
         </button>
 
         <button
           type="button"
           id="native-run-button"
-          disabled={isRunning || !hasSession}
+          disabled={isRunning || !canRunNative}
           onClick={() => void runTest('native')}
-          title={hasSession ? 'Requires a registered capability and native runtime' : runReason}
+          title={canRunNative ? 'Run the selected framework' : 'Native execution requires a verified executor and a selected framework.'}
           className="button-muted disabled:opacity-50"
         >
           <PlaySquare className="w-3.5 h-3.5" />
@@ -147,6 +90,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStressModal, onOpenRelease
               id="loop-count"
               type="number"
               min="1"
+              max={MAX_FUNCTIONAL_ITERATIONS}
               value={loopCount}
               onChange={(event) => setLoopCount(event.target.value)}
               className="w-16 bg-transparent text-xs text-center font-mono text-white focus:outline-none"
@@ -175,7 +119,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStressModal, onOpenRelease
           <button
             type="button"
             id="loop-button"
-            disabled={isRunning || !hasSession}
+            disabled={isRunning || !canRunApi}
             onClick={() => setShowLoopInput(true)}
             title="Provide a loop count"
             className="button-execute bg-slate-800 hover:bg-slate-700 disabled:opacity-50 tactile-active"
