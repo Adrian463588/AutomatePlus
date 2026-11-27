@@ -1,6 +1,6 @@
 ## 1. Audit and workbench
 
-- [ ] 1.1 Capture baseline commit, native preflight, current flow checks, and before screens (R01).
+- [x] 1.1 Capture baseline commit, native preflight, current flow checks, and before screens (R01).
 - [ ] 1.2 Prototype and verify the workbench in FigCraft. Pin project/session routing and preservation with regression tests before UI changes (R02).
 - [ ] 1.3 Exercise runtime scan, import, verification, and missing/corrupt states. Test status handling before fixing the preflight (R03).
 

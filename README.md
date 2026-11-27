@@ -13,7 +13,7 @@ Control plane lokal tanpa cloud, telemetry atau download otomatis.
 · [SHA-256](https://github.com/Adrian463588/AutomatePlus/releases/download/v1.7.1/SHA256SUMS.txt)
 · [Riwayat versi](https://github.com/Adrian463588/AutomatePlus/releases)
 
-1. Verifikasi ZIP dengan `Get-FileHash .\AutomatePlus-v1.7.1-windows-x64.zip -Algorithm SHA256`; cocokkan dengan `SHA256SUMS.txt`.
+1. Verifikasi ZIP dengan `certutil -hashfile .\AutomatePlus-v1.7.1-windows-x64.zip SHA256` dan cocokkan dengan `SHA256SUMS.txt`.
 2. Ekstrak **seluruh ZIP** ke folder lokal yang writable.
 3. Klik dua kali **Run-AutomatePlus.bat** di folder hasil ekstraksi.
 
@@ -71,11 +71,11 @@ atau pindah layar untuk menutup koneksi. Konfigurasi berisi token sesi lokal.
 
 Gambar berikut adalah render aktual browser migration UI; bukan native/device evidence.
 
-![Workbench desktop](assets/ui/workbench-desktop.png)
+![Workbench desktop](revisions/Sprint_03/02_UI_UX/after/workbench-desktop.png)
 
-![Runtime Manager](assets/ui/runtime-desktop.png)
+![Runtime Manager](revisions/Sprint_03/02_UI_UX/after/runtime-desktop.png)
 
-[Preview mobile 390px](assets/ui/workbench-mobile.png)
+[Preview mobile 390px](revisions/Sprint_03/02_UI_UX/after/workbench-mobile.png)
 
 ## Offline, runtime dan batas acceptance
 

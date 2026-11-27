@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "archiveVerification": {
+    "status": "Verified",
+    "version": "1.8.0",
+    "sourceRevision": "8a4c97d3a116117a5c8a111832ed05717f9a7111",
+    "files": 549,
+    "archive": "AutomatePlus-v1.8.0-windows-x64.zip"
+  },
+  "startup": {
+    "batMs": 1694,
+    "exeMs": 2344
+  },
+  "launcherAndExe": "verified",
+  "windowsOnlyChildPath": true,
+  "evidence": [
+    "Fresh extraction, checksums, and standalone MCP discovery verified.",
+    "BAT launched real WebView2 with a Windows-only child PATH.",
+    "Native folder picker cancellation preserved the draft and restored focus.",
+    "Native project and API session saved offline, generated HTTP TypeScript, and passed a real loopback assertion.",
+    "Packaged MCP passed Inspector and independent stdio generation, functional API, cancellation, scope and revocation.",
+    "Desktop API loop completed two measured iterations.",
+    "Native Runtime Manager rejected the checksum mismatch and kept matching fixture bytes in NeedsReview.",
+    "Direct EXE reopened the same saved session and loaded the bundled catalog."
+  ]
+}

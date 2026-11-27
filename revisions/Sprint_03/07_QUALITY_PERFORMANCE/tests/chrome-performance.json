@@ -1,0 +1,5 @@
+{
+  "method": "Chrome DevTools MCP lab trace on the bundled renderer",
+  "largestContentfulPaintMs": 1026,
+  "cumulativeLayoutShift": 0
+}
