@@ -283,13 +283,11 @@ describe('[ComponentTest] desktop native bridge', () => {
       logs.push(log.message);
     });
 
-    expect(summary.status).toBe('passed');
-    expect(summary.passedSteps).toBe(5);
+    expect(summary.status).toBe('blocked');
+    expect(summary.passedSteps).toBe(0);
     expect(summary.failedSteps).toBe(0);
     expect(summary.totalSteps).toBe(5);
-    expect(logs.some((msg) => msg.includes('Starting Interactive In-App Test Run'))).toBe(true);
-    expect(logs.some((msg) => msg.includes('[PASS] Step 1: navigate'))).toBe(true);
-    expect(logs.some((msg) => msg.includes('[PASS] Step 5: assertUrl'))).toBe(true);
+    expect(logs.some((msg) => msg.includes('[PASS]'))).toBe(false);
   });
 
   it('runs interactive test for OrangeHRM Web session and passes with locators', async () => {
@@ -379,8 +377,8 @@ describe('[ComponentTest] desktop native bridge', () => {
       logs.push(log.message);
     });
 
-    expect(summary.status).toBe('passed');
-    expect(summary.passedSteps).toBe(5);
+    expect(summary.status).toBe('blocked');
+    expect(summary.passedSteps).toBe(0);
     expect(summary.failedSteps).toBe(0);
   });
 
@@ -477,12 +475,10 @@ describe('[ComponentTest] desktop native bridge', () => {
       logs.push(log.message);
     });
 
-    expect(summary.status).toBe('passed');
-    expect(summary.passedSteps).toBe(6);
+    expect(summary.status).toBe('blocked');
+    expect(summary.passedSteps).toBe(0);
     expect(summary.failedSteps).toBe(0);
-    expect(logs.some((log) => log.includes('[PASS] Step 1: tap'))).toBe(true);
-    expect(logs.some((log) => log.includes('[PASS] Step 3: fill'))).toBe(true);
-    expect(logs.some((log) => log.includes('[PASS] Step 4: assertText'))).toBe(true);
+    expect(logs.some((log) => log.includes('[PASS]'))).toBe(false);
 
     // Appium TypeScript Project Generation
     const tsProject = await service.generateCode(apidemosSession, 'appium', 'typescript');
@@ -562,14 +558,13 @@ describe('[ComponentTest] desktop native bridge', () => {
       (curr, total) => progressUpdates.push(curr)
     );
 
-    expect(loopingSummary.status).toBe('passed');
+    expect(loopingSummary.status).toBe('blocked');
     expect(loopingSummary.totalIterations).toBe(3);
-    expect(loopingSummary.completedIterations).toBe(3);
-    expect(loopingSummary.successfulIterations).toBe(3);
+    expect(loopingSummary.completedIterations).toBe(0);
+    expect(loopingSummary.successfulIterations).toBe(0);
     expect(loopingSummary.failedIterations).toBe(0);
-    expect(progressUpdates).toEqual([1, 2, 3]);
-    expect(logs.some((l) => l.includes('[LOOP] Starting iteration 1/3'))).toBe(true);
-    expect(logs.some((l) => l.includes('[LOOP] Starting iteration 3/3'))).toBe(true);
+    expect(progressUpdates).toEqual([0]);
+    expect(logs.some((l) => l.includes('[PASS]'))).toBe(false);
   });
 
   it('executes in-app multi-device farm replay with Android step executor', async () => {
@@ -610,27 +605,6 @@ describe('[ComponentTest] desktop native bridge', () => {
       updatedAt: 1000,
     };
 
-    const devices = [
-      {
-        schemaVersion: 1 as const,
-        deviceId: 'device-serial-galaxy',
-        adbSerial: 'RRCN3008VYE',
-        model: 'SM-G988B',
-        manufacturer: 'samsung',
-        product: 'z3sxxx',
-        androidVersion: '13',
-        sdkVersion: 33,
-        isEmulator: false,
-        resolution: { width: 1440, height: 3200 },
-        density: 511,
-        orientation: 'portrait' as const,
-        transport: 'usb' as const,
-        status: 'device' as const,
-        healthState: 'ready' as const,
-        lastSeenAt: Date.now(),
-      },
-    ];
-
     const logs: string[] = [];
     const farmSummary = await service.runFarmTest(
       farmSession,
@@ -645,16 +619,13 @@ describe('[ComponentTest] desktop native bridge', () => {
         failurePolicy: 'continue-other-devices',
       },
       (log) => logs.push(log.message),
-      undefined,
-      devices
     );
 
-    expect(farmSummary.status).toBe('passed');
+    expect(farmSummary.status).toBe('blocked');
     expect(farmSummary.totalPlannedIterations).toBe(2);
-    expect(farmSummary.totalPassedIterations).toBe(2);
+    expect(farmSummary.totalPassedIterations).toBe(0);
     expect(farmSummary.totalFailedIterations).toBe(0);
-    expect(farmSummary.deviceRuns.length).toBe(1);
-    expect(farmSummary.deviceRuns[0].completedIterations).toBe(2);
+    expect(farmSummary.deviceRuns).toEqual([]);
   });
 
   it('executes in-app Web interactive run with WebInteractiveStepExecutor on SauceDemo session', async () => {
@@ -675,9 +646,9 @@ describe('[ComponentTest] desktop native bridge', () => {
     const logs: string[] = [];
     const summary = await service.runInteractiveTest(sauceSession, (log) => logs.push(log.message));
 
-    expect(summary.status).toBe('passed');
+    expect(summary.status).toBe('blocked');
     expect(summary.totalSteps).toBe(15);
-    expect(summary.passedSteps).toBe(15);
+    expect(summary.passedSteps).toBe(0);
     expect(summary.failedSteps).toBe(0);
   });
 
@@ -699,9 +670,9 @@ describe('[ComponentTest] desktop native bridge', () => {
     const logs: string[] = [];
     const summary = await service.runInteractiveTest(orangeSession, (log) => logs.push(log.message));
 
-    expect(summary.status).toBe('passed');
+    expect(summary.status).toBe('blocked');
     expect(summary.totalSteps).toBe(6);
-    expect(summary.passedSteps).toBe(6);
+    expect(summary.passedSteps).toBe(0);
     expect(summary.failedSteps).toBe(0);
   });
 

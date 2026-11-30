@@ -27,7 +27,7 @@ export interface TestRunRecord {
   framework: string;
   language: string;
   executionMode: 'interactive' | 'native' | 'loop' | 'k6_stress';
-  status: 'queued' | 'running' | 'passed' | 'failed' | 'stopped';
+  status: 'queued' | 'running' | 'passed' | 'failed' | 'stopped' | 'blocked' | 'cancelled';
   iterationsTarget: number;
   iterationsCompleted: number;
   targetRps?: number;

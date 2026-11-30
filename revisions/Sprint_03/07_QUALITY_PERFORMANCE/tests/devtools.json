@@ -1,0 +1,5 @@
+{
+  "serverKind": "devtools",
+  "consoleEvidence": "## Console messages\n<no console messages found>",
+  "networkEvidence": "## Network requests\nShowing 1-8 of 8 (Page 1 of 1).\nreqid=10 GET http://127.0.0.1:5181/ [200]\nreqid=11 GET http://127.0.0.1:5181/assets/index-CLOT5S8Z.js [200]\nreqid=12 GET http://127.0.0.1:5181/assets/index-GtlEFI_H.css [200]\nreqid=13 GET http://127.0.0.1:5181/assets/VisualCanvas-BZoxBuGU.js [200]\nreqid=14 GET http://127.0.0.1:5181/assets/UiPrimitives-Cy3qs-ll.js [200]\nreqid=15 GET http://127.0.0.1:5181/assets/radio-DS1OagTG.js [200]\nreqid=16 GET http://127.0.0.1:5181/assets/triangle-alert-DUbrn-9S.js [200]\nreqid=17 GET http://127.0.0.1:5181/assets/circle-check-BJauPuM-.js [200]"
+}

@@ -18,20 +18,6 @@ pub struct Database {
 }
 
 impl Database {
-    pub fn open_default() -> Result<Self> {
-        let root = std::env::var_os("AUTOMATE_PLUS_WORKSPACE")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
-        let directory = root.join(".automate-plus");
-        fs::create_dir_all(&directory)
-            .map_err(|error| rusqlite::Error::ToSqlConversionFailure(Box::new(error)))?;
-        let database = Self {
-            path: directory.join("automate-plus.sqlite"),
-        };
-        database.migrate()?;
-        Ok(database)
-    }
-
     pub fn open_at(root: &std::path::Path) -> Result<Self> {
         let directory = root.join(".automate-plus");
         fs::create_dir_all(&directory)

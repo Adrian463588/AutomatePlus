@@ -1,4 +1,4 @@
-import { ActionIR, LocatorCandidate, SessionIR } from '@automate-plus/ir-schema';
+import { ActionIR, isAssertionAction, LocatorCandidate, SessionIR } from '@automate-plus/ir-schema';
 import { GeneratorOptions } from '@automate-plus/contracts';
 import { BaseCodeGenerator } from '../base.generator.js';
 
@@ -17,6 +17,22 @@ export class PlaywrightTsGenerator extends BaseCodeGenerator {
       `import { basename } from 'node:path';`,
       healingImport,
       ``,
+      ...(_options?.nativeWebOrigin ? [
+        `test.use({ serviceWorkers: 'block' });`,
+        `test.beforeEach(async ({ context }) => {`,
+        `  const origin = ${JSON.stringify(_options.nativeWebOrigin)};`,
+        `  await context.routeWebSocket('**/*', (socket) => socket.close());`,
+        `  await context.route('**/*', async (route) => {`,
+        `    if (new URL(route.request().url()).origin !== origin) return route.abort();`,
+        `    try {`,
+        `      const response = await route.fetch({ maxRedirects: 0, timeout: 15000 });`,
+        `      const location = response.headers().location;`,
+        `      if (response.status() >= 300 && response.status() < 400 && location) return route.abort();`,
+        `      await route.fulfill({ response });`,
+        `    } catch { await route.abort().catch(() => undefined); }`,
+        `  });`,
+        `});`,
+      ] : []),
       `test.describe(${JSON.stringify(session.name)}, () => {`,
       `  test('should execute recorded test session', async ({ page }) => {`,
       `    test.setTimeout(60000);`,
@@ -39,6 +55,10 @@ export class PlaywrightTsGenerator extends BaseCodeGenerator {
         return `    await page.goto(${val});`;
 
       case 'click':
+        if (action.description === 'browserEvent:check') {
+          const checked = action.value !== 'unchecked';
+          return '    await ' + this.formatLocatorAction(action, (locator) => locator + '.setChecked(' + checked + ')') + ';';
+        }
         return `    await ${this.formatLocatorAction(action, (locator) => `${locator}.click()`)};`;
 
       case 'doubleClick':
@@ -51,6 +71,9 @@ export class PlaywrightTsGenerator extends BaseCodeGenerator {
         return `    await ${this.formatLocatorAction(action, (locator) => `${locator}.hover()`)};`;
 
       case 'fill':
+        if (action.description === 'browserEvent:select') {
+          return '    await ' + this.formatLocatorAction(action, (locator) => locator + '.selectOption(' + val + ')') + ';';
+        }
         return `    await ${this.formatLocatorAction(action, (locator) => `${locator}.fill(${val})`)};`;
 
       case 'clear':
@@ -106,9 +129,12 @@ export class PlaywrightTsGenerator extends BaseCodeGenerator {
 
   private formatLocatorAction(action: ActionIR, operation: (locator: string) => string): string {
     const candidates = this.getGeneratedLocatorCandidates(action);
+    if (isAssertionAction(action.action)) return operation(this.formatPlaywrightLocator(this.requireLocator(action)));
     if (candidates.length <= 1) return operation(this.formatPlaywrightLocator(candidates[0] ?? this.requireLocator(action)));
     const factories = candidates.map((candidate) => `() => ${this.formatPlaywrightLocator(candidate)}`).join(', ');
-    return `withLocatorHealing(${JSON.stringify(action.id)}, [${factories}], async (locator) => ${operation('locator')})`;
+    const semantic = candidates.map((candidate) => candidate.strategy === 'label' || candidate.strategy === 'text'
+      || (candidate.strategy === 'role' && Boolean(candidate.name)));
+    return `withLocatorHealing(${JSON.stringify(action.id)}, [${factories}], ${JSON.stringify(semantic)}, async (locator) => ${operation('locator')}, ${action.timeoutMs})`;
   }
 
   private formatPlaywrightLocator(loc: LocatorCandidate): string {

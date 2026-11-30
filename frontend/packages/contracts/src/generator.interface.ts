@@ -11,6 +11,8 @@ export interface GeneratorOptions {
   timeoutMs?: number;
   headless?: boolean;
   runtimeContext?: RuntimeContextSpec;
+  nativeWebOrigin?: string;
+  nativeLoadScenario?: Record<string, string | number | readonly { duration: string; target: number }[]>;
 }
 
 export interface GeneratedFile {
@@ -45,6 +47,7 @@ export interface CapabilityManifest {
   runtimeContext?: RuntimeContextSpec;
   requiresProject?: 'android-gradle' | 'none';
   runnerCommandId: string;
+  bdd?: { adapter: 'behave'; entrypoint: string; runCommand: string };
   version: string;
 }
 

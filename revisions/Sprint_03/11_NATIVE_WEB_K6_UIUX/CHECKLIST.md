@@ -1,0 +1,27 @@
+# Sprint 3.2 acceptance checklist
+
+- [x] Native recorder navigation, transcript edit, persistence and replay verified in the extracted Windows EXE.
+- [ ] One continuous desktop UI flow verifies automatic fill and click capture through replay.
+- [x] Native recorder captured navigation, physical input and click. Native DOM metadata observed.
+- [ ] Native framework runs verified for all 13 combinations.
+- [x] All 13 output combinations generated and syntax-validated or compiled. Standalone assertion evidence covers the seven R10 combinations and six additional R11 combinations on at least one P0 target.
+- [x] Both Java combinations compile and execute in offline Maven using the isolated dependency cache.
+- [ ] All five framework families cover each P0 target.
+- [ ] Three independent native runs on each critical P0 flow, with all five frameworks represented against all three targets.
+- [x] SauceDemo checkout and invalid/locked login plus DemoQA text form ran three times each through native Playwright TypeScript.
+- [x] DemoQA dynamic enable and visibility passed native replay.
+- [ ] DemoQA checkbox, radio, dropdown, tabs and iframe acceptance passes.
+- [ ] Native selected-step prerequisites, loop, assertion failure, cancellation and cleanup verified.
+- [ ] Native generated BDD scenarios and outlines verified against actual assertions.
+- [x] Native k6 workload profiles reconcile independent server counts.
+- [x] Native k6 interval samples, threshold failure and cancellation verified.
+- [x] k6 chart rendering and measured final counts verified in the desktop.
+- [ ] UI report export verified.
+- [x] All seven requested native WebView viewport widths verified.
+- [ ] Full native keyboard, dialog and panel interaction coverage verified.
+- [ ] Codex, Claude Code and Antigravity run the shared engine with the desktop grant.
+- [x] Actual Codex discovery, inspection, generation, native Web run and grant revocation verified.
+- [x] Local portable ZIP extracted, checksums verified and EXE launched.
+- [x] The Internet checkboxes and TodoMVC completion passed P1 native replay.
+- [ ] UI Testing Playground passes TLS and native replay on the Windows host.
+- [ ] Mandatory release gates and an independent clean Windows host passed.

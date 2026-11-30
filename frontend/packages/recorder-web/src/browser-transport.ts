@@ -54,12 +54,12 @@ export interface PlaywrightBrowserContextLike {
 }
 
 export interface PlaywrightPageLike {
-  addInitScript(script: string | { content: string }): Promise<void>;
+  addInitScript(script: string | { content: string }): Promise<unknown>;
   exposeBinding?(
     name: string,
     callback: (...args: unknown[]) => void | Promise<void>,
-  ): Promise<void>;
-  exposeFunction?(name: string, callback: (...args: unknown[]) => void | Promise<void>): Promise<void>;
+  ): Promise<unknown>;
+  exposeFunction?(name: string, callback: (...args: unknown[]) => void | Promise<void>): Promise<unknown>;
   evaluate?(pageFunction: string, arg?: unknown): Promise<unknown>;
   goto(url: string): Promise<unknown>;
   url(): string;
@@ -198,6 +198,8 @@ export class PlaywrightCdpBrowserTransport implements BrowserRecorderTransport {
           for (const subscription of subscriptions.reverse()) {
             subscription.target.off?.(subscription.event, subscription.listener);
           }
+          await Promise.allSettled(Array.from(attachedPages, (page) =>
+            page.evaluate?.('window.__automatePlusFlushRecording?.()')));
           await browser?.close();
         },
       };

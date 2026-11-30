@@ -6,6 +6,7 @@ import {
   GENERATOR_IDS,
   DEFAULT_CATALOG_PATH,
   catalogEntryIsReviewable,
+  catalogEntryIsDownloadReady,
   catalogPackIdentity,
   canTransitionStatus,
   createStatusTransition,
@@ -46,7 +47,9 @@ try {
 
   assert.equal(exactPackIdentityMatches(localPack, identityCatalogEntry), true, 'exact id/version/SHA identity must be reusable');
   assert.deepEqual(catalogPackIdentity(localPack), { id: 'component-runtime', version: 'component-fixture', sha256: digest });
-  assert.equal(catalogEntryIsReviewable(catalog.entries.find((entry) => entry.id === 'nodejs')), true, 'unresolved catalog entry must remain reviewable');
+  assert.equal(catalogEntryIsReviewable(catalog.entries.find((entry) => entry.id === 'robotframework')), true, 'unresolved catalog entry must remain reviewable');
+  assert.equal(catalogEntryIsReviewable(catalog.entries.find((entry) => entry.id === 'nodejs')), false, 'pinned runtime metadata should be ready for local ZIP import');
+  assert.equal(catalogEntryIsDownloadReady(catalog.entries.find((entry) => entry.id === 'nodejs')), false, 'local ZIP import must remain explicit');
 
   const runtimeManifestRoot = join(fixtureRoot, 'runtime-packs');
   mkdirSync(runtimeManifestRoot);
@@ -57,7 +60,7 @@ try {
     architecture: 'win-x64',
     packs: [{
       ...localPack,
-      id: 'nodejs',
+      id: 'robotframework',
       version: null,
       path: 'tool.bin',
     }],
@@ -66,14 +69,14 @@ try {
     catalog,
     roots: [{ path: runtimeManifestRoot, source: 'component-fixture' }],
   });
-  const nodeReport = localReport.packs.find((entry) => entry.id === 'nodejs');
+  const nodeReport = localReport.packs.find((entry) => entry.id === 'robotframework');
   assert.equal(nodeReport.status, 'NeedsReview', 'local file cannot become Installed while catalog SHA/version metadata is unresolved');
   assert.equal(nodeReport.localStatus, 'NeedsReview');
 
   const missingPlan = selectMissingPacks(localReport);
   assert.equal(missingPlan.missingOnly, true);
   assert.equal(missingPlan.selected.length, 0, 'unresolved local catalog must not trigger a download');
-  assert.ok(missingPlan.blocked.some((entry) => entry.id === 'nodejs'));
+  assert.ok(missingPlan.blocked.some((entry) => entry.id === 'robotframework'));
 
   const transitions = createStatusTransition('Missing');
   for (const next of ['Scanning', 'Downloading', 'Verifying', 'Installing', 'Installed']) transitions.move(next);

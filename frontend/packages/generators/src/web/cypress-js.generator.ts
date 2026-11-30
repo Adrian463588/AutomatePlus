@@ -31,6 +31,9 @@ export class CypressJsGenerator extends BaseCodeGenerator {
         return `    cy.visit(${value});`;
 
       case 'click':
+        if (action.description === 'browserEvent:check') {
+          return '    ' + locatorCode + (action.value === 'unchecked' ? '.uncheck();' : '.check();');
+        }
         return `    ${locatorCode}.click();`;
 
       case 'doubleClick':
@@ -43,6 +46,7 @@ export class CypressJsGenerator extends BaseCodeGenerator {
         return `    ${locatorCode}.trigger('mouseover');`;
 
       case 'fill':
+        if (action.description === 'browserEvent:select') return '    ' + locatorCode + '.select(' + value + ');';
         return `    ${locatorCode}.clear().type(${value});`;
 
       case 'clear':

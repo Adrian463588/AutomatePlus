@@ -1,0 +1,2236 @@
+{
+  "baseline": "f1d6f38",
+  "nativeFixture": {
+    "command": "rtk proxy node revisions/Sprint_03/11_NATIVE_WEB_K6_UIUX/verify-native.mjs <staged Windows executable> .automateplus/sprint32-inputs --keyboard --ui",
+    "exeSha256": "a6f3b9831ecbc32eb3bdd9862b5e33a63c0d353b82816b532008f7bda412b671",
+    "verifiedPacks": {
+      "node": {
+        "id": "nodejs",
+        "version": "24.11.0",
+        "architecture": "win-x64",
+        "sha256": "b7d912484d42e7a0d0cb5b26a86410ec973a79ece7d61ad535e2d1a97a9026e1",
+        "sourceSha256": "1054540bce22b54ec7e50ebc078ec5d090700a77657607a58f6a64df21f49fdd",
+        "verified": true,
+        "licenseAccepted": true,
+        "health": {
+          "command": [
+            "node-v24.11.0-win-x64/node.exe",
+            "--version"
+          ],
+          "isolatedHealthProfile": false,
+          "durationMs": 2499,
+          "exitCode": 0
+        }
+      },
+      "chrome": {
+        "id": "browser-chromium",
+        "version": "159.0.8154.6",
+        "architecture": "win-x64",
+        "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+        "sourceSha256": "3e2514fddb71f6727e2079369e03a6a4e105adcb28f05a6bfd875b782bddc431",
+        "verified": true,
+        "licenseAccepted": true,
+        "health": {
+          "command": [
+            "chrome-win64/chrome.exe",
+            "--headless",
+            "--disable-background-networking",
+            "--disable-sync",
+            "--dump-dom",
+            "about:blank"
+          ],
+          "isolatedHealthProfile": true,
+          "durationMs": 5412,
+          "exitCode": 0
+        }
+      },
+      "k6": {
+        "id": "k6",
+        "version": "1.3.0",
+        "architecture": "win-x64",
+        "sha256": "dad93bac6508f29b7355a9ec747f1c07484b396ded3e17b5553d788718bdb931",
+        "sourceSha256": "06a15d69869efb9261e6c132af64078731ad7d048095eaca05198daacb17686d",
+        "verified": true,
+        "licenseAccepted": true,
+        "health": {
+          "command": [
+            "k6-v1.3.0-windows-amd64/k6.exe",
+            "version"
+          ],
+          "isolatedHealthProfile": false,
+          "durationMs": 3698,
+          "exitCode": 0
+        }
+      }
+    },
+    "capabilities": {
+      "androidRecording": false,
+      "deviceDiscovery": false,
+      "farmReplay": false,
+      "k6Execution": true,
+      "nativeExecution": true,
+      "webRecording": true
+    },
+    "recording": {
+      "runId": "native-27476-1796030863269756800",
+      "status": "stopped",
+      "durationMs": 12078,
+      "actions": [
+        {
+          "id": "faf8caf1-e6fa-467f-a1bc-b859369390fc",
+          "action": "navigate"
+        },
+        {
+          "id": "34bdaf08-3ad0-4885-b5a8-628f38b253b3",
+          "action": "pressKey"
+        },
+        {
+          "id": "097fa7c5-e164-475e-83f6-baa756ed2a43",
+          "action": "fill"
+        },
+        {
+          "id": "f9f33622-9833-4fac-b774-ab729d6c5313",
+          "action": "pressKey"
+        },
+        {
+          "id": "a2bec58f-f0eb-4e00-8e31-7869bd942f33",
+          "action": "pressKey"
+        },
+        {
+          "id": "c50b7b5e-aeba-4fe5-986b-c70f16f5723a",
+          "action": "pressKey"
+        },
+        {
+          "id": "40ca4e8e-bf4b-49b2-96fd-4e755b19ccea",
+          "action": "pressKey"
+        },
+        {
+          "id": "47b68672-9e6a-43f1-b72e-4601724dc59a",
+          "action": "click"
+        },
+        {
+          "id": "7d3ae545-0c4f-4994-99ba-4dff79e313fb",
+          "action": "pressKey"
+        }
+      ],
+      "inspectorRoles": [
+        "textbox",
+        "button"
+      ]
+    },
+    "playwright": {
+      "typescript": {
+        "runId": "native-27476-1796030877048582600",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 60646,
+        "passedSteps": 12,
+        "failedSteps": 0,
+        "totalSteps": 12,
+        "metrics": {
+          "completedIterations": 3,
+          "passedIterations": 3
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "910ac00a31b02d774257453ab13faffd9a67ebf4dd2628977aa126aea9af33a7"
+          }
+        ]
+      },
+      "javascript": {
+        "runId": "native-27476-1796030939958651600",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 25952,
+        "passedSteps": 4,
+        "failedSteps": 0,
+        "totalSteps": 4,
+        "metrics": {
+          "completedIterations": 1,
+          "passedIterations": 1
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "41c1c90c5754f15f8293669de5212ce8258fab2723616f8478956194310cbd54"
+          }
+        ]
+      },
+      "intentionalFailure": {
+        "runId": "native-27476-1796030967993782200",
+        "status": "failed",
+        "exitCode": 1,
+        "durationMs": 17404,
+        "passedSteps": 3,
+        "failedSteps": 1,
+        "totalSteps": 4,
+        "metrics": {
+          "completedIterations": 1,
+          "passedIterations": 0
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "5814289b4f79959edab41155524e7665a4940c5eab76f3e8a1527c46e4e6c849"
+          }
+        ]
+      }
+    },
+    "k6": {
+      "smoke": {
+        "runId": "native-27476-1796031017590194300",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 11387,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "activeVUs": 1,
+          "actualRps": 0.9974724447239672,
+          "averageLatencyMs": 1.3862800000000002,
+          "bytesReceived": 1660,
+          "bytesSent": 810,
+          "checkRate": 1,
+          "durationSeconds": 10.359701500000002,
+          "errorRate": 0,
+          "iterationRate": 0.9974724447239672,
+          "iterations": 10,
+          "maxLatencyMs": 2.1401,
+          "minLatencyMs": 0.7988,
+          "observedMaxVUs": 1,
+          "p50LatencyMs": 1.30175,
+          "p90LatencyMs": 1.82753,
+          "p95LatencyMs": 1.9838149999999992,
+          "p99LatencyMs": 2.108843,
+          "totalRequests": 10
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "ad6a8618a9b9b2cfb44c1d23727df98f6c5c9abd08d3efbca370c17a75ea70f2"
+          }
+        ],
+        "workload": {
+          "executor": "constant-vus",
+          "durationSeconds": 10,
+          "vus": 1,
+          "maxVUs": 1
+        },
+        "serverRequests": 10,
+        "liveIntervals": 10,
+        "exeSha256": "a6f3b9831ecbc32eb3bdd9862b5e33a63c0d353b82816b532008f7bda412b671"
+      },
+      "baseline": {
+        "runId": "native-39968-1796030460367926300",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 31864,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "activeVUs": 5,
+          "actualRps": 4.999824539490827,
+          "averageLatencyMs": 2.1914926666666656,
+          "bytesReceived": 24900,
+          "bytesSent": 12600,
+          "checkRate": 1,
+          "durationSeconds": 30.5958448,
+          "errorRate": 0,
+          "iterationRate": 4.8331637215078,
+          "iterations": 145,
+          "maxLatencyMs": 8.1315,
+          "minLatencyMs": 0,
+          "observedMaxVUs": 5,
+          "p50LatencyMs": 1.7517,
+          "p90LatencyMs": 4.07077,
+          "p95LatencyMs": 5.002534999999998,
+          "p99LatencyMs": 6.629571999999982,
+          "totalRequests": 150
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "91ed26d1b1216e01ae37bdf0214e6d17e6ab8cc158d0fca08f3eedd6ff984e6c"
+          }
+        ],
+        "workload": {
+          "executor": "constant-vus",
+          "durationSeconds": 30,
+          "vus": 5,
+          "maxVUs": 5
+        },
+        "serverRequests": 150,
+        "liveIntervals": 0,
+        "exeSha256": "8e5db9bf8ed297ea144f1a1b2887e2374c5987d6e9a094718c9caf97e44e67dc"
+      },
+      "arrival": {
+        "runId": "native-39968-1796030492718134200",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 31438,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "activeVUs": 0,
+          "actualRps": 9.999808870319791,
+          "averageLatencyMs": 1.935284666666666,
+          "bytesReceived": 49800,
+          "bytesSent": 24900,
+          "checkRate": 1,
+          "durationSeconds": 30.538112700000003,
+          "errorRate": 0,
+          "iterationRate": 9.999808870319791,
+          "iterations": 300,
+          "maxLatencyMs": 16.6685,
+          "minLatencyMs": 0.505,
+          "observedMaxVUs": 3,
+          "p50LatencyMs": 1.50975,
+          "p90LatencyMs": 3.00668,
+          "p95LatencyMs": 4.51994,
+          "p99LatencyMs": 8.340253999999952,
+          "totalRequests": 300
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "44de2386eca903308b4862785246deb0b09915ef62ba0721d9aeae0d94ac139d"
+          }
+        ],
+        "workload": {
+          "executor": "constant-arrival-rate",
+          "durationSeconds": 30,
+          "targetRps": 10,
+          "preAllocatedVUs": 3,
+          "maxVUs": 5
+        },
+        "serverRequests": 300,
+        "liveIntervals": 0,
+        "exeSha256": "8e5db9bf8ed297ea144f1a1b2887e2374c5987d6e9a094718c9caf97e44e67dc"
+      },
+      "ramp": {
+        "runId": "native-39968-1796030524564252800",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 13693,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "activeVUs": 2,
+          "actualRps": 5.832718224590565,
+          "averageLatencyMs": 1.6724542857142852,
+          "bytesReceived": 11620,
+          "bytesSent": 5600,
+          "checkRate": 1,
+          "durationSeconds": 12.6447956,
+          "errorRate": 0,
+          "iterationRate": 5.6660691324594055,
+          "iterations": 68,
+          "maxLatencyMs": 3.9953,
+          "minLatencyMs": 0.8621,
+          "observedMaxVUs": 10,
+          "p50LatencyMs": 1.5467,
+          "p90LatencyMs": 2.36085,
+          "p95LatencyMs": 3.062884999999997,
+          "p99LatencyMs": 3.932441,
+          "totalRequests": 70
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "d4cf87d253e6c2323dc7201f2d9e428ee7ba71fe30ac31e7a9bda0c53e3b8f6a"
+          }
+        ],
+        "workload": {
+          "executor": "ramping-vus",
+          "durationSeconds": 12,
+          "vus": 10,
+          "maxVUs": 10
+        },
+        "serverRequests": 70,
+        "liveIntervals": 0,
+        "exeSha256": "8e5db9bf8ed297ea144f1a1b2887e2374c5987d6e9a094718c9caf97e44e67dc"
+      },
+      "ramp-arrival": {
+        "runId": "native-39968-1796030538756807300",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 8743,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "activeVUs": 0,
+          "actualRps": 3.3323359651789555,
+          "averageLatencyMs": 3.646935,
+          "bytesReceived": 3320,
+          "bytesSent": 1760,
+          "checkRate": 1,
+          "durationSeconds": 6.9669315,
+          "errorRate": 0,
+          "iterationRate": 3.3323359651789555,
+          "iterations": 20,
+          "maxLatencyMs": 16.9987,
+          "minLatencyMs": 1.1659,
+          "observedMaxVUs": 2,
+          "p50LatencyMs": 2.3719,
+          "p90LatencyMs": 7.105920000000001,
+          "p95LatencyMs": 8.260790000000007,
+          "p99LatencyMs": 15.251117999999988,
+          "totalRequests": 20
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "c3c8a2f4cba69ecb8f0d1540b1471a45c2a5d0402218abbce50e6ed3361042a1"
+          }
+        ],
+        "workload": {
+          "executor": "ramping-arrival-rate",
+          "durationSeconds": 6,
+          "targetRps": 5,
+          "preAllocatedVUs": 2,
+          "maxVUs": 4
+        },
+        "serverRequests": 20,
+        "liveIntervals": 0,
+        "exeSha256": "8e5db9bf8ed297ea144f1a1b2887e2374c5987d6e9a094718c9caf97e44e67dc"
+      },
+      "shared": {
+        "runId": "native-39968-1796030548449572400",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 4980,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "actualRps": 82.81950730675104,
+          "averageLatencyMs": 4.158025,
+          "bytesReceived": 664,
+          "bytesSent": 328,
+          "checkRate": 1,
+          "durationSeconds": 1.7952556999999998,
+          "errorRate": 0,
+          "iterationRate": 82.81950730675104,
+          "iterations": 4,
+          "maxLatencyMs": 6.0094,
+          "minLatencyMs": 2.023,
+          "p50LatencyMs": 4.29985,
+          "p90LatencyMs": 5.879530000000001,
+          "p95LatencyMs": 5.944465,
+          "p99LatencyMs": 5.996413,
+          "totalRequests": 4
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "fa6544766fa07570a9e0daa8102615cb219d1653a88fdd3f2341c1a33c90ba83"
+          }
+        ],
+        "workload": {
+          "executor": "shared-iterations",
+          "durationSeconds": 5,
+          "vus": 2,
+          "maxVUs": 2,
+          "iterations": 4
+        },
+        "serverRequests": 4,
+        "liveIntervals": 0,
+        "exeSha256": "8e5db9bf8ed297ea144f1a1b2887e2374c5987d6e9a094718c9caf97e44e67dc"
+      },
+      "per-vu": {
+        "runId": "native-39968-1796030555085268400",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 6402,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "actualRps": 52.91628247240747,
+          "averageLatencyMs": 7.531025,
+          "bytesReceived": 664,
+          "bytesSent": 328,
+          "checkRate": 1,
+          "durationSeconds": 1.7979387000000002,
+          "errorRate": 0,
+          "iterationRate": 52.91628247240747,
+          "iterations": 4,
+          "maxLatencyMs": 12.1881,
+          "minLatencyMs": 3.0059,
+          "p50LatencyMs": 7.46505,
+          "p90LatencyMs": 11.45949,
+          "p95LatencyMs": 11.823795,
+          "p99LatencyMs": 12.115239,
+          "totalRequests": 4
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "cbfa46bd607ea34450118065f98b8f2c4387433a24c7a17b26590c93074f1970"
+          }
+        ],
+        "workload": {
+          "executor": "per-vu-iterations",
+          "durationSeconds": 5,
+          "vus": 2,
+          "maxVUs": 2,
+          "iterations": 2
+        },
+        "serverRequests": 4,
+        "liveIntervals": 0,
+        "exeSha256": "8e5db9bf8ed297ea144f1a1b2887e2374c5987d6e9a094718c9caf97e44e67dc"
+      },
+      "error": {
+        "runId": "native-39968-1796030562759602400",
+        "status": "failed",
+        "exitCode": 99,
+        "durationMs": 4394,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "actualRps": 45.93023656368342,
+          "averageLatencyMs": 4.0502,
+          "bytesReceived": 370,
+          "bytesSent": 162,
+          "checkRate": 0,
+          "durationSeconds": 1.7628536,
+          "errorRate": 1,
+          "iterationRate": 45.93023656368342,
+          "iterations": 2,
+          "maxLatencyMs": 5.2053,
+          "minLatencyMs": 2.8951,
+          "p50LatencyMs": 4.0502,
+          "p90LatencyMs": 4.97428,
+          "p95LatencyMs": 5.089790000000001,
+          "p99LatencyMs": 5.182198,
+          "totalRequests": 2
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "21ae4fbf120e37e8f0b40443b96baf003dd984559ffd8aaabd76e86bad57d032"
+          }
+        ],
+        "workload": {
+          "executor": "shared-iterations",
+          "durationSeconds": 4,
+          "vus": 1,
+          "maxVUs": 1,
+          "iterations": 2
+        },
+        "serverRequests": 2,
+        "liveIntervals": 0,
+        "exeSha256": "8e5db9bf8ed297ea144f1a1b2887e2374c5987d6e9a094718c9caf97e44e67dc"
+      },
+      "check-failure": {
+        "runId": "native-27476-1796031029334127800",
+        "status": "failed",
+        "exitCode": 99,
+        "durationMs": 976,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "actualRps": 242.29501841442135,
+          "averageLatencyMs": 1.07415,
+          "bytesReceived": 332,
+          "bytesSent": 178,
+          "checkRate": 0,
+          "durationSeconds": 0.3755723,
+          "errorRate": 0,
+          "iterationRate": 242.29501841442135,
+          "iterations": 2,
+          "maxLatencyMs": 1.0806,
+          "minLatencyMs": 1.0677,
+          "p50LatencyMs": 1.07415,
+          "p90LatencyMs": 1.07931,
+          "p95LatencyMs": 1.079955,
+          "p99LatencyMs": 1.080471,
+          "totalRequests": 2
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "643ca9ca171f681d3f5454f89035c1acee5ff5730ced6cfb399bc4e4a5abdffd"
+          }
+        ],
+        "workload": {
+          "executor": "shared-iterations",
+          "durationSeconds": 4,
+          "vus": 1,
+          "maxVUs": 1,
+          "iterations": 2
+        },
+        "serverRequests": 2,
+        "liveIntervals": 0,
+        "exeSha256": "a6f3b9831ecbc32eb3bdd9862b5e33a63c0d353b82816b532008f7bda412b671"
+      },
+      "dropped": {
+        "runId": "native-27476-1796031033547739200",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 6462,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "activeVUs": 1,
+          "actualRps": 1.119916788689378,
+          "averageLatencyMs": 856.764,
+          "bytesReceived": 996,
+          "bytesSent": 498,
+          "checkRate": 1,
+          "droppedIterations": 44,
+          "durationSeconds": 5.688346999999999,
+          "errorRate": 0,
+          "iterationRate": 1.119916788689378,
+          "iterations": 6,
+          "maxLatencyMs": 863.6325,
+          "minLatencyMs": 854.1826,
+          "observedMaxVUs": 1,
+          "p50LatencyMs": 855.6511499999999,
+          "p90LatencyMs": 860.4098,
+          "p95LatencyMs": 862.02115,
+          "p99LatencyMs": 863.31023,
+          "totalRequests": 6
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "e0f7799e745e42e7fbc507de7d15130c408192e1fa2e2750f38ba4b4b60a55ec"
+          }
+        ],
+        "workload": {
+          "executor": "constant-arrival-rate",
+          "durationSeconds": 5,
+          "targetRps": 10,
+          "preAllocatedVUs": 1,
+          "maxVUs": 1
+        },
+        "serverRequests": 6,
+        "liveIntervals": 4,
+        "exeSha256": "a6f3b9831ecbc32eb3bdd9862b5e33a63c0d353b82816b532008f7bda412b671"
+      },
+      "cancel": {
+        "runId": "native-27476-1796031040339107700",
+        "status": "cancelled",
+        "exitCode": 1,
+        "durationMs": 1208,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": null,
+        "artifacts": [],
+        "workload": {
+          "executor": "constant-vus",
+          "durationSeconds": 30,
+          "vus": 1,
+          "maxVUs": 1
+        },
+        "serverRequests": 1,
+        "liveIntervals": 0,
+        "exeSha256": "a6f3b9831ecbc32eb3bdd9862b5e33a63c0d353b82816b532008f7bda412b671"
+      },
+      "redirect": {
+        "runId": "native-27476-1796031030673183100",
+        "status": "failed",
+        "exitCode": 99,
+        "durationMs": 996,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "actualRps": 263.6053300997746,
+          "averageLatencyMs": 1.0883,
+          "bytesReceived": 334,
+          "bytesSent": 168,
+          "checkRate": 0,
+          "durationSeconds": 0.3616238,
+          "errorRate": 0,
+          "iterationRate": 263.6053300997746,
+          "iterations": 2,
+          "maxLatencyMs": 1.0962,
+          "minLatencyMs": 1.0804,
+          "p50LatencyMs": 1.0883,
+          "p90LatencyMs": 1.09462,
+          "p95LatencyMs": 1.09541,
+          "p99LatencyMs": 1.096042,
+          "totalRequests": 2
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "57bf23d5ccd5e2013f659c274afdf11bc9b3f0563b56f225e39e27b86104a0ae"
+          }
+        ],
+        "workload": {
+          "executor": "shared-iterations",
+          "durationSeconds": 4,
+          "vus": 1,
+          "maxVUs": 1,
+          "iterations": 2
+        },
+        "serverRequests": 2,
+        "liveIntervals": 0,
+        "exeSha256": "a6f3b9831ecbc32eb3bdd9862b5e33a63c0d353b82816b532008f7bda412b671"
+      },
+      "timeout": {
+        "runId": "native-27476-1796031032000305100",
+        "status": "failed",
+        "exitCode": 99,
+        "durationMs": 1206,
+        "passedSteps": 0,
+        "failedSteps": 0,
+        "totalSteps": 0,
+        "metrics": {
+          "actualRps": 6.5964605371695715,
+          "averageLatencyMs": 146.86270000000002,
+          "bytesReceived": 0,
+          "bytesSent": 166,
+          "checkRate": 0,
+          "durationSeconds": 0.628248,
+          "errorRate": 1,
+          "iterationRate": 6.5964605371695715,
+          "iterations": 2,
+          "maxLatencyMs": 148.7287,
+          "minLatencyMs": 144.9967,
+          "p50LatencyMs": 146.86270000000002,
+          "p90LatencyMs": 148.3555,
+          "p95LatencyMs": 148.5421,
+          "p99LatencyMs": 148.69138,
+          "totalRequests": 2
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "89963f869e59c467db5d71c6652e56f034a8f477543332bbcc00e30053106425"
+          }
+        ],
+        "workload": {
+          "executor": "shared-iterations",
+          "durationSeconds": 4,
+          "vus": 1,
+          "maxVUs": 1,
+          "iterations": 2
+        },
+        "serverRequests": 2,
+        "liveIntervals": 0,
+        "exeSha256": "a6f3b9831ecbc32eb3bdd9862b5e33a63c0d353b82816b532008f7bda412b671"
+      }
+    },
+    "redirectDestinationRequests": 0
+  },
+  "nativePublicWeb": {
+    "command": "rtk proxy node revisions/Sprint_03/11_NATIVE_WEB_K6_UIUX/verify-native.mjs <staged Windows executable> .automateplus/sprint32-inputs --public-web",
+    "exeSha256": "33fb2461e4db10df9ec31ea0ad4aece1da50459a4b8e4d8ec5a60ed8226099a6",
+    "profiles": {
+      "saucedemo-checkout": {
+        "runId": "native-44300-1796031513451643600",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 20130,
+        "passedSteps": 69,
+        "failedSteps": 0,
+        "totalSteps": 69,
+        "metrics": {
+          "completedIterations": 3,
+          "passedIterations": 3
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "8e7dee5cfa332f4960616c1dcec8f7309345c782a8bf5cf772d6635334563adb"
+          }
+        ]
+      },
+      "saucedemo-invalid": {
+        "runId": "native-44300-1796031534703276400",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 10741,
+        "passedSteps": 12,
+        "failedSteps": 0,
+        "totalSteps": 12,
+        "metrics": {
+          "completedIterations": 3,
+          "passedIterations": 3
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "1fa1b53b15611b09856a35b393ffb4857010a22893da2bb560bb52e3521a2597"
+          }
+        ]
+      },
+      "saucedemo-locked": {
+        "runId": "native-44300-1796031546254994000",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 9820,
+        "passedSteps": 12,
+        "failedSteps": 0,
+        "totalSteps": 12,
+        "metrics": {
+          "completedIterations": 3,
+          "passedIterations": 3
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "168f59532051a340d432ac247995c7b15bfcfb97e6623d9b6332a638ebb36b20"
+          }
+        ]
+      },
+      "demoqa-text-form": {
+        "runId": "native-44300-1796031556852891900",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 16966,
+        "passedSteps": 12,
+        "failedSteps": 0,
+        "totalSteps": 12,
+        "metrics": {
+          "completedIterations": 3,
+          "passedIterations": 3
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "f9b6837663c5c0b895e288f40c35e979090c5fed2266f7364c95cd61241026da"
+          }
+        ]
+      },
+      "orangehrm-dashboard": {
+        "runId": "native-44300-1796031574730125600",
+        "status": "failed",
+        "exitCode": 1,
+        "durationMs": 38745,
+        "passedSteps": 9,
+        "failedSteps": 3,
+        "totalSteps": 12,
+        "metrics": {
+          "completedIterations": 3,
+          "passedIterations": 0
+        },
+        "artifacts": [
+          {
+            "kind": "framework-result",
+            "sha256": "65c1a07717a9cd97f235b90b5cab5c26327e0d5b82f52a44e26d0d2f3e1d7c63"
+          }
+        ]
+      }
+    }
+  },
+  "codex": {
+    "tools": 11,
+    "inspectionRunId": "native-51148-1796050806321428400",
+    "generatedFiles": 9,
+    "executed": {
+      "artifacts": [
+        {
+          "kind": "framework-result",
+          "sha256": "c718ff0fb2b949d4ab66c69fb2f83fc7b1d2ae0a5b727d8d9ddb2c888f5e48f2"
+        }
+      ],
+      "durationMs": 6239,
+      "exitCode": 0,
+      "failedSteps": 0,
+      "metrics": {
+        "completedIterations": 1,
+        "passedIterations": 1
+      },
+      "passedSteps": 2,
+      "reason": null,
+      "runId": "native-51148-1796050811723617800",
+      "status": "passed",
+      "totalSteps": 2
+    },
+    "revoked": "blocked",
+    "evidence": ".automateplus/evidence/sprint32/native-5UPbI5/report.json"
+  },
+  "standaloneContinuation": {
+    "wheelVerification": [
+      {
+        "package": "robotframework",
+        "version": "7.1.1",
+        "source": "https://files.pythonhosted.org/packages/bb/3c/a1f0971f4405c5accea879e84be91fb98956d778ff1cfc232410fc8558ae/robotframework-7.1.1-py3-none-any.whl",
+        "sha256": "0461360be00dfb8ce1ab3f42370fa6eea3779e41c0b8d79a1f8ddcd2ec8e3679",
+        "license": "Apache License 2.0",
+        "licenseFiles": {
+          "robotframework-7.1.1.dist-info/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      },
+      {
+        "package": "robotframework-seleniumlibrary",
+        "version": "6.6.1",
+        "source": "https://files.pythonhosted.org/packages/a3/79/177610a193f6d6f6cb515fcce4035a07f41af178852c15bbf3ba633fe07f/robotframework_seleniumlibrary-6.6.1-py2.py3-none-any.whl",
+        "sha256": "75f9f9d39a499c515a886a8c59ec1a63dad492d289783d9fc272dad4110120c7",
+        "license": "Apache License 2.0",
+        "licenseFiles": {
+          "robotframework_seleniumlibrary-6.6.1.dist-info/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      },
+      {
+        "package": "selenium",
+        "version": "4.27.1",
+        "source": "https://files.pythonhosted.org/packages/a6/1e/5f1a5dd2a28528c4b3ec6e076b58e4c035810c805328f9936123283ca14e/selenium-4.27.1-py3-none-any.whl",
+        "sha256": "b89b1f62b5cfe8025868556fe82360d6b649d464f75d2655cb966c8f8447ea18",
+        "license": "Apache 2.0",
+        "licenseFiles": {
+          "selenium-4.27.1.dist-info/LICENSE": "de658a7d3761e92b471e2f630ea99eeb3389b27820809b1e4853baabd5fbadb7"
+        }
+      },
+      {
+        "package": "robotframework-pythonlibcore",
+        "version": "4.4.1",
+        "source": "https://files.pythonhosted.org/packages/ac/64/47d8403c7c0af89b46461640a2f67e49a5778062b8dd6eb3e128aa3c50cc/robotframework_pythonlibcore-4.4.1-py2.py3-none-any.whl",
+        "sha256": "e0517129522aaa039eb2a28fd3d9720b7a0be0b90d0cbcb153a6c8016bb9e973",
+        "license": "Apache License 2.0",
+        "licenseFiles": {
+          "robotframework_pythonlibcore-4.4.1.dist-info/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      }
+    ],
+    "commands": [
+      {
+        "language": "javascript",
+        "target": "saucedemo",
+        "generatedSha256": "0d9f55d1caf9ceac7d4417d9f7a755b6f818cde4417007260bafbf88d0093151",
+        "profile": "Selenium renderer and initial positive runs",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/results.json",
+        "resultsSha256": "79af4f7a8072abd095b0e1156cfcb8bed056b82d64fd7d29994184c77ca2e815",
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "--check",
+            "tests/saucedemo.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 314
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "tests/saucedemo.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 7935
+        }
+      },
+      {
+        "language": "typescript",
+        "target": "saucedemo",
+        "generatedSha256": "539ed3c8f9eff41da4d1847cbb639c34081978da1f064beef6c9a3df2a9f67b5",
+        "profile": "Selenium renderer and initial positive runs",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/results.json",
+        "resultsSha256": "79af4f7a8072abd095b0e1156cfcb8bed056b82d64fd7d29994184c77ca2e815",
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "<worktree>\\node_modules\\typescript\\bin\\tsc",
+            "-p",
+            "tsconfig.json"
+          ],
+          "exitCode": 0,
+          "durationMs": 1361
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "dist/tests/saucedemo.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 8635
+        }
+      },
+      {
+        "language": "python",
+        "target": "saucedemo",
+        "generatedSha256": "eadf0764fb3265fa3b188f8d9eaeaed6e977adfba304b9cc8b1572f37ac6309d",
+        "profile": "Selenium renderer and initial positive runs",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/results.json",
+        "resultsSha256": "79af4f7a8072abd095b0e1156cfcb8bed056b82d64fd7d29994184c77ca2e815",
+        "syntax": {
+          "command": [
+            "python",
+            "-m",
+            "py_compile",
+            "tests/test_saucedemo.py"
+          ],
+          "exitCode": 0,
+          "durationMs": 174
+        },
+        "runtime": {
+          "command": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_saucedemo.py",
+            "--junitxml=junit.xml"
+          ],
+          "exitCode": 0,
+          "durationMs": 12865
+        },
+        "frameworkArtifact": {
+          "path": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/saucedemo-python/junit.xml",
+          "sha256": "df8b8baadb4aa01d52e4ff0e64d6ec7e78f72a71441e8f300018b12b463c3717"
+        }
+      },
+      {
+        "language": "javascript",
+        "target": "demoqa",
+        "generatedSha256": "ed81ee8be5b56f27f1639b6d7d71bb93fc214b579394ca0b776924ecc04be5d5",
+        "profile": "Selenium renderer and initial positive runs",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/results.json",
+        "resultsSha256": "79af4f7a8072abd095b0e1156cfcb8bed056b82d64fd7d29994184c77ca2e815",
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "--check",
+            "tests/demoqa.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 141
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "tests/demoqa.test.js"
+          ],
+          "exitCode": 1,
+          "durationMs": 21310
+        },
+        "observation": "WebDriver renderer navigation timeout"
+      },
+      {
+        "language": "typescript",
+        "target": "demoqa",
+        "generatedSha256": "8ca2416388adbf3b274fffc61df76d1c92ca74da786157f7277c3789493bd466",
+        "profile": "Selenium renderer and initial positive runs",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/results.json",
+        "resultsSha256": "79af4f7a8072abd095b0e1156cfcb8bed056b82d64fd7d29994184c77ca2e815",
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "<worktree>\\node_modules\\typescript\\bin\\tsc",
+            "-p",
+            "tsconfig.json"
+          ],
+          "exitCode": 0,
+          "durationMs": 1436
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "dist/tests/demoqa.test.js"
+          ],
+          "exitCode": 1,
+          "durationMs": 21212
+        },
+        "observation": "WebDriver renderer navigation timeout"
+      },
+      {
+        "language": "python",
+        "target": "demoqa",
+        "generatedSha256": "8e5aba56b16fd0f565bea92929d865f583e7c7740f516edafbed6ec619f3b532",
+        "profile": "Selenium renderer and initial positive runs",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/results.json",
+        "resultsSha256": "79af4f7a8072abd095b0e1156cfcb8bed056b82d64fd7d29994184c77ca2e815",
+        "syntax": {
+          "command": [
+            "python",
+            "-m",
+            "py_compile",
+            "tests/test_demoqa.py"
+          ],
+          "exitCode": 0,
+          "durationMs": 186
+        },
+        "runtime": {
+          "command": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_demoqa.py",
+            "--junitxml=junit.xml"
+          ],
+          "exitCode": 1,
+          "durationMs": 26613
+        },
+        "frameworkArtifact": {
+          "path": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/demoqa-python/junit.xml",
+          "sha256": "59d084744e2dc75ac14c2e938697c96a31726df762ea34b868a23e27237a4637"
+        },
+        "observation": "WebDriver renderer navigation timeout"
+      },
+      {
+        "language": "javascript",
+        "target": "orangehrm",
+        "generatedSha256": "0fe3b0d6521edc98432332ccc3e2740a1afbc25fcb5dcd9fc031995c388acfd4",
+        "profile": "Selenium renderer and initial positive runs",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/results.json",
+        "resultsSha256": "79af4f7a8072abd095b0e1156cfcb8bed056b82d64fd7d29994184c77ca2e815",
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "--check",
+            "tests/orangehrm.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 134
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "tests/orangehrm.test.js"
+          ],
+          "exitCode": 1,
+          "durationMs": 21163
+        },
+        "observation": "WebDriver renderer navigation timeout"
+      },
+      {
+        "language": "typescript",
+        "target": "orangehrm",
+        "generatedSha256": "8cae6e9cf882675799b3a298dc1c0e52a5f362f7bc460d06e61b023e1d180d2f",
+        "profile": "Selenium renderer and initial positive runs",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/results.json",
+        "resultsSha256": "79af4f7a8072abd095b0e1156cfcb8bed056b82d64fd7d29994184c77ca2e815",
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "<worktree>\\node_modules\\typescript\\bin\\tsc",
+            "-p",
+            "tsconfig.json"
+          ],
+          "exitCode": 0,
+          "durationMs": 1284
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "dist/tests/orangehrm.test.js"
+          ],
+          "exitCode": 1,
+          "durationMs": 21172
+        },
+        "observation": "WebDriver renderer navigation timeout"
+      },
+      {
+        "language": "python",
+        "target": "orangehrm",
+        "generatedSha256": "a7dacf18e4b78318fdba8b6f683c385b44f99b0b55a14aa56e0829fa7c68c3ee",
+        "profile": "Selenium renderer and initial positive runs",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/results.json",
+        "resultsSha256": "79af4f7a8072abd095b0e1156cfcb8bed056b82d64fd7d29994184c77ca2e815",
+        "syntax": {
+          "command": [
+            "python",
+            "-m",
+            "py_compile",
+            "tests/test_orangehrm.py"
+          ],
+          "exitCode": 0,
+          "durationMs": 170
+        },
+        "runtime": {
+          "command": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_orangehrm.py",
+            "--junitxml=junit.xml"
+          ],
+          "exitCode": 1,
+          "durationMs": 26334
+        },
+        "frameworkArtifact": {
+          "path": ".automateplus/evidence/sprint32/selenium-green-YA4RzD/orangehrm-python/junit.xml",
+          "sha256": "9d30aa71c4cf69875460c30d1e4316a18cec378fd1d49f5b8edcdd17be7e216e"
+        },
+        "observation": "WebDriver renderer navigation timeout"
+      },
+      {
+        "language": "javascript",
+        "target": "demoqa",
+        "generatedSha256": "1c694c2446a633d08f92001e379330607df5cce44206a7e5cf7c5e3a98b52742",
+        "profile": "Selenium DemoQA pageLoadStrategy none",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-Wk8ilm/results.json",
+        "resultsSha256": "f77333b81d332cb3b7938a04e6da661cda89ec2ee622ec63bbbf62a746df1fc1",
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "--check",
+            "tests/demoqa.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 139
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "tests/demoqa.test.js"
+          ],
+          "exitCode": 1,
+          "durationMs": 11335
+        },
+        "observation": "DemoQA username locator timeout"
+      },
+      {
+        "language": "typescript",
+        "target": "demoqa",
+        "generatedSha256": "f3aa12a969b38ba6467351a1b8cc9744e8c37af74c5f54f8bf3ee864acd57d83",
+        "profile": "Selenium DemoQA pageLoadStrategy none",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-Wk8ilm/results.json",
+        "resultsSha256": "f77333b81d332cb3b7938a04e6da661cda89ec2ee622ec63bbbf62a746df1fc1",
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "<worktree>\\node_modules\\typescript\\bin\\tsc",
+            "-p",
+            "tsconfig.json"
+          ],
+          "exitCode": 0,
+          "durationMs": 1292
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "dist/tests/demoqa.test.js"
+          ],
+          "exitCode": 1,
+          "durationMs": 11320
+        },
+        "observation": "DemoQA username locator timeout"
+      },
+      {
+        "language": "python",
+        "target": "demoqa",
+        "generatedSha256": "9c401812da904cdcfb183d3e8c848f1e2defed1ea80695f55415963e50b321f4",
+        "profile": "Selenium DemoQA pageLoadStrategy none",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-Wk8ilm/results.json",
+        "resultsSha256": "f77333b81d332cb3b7938a04e6da661cda89ec2ee622ec63bbbf62a746df1fc1",
+        "syntax": {
+          "command": [
+            "python",
+            "-m",
+            "py_compile",
+            "tests/test_demoqa.py"
+          ],
+          "exitCode": 0,
+          "durationMs": 169
+        },
+        "runtime": {
+          "command": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_demoqa.py",
+            "--junitxml=junit.xml"
+          ],
+          "exitCode": 1,
+          "durationMs": 16835
+        },
+        "frameworkArtifact": {
+          "path": ".automateplus/evidence/sprint32/selenium-green-Wk8ilm/demoqa-python/junit.xml",
+          "sha256": "fb54ddb1f1d1f651988aec58dd2e9060d28454b1ff3543337dac9715c2163bed"
+        }
+      },
+      {
+        "language": "javascript",
+        "target": "saucedemo",
+        "generatedSha256": "214adacd2f422b39a734abac78fcb663a8ae675450548aa290fd9d018d56283b",
+        "profile": "Selenium generated manifest installation",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-MsbNZ1/results.json",
+        "resultsSha256": "166be266a14a1670919a85ab46da09629a6024530e84578d450feee239faaab4",
+        "install": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+            "install",
+            "--offline",
+            "--ignore-scripts",
+            "--no-audit"
+          ],
+          "exitCode": 0,
+          "durationMs": 3095
+        },
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "--check",
+            "tests/saucedemo.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 142
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "tests/saucedemo.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 2155
+        }
+      },
+      {
+        "language": "typescript",
+        "target": "saucedemo",
+        "generatedSha256": "0ff4da851de61f7419655cdcd8c53bd2d0986ad4c7a41443c7a51d15078c3d1f",
+        "profile": "Selenium generated manifest installation",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-MsbNZ1/results.json",
+        "resultsSha256": "166be266a14a1670919a85ab46da09629a6024530e84578d450feee239faaab4",
+        "install": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+            "install",
+            "--offline",
+            "--ignore-scripts",
+            "--no-audit"
+          ],
+          "exitCode": 1,
+          "durationMs": 4074
+        },
+        "syntax": {
+          "exitCode": null
+        },
+        "observation": "TS registry tarball missing in npm offline cache"
+      },
+      {
+        "language": "python",
+        "target": "saucedemo",
+        "generatedSha256": "6857e8a3310714a89623a865c6921f64b12e2318c38b0f039c64bba0adf5d881",
+        "profile": "Selenium generated manifest installation",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-MsbNZ1/results.json",
+        "resultsSha256": "166be266a14a1670919a85ab46da09629a6024530e84578d450feee239faaab4",
+        "syntax": {
+          "command": [
+            "python",
+            "-m",
+            "py_compile",
+            "tests/test_saucedemo.py"
+          ],
+          "exitCode": 0,
+          "durationMs": 165
+        },
+        "runtime": {
+          "command": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_saucedemo.py",
+            "--junitxml=junit.xml"
+          ],
+          "exitCode": 0,
+          "durationMs": 11731
+        },
+        "frameworkArtifact": {
+          "path": ".automateplus/evidence/sprint32/selenium-green-MsbNZ1/saucedemo-python/junit.xml",
+          "sha256": "01f534ea52a167444cb7b81719dcd21bb9bff8e3a3779cbc57aacdd8a4f0006d"
+        }
+      },
+      {
+        "language": "robot",
+        "target": "saucedemo",
+        "generatedSha256": "96a351f13f874d197e45384f8dee289335ff74cc9f194daac6492646924ffc90",
+        "profile": "Pinned Robot Framework and SeleniumLibrary",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-VfWdrX/results.json",
+        "resultsSha256": "d0b30805f018305b2931f4750fb74c753e4017c96b57321a61d384e024e8add4",
+        "syntax": {
+          "command": [
+            "python",
+            "-m",
+            "robot",
+            "--dryrun",
+            "--log",
+            "NONE",
+            "--report",
+            "NONE",
+            "--output",
+            "NONE",
+            "tests/saucedemo.test.robot"
+          ],
+          "exitCode": 0,
+          "durationMs": 2965
+        },
+        "runtime": {
+          "command": [
+            "python",
+            "-m",
+            "robot",
+            "--outputdir",
+            "results",
+            "tests/saucedemo.test.robot"
+          ],
+          "exitCode": 0,
+          "durationMs": 9925
+        },
+        "frameworkArtifact": {
+          "path": ".automateplus/evidence/sprint32/selenium-green-VfWdrX/saucedemo-robot/results/output.xml",
+          "sha256": "adec393eb95018792fe80afa2f1a0fead2695109c2b28c1a60b6e40e220639b0"
+        }
+      },
+      {
+        "language": "robot",
+        "target": "demoqa",
+        "generatedSha256": "1cf9f125f802a1f8fdc7a1205b6a33df0af95183e77e04883e99ff663a090e50",
+        "profile": "Pinned Robot Framework and SeleniumLibrary",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-VfWdrX/results.json",
+        "resultsSha256": "d0b30805f018305b2931f4750fb74c753e4017c96b57321a61d384e024e8add4",
+        "syntax": {
+          "command": [
+            "python",
+            "-m",
+            "robot",
+            "--dryrun",
+            "--log",
+            "NONE",
+            "--report",
+            "NONE",
+            "--output",
+            "NONE",
+            "tests/demoqa.test.robot"
+          ],
+          "exitCode": 0,
+          "durationMs": 1200
+        },
+        "runtime": {
+          "command": [
+            "python",
+            "-m",
+            "robot",
+            "--outputdir",
+            "results",
+            "tests/demoqa.test.robot"
+          ],
+          "exitCode": 1,
+          "durationMs": 29175
+        },
+        "frameworkArtifact": {
+          "path": ".automateplus/evidence/sprint32/selenium-green-VfWdrX/demoqa-robot/results/output.xml",
+          "sha256": "46dcdc1ade0fd940e1a669a62c68d287c729ef68f137c198ade2b632df54f8a0"
+        },
+        "observation": "WebDriver renderer navigation timeout"
+      },
+      {
+        "language": "robot",
+        "target": "orangehrm",
+        "generatedSha256": "7375d299b4a4109f0cb406926cc4c28f9778c80bb3bb4d6268afe42d6e137f9d",
+        "profile": "Pinned Robot Framework and SeleniumLibrary",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-VfWdrX/results.json",
+        "resultsSha256": "d0b30805f018305b2931f4750fb74c753e4017c96b57321a61d384e024e8add4",
+        "syntax": {
+          "command": [
+            "python",
+            "-m",
+            "robot",
+            "--dryrun",
+            "--log",
+            "NONE",
+            "--report",
+            "NONE",
+            "--output",
+            "NONE",
+            "tests/orangehrm.test.robot"
+          ],
+          "exitCode": 0,
+          "durationMs": 1309
+        },
+        "runtime": {
+          "command": [
+            "python",
+            "-m",
+            "robot",
+            "--outputdir",
+            "results",
+            "tests/orangehrm.test.robot"
+          ],
+          "exitCode": 0,
+          "durationMs": 15748
+        },
+        "frameworkArtifact": {
+          "path": ".automateplus/evidence/sprint32/selenium-green-VfWdrX/orangehrm-robot/results/output.xml",
+          "sha256": "05c69ef756f1d5aafd7ee286dd16e0796269040d7e824cf452a67d58b785c0dc"
+        }
+      },
+      {
+        "language": "robot",
+        "target": "demoqa",
+        "generatedSha256": "ff664f7b04f59629ecad8be01a0bb1b41b3f50df1ffbf44d934acd2bccc10853",
+        "profile": "Robot DemoQA pageLoadStrategy none",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-T1Zq2y/results.json",
+        "resultsSha256": "03cba57b7c3eb87850c9d2a4aece74c57edd9a1740703b67c53068c85efda169",
+        "syntax": {
+          "command": [
+            "python",
+            "-m",
+            "robot",
+            "--dryrun",
+            "--log",
+            "NONE",
+            "--report",
+            "NONE",
+            "--output",
+            "NONE",
+            "tests/demoqa.test.robot"
+          ],
+          "exitCode": 0,
+          "durationMs": 1451
+        },
+        "runtime": {
+          "command": [
+            "python",
+            "-m",
+            "robot",
+            "--outputdir",
+            "results",
+            "tests/demoqa.test.robot"
+          ],
+          "exitCode": 1,
+          "durationMs": 37986
+        },
+        "frameworkArtifact": {
+          "path": ".automateplus/evidence/sprint32/selenium-green-T1Zq2y/demoqa-robot/results/output.xml",
+          "sha256": "dec63261ea47679f480533ec1e35ee1291d98d29726664407e8f18cfcd8136ed"
+        },
+        "observation": "DemoQA username locator not visible"
+      },
+      {
+        "language": "javascript",
+        "target": "saucedemo",
+        "generatedSha256": "580c6120efaad9978ec7fe229772060f2aabdddac1e68d559551e3fff556468a",
+        "profile": "Intentional Selenium false assertion",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-ffuCOo/results.json",
+        "resultsSha256": "1bf011bc856fe7045f3507203596395f9000d7b5ca2f1e0f642690ef3fe9d48b",
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "--check",
+            "tests/saucedemo.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 204
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "tests/saucedemo.test.js"
+          ],
+          "exitCode": 1,
+          "durationMs": 2099
+        },
+        "observation": "Expected deliberate text assertion failure"
+      },
+      {
+        "language": "typescript",
+        "target": "saucedemo",
+        "generatedSha256": "27a744cc12301bc437debc2e40ff224370b64805508ec8b80e784bd5367bffac",
+        "profile": "Generated TypeScript manifest with official TypeScript 5.7.2 and offline install",
+        "evidence": ".automateplus/evidence/sprint32/selenium-green-05KmeR/results.json",
+        "resultsSha256": "f91fde57fd671f5f8a19ae477a07f5132aca06e0615fe430c5fe1b89212bfe2b",
+        "install": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+            "install",
+            "--offline",
+            "--ignore-scripts",
+            "--no-audit"
+          ],
+          "exitCode": 0,
+          "durationMs": 4673
+        },
+        "syntax": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "<worktree>\\.automateplus\\evidence\\sprint32\\selenium-green-05KmeR\\saucedemo-typescript\\node_modules\\typescript\\bin\\tsc",
+            "-p",
+            "tsconfig.json"
+          ],
+          "exitCode": 0,
+          "durationMs": 2246
+        },
+        "runtime": {
+          "command": [
+            "C:\\Program Files\\nodejs\\node.exe",
+            "dist/tests/saucedemo.test.js"
+          ],
+          "exitCode": 0,
+          "durationMs": 3645
+        }
+      }
+    ],
+    "javaOffline": [
+      {
+        "framework": "playwright",
+        "command": "rtk proxy mvn -o -B -f <generated project>/pom.xml test",
+        "exitCode": 1,
+        "durationMs": 3075,
+        "artifact": ".automateplus/evidence/sprint32/java-playwright-offline.log",
+        "artifactSha256": "1ee18ce91d816a15144f72910764478cbbfe9d3164ecc6d46f108434108b84a3",
+        "blocker": "org.apache.maven.plugins:maven-surefire-plugin:3.5.2 missing from the offline Maven cache"
+      },
+      {
+        "framework": "selenium",
+        "command": "rtk proxy mvn -o -B -f <generated project>/pom.xml test",
+        "exitCode": 1,
+        "durationMs": 3043,
+        "artifact": ".automateplus/evidence/sprint32/java-selenium-offline.log",
+        "artifactSha256": "cba75417176059c8cc4d55947924a0baf60ba6f8d3645c88aef7b4e3529f77a7",
+        "blocker": "org.apache.maven.plugins:maven-surefire-plugin:3.5.2 missing from the offline Maven cache"
+      }
+    ],
+    "typescript": {
+      "version": "5.7.2",
+      "source": "https://registry.npmjs.org/typescript/-/typescript-5.7.2.tgz",
+      "artifactSha256": "6826f763112d55de0093fd94a4257cabadf1f40b387757e7c68485fc971e886b",
+      "license": "Apache-2.0"
+    }
+  },
+  "portableWorkbench": {
+    "sourceCommit": "37432b52d5c4a320d3f9f227fcafe38f5b6ef060",
+    "zip": ".automateplus/release/1.8.0/1796032633596/AutomatePlus-v1.8.0-windows-x64.zip",
+    "zipSha256": "afb346c351485cc4575d1a31c2a5cd5bc34e4967bbdb28ae54fa12b5e6782268",
+    "exeSha256": "c366ef739376e427d3cdbc0ed464bf6b350555dd1ab122b413ccf04646507b58",
+    "verifiedFiles": 743,
+    "web": {
+      "evidence": ".automateplus/evidence/sprint32/native-pJr4Y5/report.json",
+      "recordedNavigation": true,
+      "composedFill": true,
+      "transcriptEditedAfterReload": true,
+      "replayPassed": true,
+      "viewport": [
+        {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        {
+          "width": 600,
+          "height": 900,
+          "documentWidth": 600
+        },
+        {
+          "width": 768,
+          "height": 1024,
+          "documentWidth": 768
+        },
+        {
+          "width": 840,
+          "height": 1024,
+          "documentWidth": 840
+        },
+        {
+          "width": 1024,
+          "height": 768,
+          "documentWidth": 1024
+        },
+        {
+          "width": 1280,
+          "height": 800,
+          "documentWidth": 1280
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        }
+      ]
+    },
+    "k6": {
+      "evidence": ".automateplus/evidence/sprint32/native-pJr4Y5/report-reuse.json",
+      "k6ResultsMatch": 10,
+      "k6LiveSampleRendered": true
+    }
+  },
+  "orangeRedirectDiagnostic": {
+    "evidence": ".automateplus/evidence/sprint32/orange-redirect-diagnostic.log",
+    "loginHttpStatus": 302,
+    "dashboardHttpStatus": 200,
+    "artifactSha256": "c7f43b5d8f27280b0866318227be06b38598088d98cc1cb246a64230464b2459"
+  },
+  "javaContinuation": {
+    "publishedPlaywrightVersions": {
+      "1.49.1": 404,
+      "1.49.0": 200,
+      "source": "https://repo.maven.apache.org/maven2/com/microsoft/playwright/playwright/"
+    },
+    "artifactPins": [
+      {
+        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-surefire-plugin/3.5.2/maven-surefire-plugin-3.5.2.jar",
+        "sha256": "18fb9be8981fe43d3efa1d847955cdfa1a3c64d5fa463d123dee7278afd88c14",
+        "publishedSha1": "dbc3532903ef16fb50c7719a2c25aafddfaa8b94",
+        "bytes": 46274,
+        "licenseFiles": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "pomLicenses": []
+      },
+      {
+        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.5.2/surefire-junit-platform-3.5.2.jar",
+        "sha256": "d88be0b9c637636fcc36acf7ae64b59b2efc37484969647e7da1fcf65b060ded",
+        "publishedSha1": "cdcf396e306fdfff400a8013612a53dbdda551e6",
+        "bytes": 27382,
+        "licenseFiles": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "pomLicenses": []
+      },
+      {
+        "source": "https://repo.maven.apache.org/maven2/org/seleniumhq/selenium/selenium-java/4.27.0/selenium-java-4.27.0.jar",
+        "sha256": "b3353f45221a0228bebd234508f7cc9ec95f0123391c1ceb09262e51f8e1b3b8",
+        "publishedSha1": "2cc38c8dbef9d6e8774f05c2d2e8088180858ed4",
+        "bytes": 545,
+        "licenseFiles": {},
+        "pomLicenses": [
+          {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+            "distribution": "repo"
+          }
+        ]
+      },
+      {
+        "source": "https://repo.maven.apache.org/maven2/com/microsoft/playwright/playwright/1.49.0/playwright-1.49.0.jar",
+        "sha256": "e30a312f31efacab23f606447e6f130d71ae5554840c775e3bc63d135df6cbff",
+        "publishedSha1": "8df04e3252b8b6413ad059aed04a4534901da7e8",
+        "bytes": 614401,
+        "licenseFiles": {},
+        "pomLicenses": []
+      },
+      {
+        "source": "https://repo.maven.apache.org/maven2/com/microsoft/playwright/driver-bundle/1.49.0/driver-bundle-1.49.0.jar",
+        "sha256": "9daf56421e746bc55e7be4ddff7f9ea887901ddaec4b7b8b0361134927e0455f",
+        "publishedSha1": "3d912d51ee681cfc550e50a98b579bfa0a62e3b0",
+        "bytes": 198428414,
+        "licenseFiles": {},
+        "pomLicenses": []
+      },
+      {
+        "source": "https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.11.3/junit-platform-launcher-1.11.3.jar",
+        "sha256": "b4727459201b0011beb0742bd807421a1fc8426b116193031ed87825bc2d4f04",
+        "publishedSha1": "0a49b9aa3ddd206121b643ba556bc3420129c47d",
+        "bytes": 189006,
+        "licenseFiles": {
+          "META-INF/LICENSE-notice.md": "c7d843e0faf8a251278c9220f6b5326a42a01f08b855c1ec871bcef6211a7e2a",
+          "META-INF/LICENSE.md": "5aa4cd44c111add178d1c2e2fe36d58a484012c80167df925f826cd64d411bf0"
+        },
+        "pomLicenses": [
+          {
+            "name": "Eclipse Public License v2.0",
+            "url": "https://www.eclipse.org/legal/epl-v20.html"
+          }
+        ]
+      }
+    ],
+    "provisioning": [
+      {
+        "framework": "selenium",
+        "command": "rtk proxy mvn -B -C -ntp -s <Maven Central mirror> -Dmaven.repo.local=<isolated cache> -f <generated project>/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:go-offline",
+        "exitCode": 0,
+        "durationMs": 87724,
+        "artifact": ".automateplus/evidence/sprint32/java-deps/provision-selenium.log",
+        "artifactSha256": "25faea385c621699d34153bd613f2dd0efa41d2cda61aa93899f3cabcd6ee590"
+      },
+      {
+        "framework": "playwright",
+        "command": "rtk proxy mvn -B -C -ntp -s <Maven Central mirror> -Dmaven.repo.local=<isolated cache> -f <generated project>/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:go-offline",
+        "exitCode": 1,
+        "durationMs": 14013,
+        "artifact": ".automateplus/evidence/sprint32/java-deps/provision-playwright.log",
+        "artifactSha256": "44ff04502d3e57509c8ce44ee1ef2cc5abb9f86b9e2c6e0f3597cd61cd7fc9b9"
+      },
+      {
+        "framework": "playwright",
+        "pin": "1.49.0",
+        "exitCode": 0,
+        "durationMs": 124322,
+        "artifact": ".automateplus/evidence/sprint32/java-deps/provision-playwright-1.49.0.log",
+        "artifactSha256": "9240621dd167fa61e7a0f40a1d68ce770cb3d9ead4b0a968b3da70f9fce22960"
+      },
+      {
+        "coordinate": "org.apache.maven.surefire:surefire-junit-platform:3.5.2",
+        "command": "rtk proxy mvn -B -C -ntp -s <Maven Central mirror> -Dmaven.repo.local=<isolated cache> org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get -Dartifact=org.apache.maven.surefire:surefire-junit-platform:3.5.2",
+        "exitCode": 0,
+        "durationMs": 22549,
+        "artifact": ".automateplus/evidence/sprint32/java-deps/provision-surefire-junit-platform.log",
+        "artifactSha256": "ab3a5ad39f339917667fde3d0678d72d76927dca66bb3d346390507e5fecbe4a"
+      },
+      {
+        "coordinate": "org.junit.platform:junit-platform-launcher:1.11.3",
+        "command": "rtk proxy mvn -B -C -ntp -s <Maven Central mirror> -Dmaven.repo.local=<isolated cache> org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get -Dartifact=org.junit.platform:junit-platform-launcher:1.11.3",
+        "exitCode": 0,
+        "durationMs": 27457,
+        "artifact": ".automateplus/evidence/sprint32/java-deps/provision-junit-platform-launcher.log",
+        "artifactSha256": "869579382f8243f4e6d6b7fcae1d926f81ee76de96daf5f953b1735bcff4d9c5"
+      },
+      {
+        "coordinate": "org.junit.platform:junit-platform-launcher:1.9.3",
+        "command": "rtk proxy mvn -B -C -ntp -s <Maven Central mirror> -Dmaven.repo.local=<isolated cache> org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get -Dartifact=org.junit.platform:junit-platform-launcher:1.9.3",
+        "exitCode": 0,
+        "durationMs": 9606,
+        "artifact": ".automateplus/evidence/sprint32/java-deps/provision-junit-platform-1.9.3.log",
+        "artifactSha256": "0d28616cf0e45556188866cf5f3f53e8850b3122c870469872eae1d4e5eb9d0e"
+      }
+    ],
+    "offlineRuntime": [
+      {
+        "framework": "playwright",
+        "language": "java",
+        "target": "saucedemo",
+        "entrypoint": "src/test/java/com/automateplus/tests/SauceDemoLoginTest.java",
+        "generatedSha256": "09520e45d5adb1af8d781640135b8274f3b0260a233d91081a93a124d6eb79ba",
+        "command": "rtk proxy mvn -o -B -ntp -s <Maven Central mirror> -Dmaven.repo.local=<isolated cache> -Dplaywright.driver.tmpdir=<isolated driver root> -f <generated project>/pom.xml test",
+        "exitCode": 0,
+        "durationMs": 14857,
+        "artifact": ".automateplus/evidence/sprint32/java-deps/runtime-replay-playwright.log",
+        "artifactSha256": "0631ef6ae9e82daeb3e7596d9d7991447269e9478f87afed714a058b598291b6",
+        "frameworkReport": {
+          "path": ".automateplus/evidence/sprint32/java-deps/projects/playwright/target/surefire-reports/TEST-com.automateplus.tests.SauceDemoLoginTest.xml",
+          "sha256": "a1c530563d7d45e1078cec94a458d7640afd57669b69882ef9adb6d31631ae34",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "framework": "selenium",
+        "language": "java",
+        "target": "saucedemo",
+        "entrypoint": "src/test/java/com/automateplus/tests/SauceDemoLoginTest.java",
+        "generatedSha256": "991f9e50d36f09a4975a7bec0ea72b861a98630a5035706aeb050488444e28ac",
+        "command": "rtk proxy mvn -o -B -ntp -s <Maven Central mirror> -Dmaven.repo.local=<isolated cache> -Dplaywright.driver.tmpdir=<isolated driver root> -f <generated project>/pom.xml test",
+        "exitCode": 0,
+        "durationMs": 11549,
+        "artifact": ".automateplus/evidence/sprint32/java-deps/runtime-replay-selenium.log",
+        "artifactSha256": "e82031f40e013ac4be22260a4b5ef3400dc09fb1d0df6cbe0aae0edfcd1e55da",
+        "frameworkReport": {
+          "path": ".automateplus/evidence/sprint32/java-deps/projects/selenium/target/surefire-reports/TEST-com.automateplus.tests.SauceDemoLoginTest.xml",
+          "sha256": "1c41527f5adcfc15fc27004c39534df1f1db4be7fbacda8914b407d4e15d9aa4",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "portableDriver": {
+    "sourceCommit": "378acd0a8170c55e0e12d3d8dc4fdd7a12b06083",
+    "zip": ".automateplus/release/1.8.0/1796049850996/AutomatePlus-v1.8.0-windows-x64.zip",
+    "zipSha256": "3bdcae5aae6d7c2877297891e13a87d21a6e7868d082122ff1c0fe65ea64e459",
+    "exeSha256": "8a2570bc08758a1ba8eec860ee20b38f482cbe672a70d7b2c44bf9eca8f4644d",
+    "filesVerified": 743,
+    "evidence": ".automateplus/evidence/sprint32/native-QegabU/report.json",
+    "evidenceSha256": "17c619113594a80e7affc36cdce0690128a9d1dd334325116fee7fa8c43aa9fd",
+    "runtimePacks": {
+      "node": {
+        "version": "24.11.0",
+        "sourceSha256": "1054540bce22b54ec7e50ebc078ec5d090700a77657607a58f6a64df21f49fdd",
+        "executableSha256": "b7d912484d42e7a0d0cb5b26a86410ec973a79ece7d61ad535e2d1a97a9026e1",
+        "command": [
+          "node-v24.11.0-win-x64/node.exe"
+        ],
+        "exitCode": 0,
+        "durationMs": 1818
+      },
+      "chrome": {
+        "version": "159.0.8154.6",
+        "sourceSha256": "3e2514fddb71f6727e2079369e03a6a4e105adcb28f05a6bfd875b782bddc431",
+        "executableSha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+        "command": [
+          "chrome-win64/chrome.exe"
+        ],
+        "exitCode": 0,
+        "durationMs": 2156
+      },
+      "chromedriver": {
+        "version": "159.0.8154.6",
+        "sourceSha256": "c6d420d7431ce2e339447c86a8a921db9175c664741f2a72a7709194ecb70fab",
+        "executableSha256": "8fbb1a2b4413380eadfa681aa759b2f990646935ef2115e511479ed6c5f42012",
+        "command": [
+          "chromedriver-win64/chromedriver.exe",
+          "--version"
+        ],
+        "exitCode": 0,
+        "durationMs": 1415
+      },
+      "k6": {
+        "version": "1.3.0",
+        "sourceSha256": "06a15d69869efb9261e6c132af64078731ad7d048095eaca05198daacb17686d",
+        "executableSha256": "dad93bac6508f29b7355a9ec747f1c07484b396ded3e17b5553d788718bdb931",
+        "command": [
+          "k6-v1.3.0-windows-amd64/k6.exe"
+        ],
+        "exitCode": 0,
+        "durationMs": 2286
+      }
+    },
+    "k6": {
+      "k6ResultsMatch": 10,
+      "k6LiveSampleRendered": true
+    },
+    "combinedRecorderUi": {
+      "status": "Blocked",
+      "reason": "Isolated Chrome window failed the Windows foreground focus guard before keyboard input",
+      "fixtureInputRequests": 0,
+      "fixtureClickRequests": 0,
+      "retest": {
+        "command": "rtk proxy node revisions/Sprint_03/11_NATIVE_WEB_K6_UIUX/verify-native.mjs <extracted EXE> .automateplus/sprint32-inputs --ui",
+        "exitCode": 1,
+        "durationMs": 50096,
+        "artifact": ".automateplus/evidence/sprint32/portable-driver-recorder-retest.log",
+        "artifactSha256": "3e227c92c7df4814710b57380786a04001f4489780bd44addadc9e30102c0c3e"
+      }
+    }
+  },
+  "portableFinal": {
+    "sourceCommit": "e6e84bfa5555010ef15f5f5b21449e3c32700f7e",
+    "zip": ".automateplus/release/1.8.0/1796050702616/AutomatePlus-v1.8.0-windows-x64.zip",
+    "zipSha256": "854e212aedf17c2399ced98d5e7a2ab5e40a44383a293198d0d81f5edffdaf56",
+    "zipBytes": 10887093,
+    "extractDurationMs": 9135,
+    "exeSha256": "2903b478b7cc989589a4e739648d3b0fb455fd8908875b23bd7c80acf4703134",
+    "filesVerified": 743,
+    "runtimeEvidence": ".automateplus/evidence/sprint32/native-5UPbI5/report.json",
+    "runtimeEvidenceSha256": "8dcbfa8fa1f826499982ff7624c0532a478a41bc8b3e981fd2624feb2f51148f",
+    "runtimePacks": {
+      "node": {
+        "id": "nodejs",
+        "version": "24.11.0",
+        "sha256": "b7d912484d42e7a0d0cb5b26a86410ec973a79ece7d61ad535e2d1a97a9026e1",
+        "sourceSha256": "1054540bce22b54ec7e50ebc078ec5d090700a77657607a58f6a64df21f49fdd",
+        "health": {
+          "command": [
+            "node-v24.11.0-win-x64/node.exe",
+            "--version"
+          ],
+          "durationMs": 1551,
+          "exitCode": 0
+        }
+      },
+      "chrome": {
+        "id": "browser-chromium",
+        "version": "159.0.8154.6",
+        "sha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+        "sourceSha256": "3e2514fddb71f6727e2079369e03a6a4e105adcb28f05a6bfd875b782bddc431",
+        "health": {
+          "command": [
+            "chrome-win64/chrome.exe",
+            "--user-data-dir=<worktree>\\.automateplus\\evidence\\sprint32\\native-5UPbI5\\runtime-packs\\.staging\\import-1796050759899348800\\health-profile",
+            "--headless",
+            "--disable-background-networking",
+            "--disable-sync",
+            "--dump-dom",
+            "about:blank"
+          ],
+          "durationMs": 2256,
+          "exitCode": 0
+        }
+      },
+      "k6": {
+        "id": "k6",
+        "version": "1.3.0",
+        "sha256": "dad93bac6508f29b7355a9ec747f1c07484b396ded3e17b5553d788718bdb931",
+        "sourceSha256": "06a15d69869efb9261e6c132af64078731ad7d048095eaca05198daacb17686d",
+        "health": {
+          "command": [
+            "k6-v1.3.0-windows-amd64/k6.exe",
+            "version"
+          ],
+          "durationMs": 2049,
+          "exitCode": 0
+        }
+      },
+      "chromedriver": {
+        "id": "browser-chromedriver",
+        "version": "159.0.8154.6",
+        "sha256": "8fbb1a2b4413380eadfa681aa759b2f990646935ef2115e511479ed6c5f42012",
+        "sourceSha256": "c6d420d7431ce2e339447c86a8a921db9175c664741f2a72a7709194ecb70fab",
+        "health": {
+          "command": [
+            "chromedriver-win64/chromedriver.exe",
+            "--version"
+          ],
+          "durationMs": 941,
+          "exitCode": 0
+        }
+      }
+    },
+    "verifiedReadiness": {
+      "androidRecording": false,
+      "deviceDiscovery": false,
+      "farmReplay": false,
+      "k6Execution": true,
+      "nativeExecution": true,
+      "webRecording": true
+    },
+    "workbench": {
+      "recordedNavigation": true,
+      "composedFill": true,
+      "transcriptEditedAfterReload": true,
+      "replayPassed": true,
+      "viewport": [
+        {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        {
+          "width": 600,
+          "height": 900,
+          "documentWidth": 600
+        },
+        {
+          "width": 768,
+          "height": 1024,
+          "documentWidth": 768
+        },
+        {
+          "width": 840,
+          "height": 1024,
+          "documentWidth": 840
+        },
+        {
+          "width": 1024,
+          "height": 768,
+          "documentWidth": 1024
+        },
+        {
+          "width": 1280,
+          "height": 800,
+          "documentWidth": 1280
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        }
+      ],
+      "k6ResultsMatch": 10,
+      "k6LiveSampleRendered": true
+    },
+    "independentK6Requests": 10,
+    "processAudit": {
+      "command": "Get-CimInstance Win32_Process filtered by test executable path and process name",
+      "exitCode": 0,
+      "durationMs": 1052,
+      "count": 0,
+      "processes": []
+    }
+  },
+  "mcpClientBlockers": {
+    "claudeCode": {
+      "command": "rtk proxy claude auth status --json",
+      "exitCode": 1,
+      "loggedIn": false
+    },
+    "antigravity": {
+      "command": "rtk proxy agy mcp list",
+      "exitCode": 0,
+      "durationMs": 582,
+      "config": ".agents/mcp_config.json",
+      "isolatedServerDiscovered": false,
+      "artifact": ".automateplus/evidence/sprint32/antigravity-mcp-list.raw.log",
+      "artifactSha256": "a4cb0101b11c9b247228ef55feaa9637019d13e244eec1de407b75dd360858dd"
+    }
+  },
+  "additionalPublicWeb": {
+    "extended": {
+      "command": "rtk proxy node revisions/Sprint_03/11_NATIVE_WEB_K6_UIUX/verify-native.mjs <extracted EXE> .automateplus/sprint32-inputs --extended-web",
+      "exitCode": 1,
+      "durationMs": 34624,
+      "artifact": ".automateplus/evidence/sprint32/portable-p1-web.log",
+      "artifactSha256": "4aafc2dec7ad1227637e0d40ee6c6fde8d0bd5cac9e783784378bf981af72d24",
+      "evidence": ".automateplus/evidence/sprint32/native-QegabU/report-reuse.json",
+      "evidenceSha256": "0e989b5c02749f4a55239bd4300c4ff86f27cf33a0378f909e9bebcdde70ab84",
+      "runs": {
+        "the-internet-checkboxes": {
+          "runId": "native-37380-1796050428181930600",
+          "status": "passed",
+          "exitCode": 0,
+          "durationMs": 9429,
+          "passedSteps": 2,
+          "failedSteps": 0,
+          "totalSteps": 2,
+          "error": null,
+          "artifacts": [
+            {
+              "kind": "framework-result",
+              "sha256": "acc99ae37489415a7136fb0feeac5cd0ad820b7f343d3fcffaa552fa761853d3"
+            }
+          ]
+        },
+        "todomvc-complete": {
+          "runId": "native-37380-1796050438539846600",
+          "status": "passed",
+          "exitCode": 0,
+          "durationMs": 6703,
+          "passedSteps": 5,
+          "failedSteps": 0,
+          "totalSteps": 5,
+          "error": null,
+          "artifacts": [
+            {
+              "kind": "framework-result",
+              "sha256": "3d97d94e1ca9101a90544f66e484c77737393231a911bf583b58c514395dd12c"
+            }
+          ]
+        },
+        "ui-testing-playground": {
+          "runId": "native-37380-1796050446271222900",
+          "status": "failed",
+          "exitCode": 1,
+          "durationMs": 6884,
+          "passedSteps": 0,
+          "failedSteps": 0,
+          "totalSteps": 1,
+          "error": "Playwright Test did not pass every generated action.",
+          "artifacts": [
+            {
+              "kind": "framework-result",
+              "sha256": "c2d6db9f4c02876cb6319161770e96810ccce5a9a89d56a4da4b8a22697f8d3a"
+            }
+          ]
+        }
+      }
+    },
+    "demoqa": {
+      "command": "rtk proxy node .automateplus/evidence/sprint32/verify-demoqa-controls.mjs <extracted EXE> .automateplus/sprint32-inputs --public-web",
+      "exitCode": 1,
+      "durationMs": 350143,
+      "artifact": ".automateplus/evidence/sprint32/portable-demoqa-controls.log",
+      "artifactSha256": "e8c68ada72a779a617c07eb9d7c582d91223238e4b3f15470fc701f4540a6391",
+      "evidence": ".automateplus/evidence/sprint32/native-KwKel7/report-reuse.json",
+      "evidenceSha256": "32d8bdbd5522e73c8007dc38d3eeeef5228656c72627c14a148971fea0dc53f9",
+      "runs": {
+        "demoqa-checkbox": {
+          "runId": "native-46488-1796050594780163400",
+          "status": "failed",
+          "exitCode": 1,
+          "durationMs": 65847,
+          "passedSteps": 0,
+          "failedSteps": 1,
+          "totalSteps": 2,
+          "error": "Playwright Test did not pass every generated action.",
+          "artifacts": [
+            {
+              "kind": "framework-result",
+              "sha256": "8b7a65db1056eb049dc4c9da39b81474ba3a4edb1ed57dfd23cf300a456f2019"
+            }
+          ]
+        },
+        "demoqa-radio": {
+          "runId": "native-46488-1796050665014066300",
+          "status": "failed",
+          "exitCode": 1,
+          "durationMs": 71069,
+          "passedSteps": 0,
+          "failedSteps": 1,
+          "totalSteps": 2,
+          "error": "Playwright Test did not pass every generated action.",
+          "artifacts": [
+            {
+              "kind": "framework-result",
+              "sha256": "7945bf99eb7a7f305a01e4f911cc17bef89206e64fd23ed469d3ac6b8ae58558"
+            }
+          ]
+        },
+        "demoqa-dropdown": {
+          "runId": "native-46488-1796050737108898300",
+          "status": "failed",
+          "exitCode": 1,
+          "durationMs": 64613,
+          "passedSteps": 0,
+          "failedSteps": 1,
+          "totalSteps": 2,
+          "error": "Playwright Test did not pass every generated action.",
+          "artifacts": [
+            {
+              "kind": "framework-result",
+              "sha256": "570be3797ebb9e86f565e3f83e10fd45154d205c5286d5ffd0caa02fa42e3f7a"
+            }
+          ]
+        },
+        "demoqa-dynamic": {
+          "runId": "native-46488-1796050802649769200",
+          "status": "passed",
+          "exitCode": 0,
+          "durationMs": 28528,
+          "passedSteps": 2,
+          "failedSteps": 0,
+          "totalSteps": 2,
+          "error": null,
+          "artifacts": [
+            {
+              "kind": "framework-result",
+              "sha256": "a327835dc8a0c89a986e98390bfa6a35b92d71bd8663b503e9e147ba2ce4b602"
+            }
+          ]
+        },
+        "demoqa-dom-tabs": {
+          "runId": "native-46488-1796050832257120600",
+          "status": "failed",
+          "exitCode": 1,
+          "durationMs": 64722,
+          "passedSteps": 0,
+          "failedSteps": 1,
+          "totalSteps": 2,
+          "error": "Playwright Test did not pass every generated action.",
+          "artifacts": [
+            {
+              "kind": "framework-result",
+              "sha256": "c89f0c2eb7a361c85358ec92da7482119f5edd5dc051e27232fe342b5371da18"
+            }
+          ]
+        },
+        "demoqa-iframe-host": {
+          "runId": "native-46488-1796050898253885300",
+          "status": "failed",
+          "exitCode": 1,
+          "durationMs": 29991,
+          "passedSteps": 0,
+          "failedSteps": 1,
+          "totalSteps": 1,
+          "error": "Playwright Test did not pass every generated action.",
+          "artifacts": [
+            {
+              "kind": "framework-result",
+              "sha256": "7d516adc9d88a10f17df73d8d61276012db2c42bc429ca1e9086d4a022ae160d"
+            }
+          ]
+        }
+      }
+    },
+    "uiTestingPlaygroundTls": {
+      "command": "rtk proxy curl.exe --silent --show-error --connect-timeout 8 --max-time 14 --output NUL --write-out <status> https://uitestingplayground.com/",
+      "exitCode": 60,
+      "durationMs": 947,
+      "artifact": ".automateplus/evidence/sprint32/ui-testing-playground-preflight.log",
+      "artifactSha256": "aa6e07cb2510b6406b6b9b17cf74e50c93e281e1da983c493ceb2ffd7dadce73",
+      "error": "SEC_E_WRONG_PRINCIPAL",
+      "acceptance": "Blocked"
+    },
+    "demoqaCheckboxNavigationDiagnostic": {
+      "artifact": ".automateplus/evidence/sprint32/demoqa-current-dom.log",
+      "artifactSha256": "e3726690827af43ed58ccffcc25ebee28527e2b2ab39110a96da9947b0145ae8",
+      "exitCode": 1,
+      "durationMs": 16017,
+      "result": "page.goto: Timeout 16000ms exceeded."
+    }
+  }
+}

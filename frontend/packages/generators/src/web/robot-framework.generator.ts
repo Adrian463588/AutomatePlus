@@ -1,4 +1,4 @@
-import { ActionIR, LocatorCandidate, SessionIR } from '@automate-plus/ir-schema';
+import { ActionIR, isSecretRef, LocatorCandidate, SessionIR } from '@automate-plus/ir-schema';
 import { GeneratorOptions } from '@automate-plus/contracts';
 import { BaseCodeGenerator } from '../base.generator.js';
 
@@ -17,13 +17,12 @@ export class RobotFrameworkGenerator extends BaseCodeGenerator {
       `Library          SeleniumLibrary`,
       `Library          OperatingSystem`,
       `Suite Setup      Create Directory    screenshots`,
-      `Test Setup       Open Browser    ${startUrl}    chrome`,
-      `Test Teardown    Close Browser`,
+      `Test Setup       Open Verified Browser    ${this.getRobotValue(startUrl)}`,
+      `Test Teardown    Close All Browsers`,
       ``,
       `*** Test Cases ***`,
       `${session.name || 'Execute Session'}`,
       `    [Documentation]    Execute recorded web steps`,
-      `    Maximize Browser Window`,
     ].join('\n');
   }
 
@@ -39,7 +38,7 @@ export class RobotFrameworkGenerator extends BaseCodeGenerator {
         return `    Go To    ${rawVal}`;
 
       case 'click':
-        return `    Click Element    ${locatorCode}`;
+        return `    Wait Until Element Is Visible    ${locatorCode}    ${action.timeoutMs / 1000}s\n    Click Element    ${locatorCode}`;
 
       case 'doubleClick':
         return `    Double Click Element    ${locatorCode}`;
@@ -51,7 +50,7 @@ export class RobotFrameworkGenerator extends BaseCodeGenerator {
         return `    Mouse Over    ${locatorCode}`;
 
       case 'fill':
-        return `    Input Text    ${locatorCode}    ${rawVal}`;
+        return `    Wait Until Element Is Visible    ${locatorCode}    ${action.timeoutMs / 1000}s\n    ${isSecretRef(action.value) ? 'Input Password' : 'Input Text'}    ${locatorCode}    ${rawVal}`;
 
       case 'clear':
         return `    Clear Element Text    ${locatorCode}`;
@@ -75,13 +74,13 @@ export class RobotFrameworkGenerator extends BaseCodeGenerator {
         return `    Capture Page Screenshot    screenshots/${rawVal || 'screenshot.png'}`;
 
       case 'assertVisible':
-        return `    Element Should Be Visible    ${locatorCode}`;
+        return `    Wait Until Element Is Visible    ${locatorCode}    ${action.timeoutMs / 1000}s`;
 
       case 'assertHidden':
         return `    Element Should Not Be Visible    ${locatorCode}`;
 
       case 'assertText':
-        return `    Element Text Should Be    ${locatorCode}    ${expected}`;
+        return `    Wait Until Element Contains    ${locatorCode}    ${expected}    ${action.timeoutMs / 1000}s\n    Element Text Should Be    ${locatorCode}    ${expected}`;
 
       case 'assertValue':
         return `    Element Attribute Value Should Be    ${locatorCode}    value    ${expected}`;
@@ -95,7 +94,30 @@ export class RobotFrameworkGenerator extends BaseCodeGenerator {
   }
 
   public generateFooter(_session: SessionIR, _options?: GeneratorOptions): string {
-    return '';
+    return [
+      '',
+      '*** Keywords ***',
+      'Open Verified Browser',
+      '    [Arguments]    ${start_url}',
+      '    ${browser}=    Get Environment Variable    AUTOMATEPLUS_BROWSER_EXECUTABLE',
+      '    ${driver}=    Get Environment Variable    AUTOMATEPLUS_DRIVER_EXECUTABLE',
+      '    ${headless}=    Get Environment Variable    AUTOMATEPLUS_HEADLESS    0',
+      '    ${strategy}=    Get Environment Variable    AUTOMATEPLUS_PAGE_LOAD_STRATEGY    eager',
+      '    ${options}=    Evaluate    selenium.webdriver.chrome.options.Options()    modules=selenium.webdriver.chrome.options',
+      '    Evaluate    setattr($options, "binary_location", $browser)',
+      '    Evaluate    setattr($options, "page_load_strategy", $strategy)',
+      '    Evaluate    $options.set_capability("timeouts", {"pageLoad": 20000})',
+      "    IF    $headless == '1'",
+      '        Call Method    ${options}    add_argument    --headless\\=new',
+      '        Call Method    ${options}    add_argument    --window-size\\=1440,900',
+      '    END',
+      '    ${service}=    Evaluate    selenium.webdriver.chrome.service.Service(executable_path=$driver)    modules=selenium.webdriver.chrome.service',
+      '    Create Webdriver    Chrome    options=${options}    service=${service}',
+      "    IF    $headless != '1'",
+      '        Maximize Browser Window',
+      '    END',
+      '    Go To    ${start_url}',
+    ].join('\n');
   }
 
   private formatRobotLocator(loc: LocatorCandidate): string {

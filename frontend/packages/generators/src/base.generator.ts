@@ -34,6 +34,15 @@ export abstract class BaseCodeGenerator implements ICodeGenerator {
   }
 
   public supportsSession(session: SessionIR): CapabilityResult {
+    const webControlAdapter = this.framework === 'cypress' || (this.framework === 'playwright' && this.language !== 'java');
+    const observationOnly = session.steps.find((step) => step.platform === 'web' && (
+      ['browserEvent:popup', 'browserEvent:iframe', 'browserEvent:fileChooser', 'browserEvent:multiSelect'].includes(step.description ?? '')
+      || (!webControlAdapter && ['browserEvent:select', 'browserEvent:check'].includes(step.description ?? ''))
+    ));
+    if (observationOnly) {
+      return { supported: false, reason: 'A recorded browser event at step ' + observationOnly.stepNumber
+        + ' has no replay implementation for ' + this.framework + '/' + this.language + '.' };
+    }
     const unsupported = session.steps.filter((s) => !this.supports(s));
     if (unsupported.length > 0) {
       return {
@@ -66,7 +75,7 @@ export abstract class BaseCodeGenerator implements ICodeGenerator {
     const header = this.generateHeader(session, options);
     const generatedSteps = session.steps.map((step) => ({
       step,
-      code: this.generateStep(step, session, options),
+      code: options?.nativeWebOrigin ? this.generateInstrumentedWebStep(step, session, options) : this.generateStep(step, session, options),
     }));
     const steps = generatedSteps
       .map(({ code }) => code)
@@ -147,6 +156,56 @@ export abstract class BaseCodeGenerator implements ICodeGenerator {
       language: 'json',
       content: JSON.stringify(this.generateLocatorEvidence(session), null, 2),
     };
+    const webSupport: GeneratedFile[] = session.platform === 'web' ? [{
+      relativePath: 'README.md',
+      language: 'markdown',
+      content: [
+        '# Generated Web test',
+        '',
+        'Provision the pinned dependencies and browser separately. Run from this directory using the local runtime.',
+        '',
+        '`' + this.testCommand(entrypoint) + '`',
+        '',
+        'See `automateplus.runtime.json` for dependency versions and `automateplus.locators.json` for action IDs and locator evidence.',
+        'Supply any referenced environment variables outside this project. Use a fresh state and only an authorized target.',
+        ...(['selenium', 'robot'].includes(this.framework)
+          ? ['', 'Set `AUTOMATEPLUS_BROWSER_EXECUTABLE` and `AUTOMATEPLUS_DRIVER_EXECUTABLE` to a matching local Chrome and ChromeDriver pair.']
+          : []),
+        ...(this.framework === 'playwright' && this.language === 'java'
+          ? ['', 'Set `AUTOMATEPLUS_BROWSER_EXECUTABLE` to a local Chromium executable or provision the Playwright browser before running. Set `AUTOMATEPLUS_HEADLESS=1` to run headless.']
+          : []),
+        ...(this.framework === 'robot' || (this.framework === 'selenium' && this.language !== 'java')
+          ? ['Set `AUTOMATEPLUS_HEADLESS=1` for headless execution. The default page-load strategy is `eager`.']
+          : []),
+        ...(this.manifest.bdd ? ['', 'For Gherkin execution, run `' + this.manifest.bdd.runCommand + '`.'] : []),
+      ].join('\n') + '\n',
+    }] : [];
+    if (this.framework === 'cypress') {
+      webSupport.push({
+        relativePath: 'cypress.config.cjs',
+        language: 'javascript',
+        content: "const { defineConfig } = require('cypress');\nmodule.exports = defineConfig({\n  e2e: { specPattern: 'tests/**/*.test.{js,ts}', supportFile: false },\n  video: false, screenshotOnRunFailure: false,\n});\n",
+      });
+    }
+    if (this.framework === 'playwright' && ['javascript', 'typescript'].includes(this.language)) {
+      webSupport.push({
+        relativePath: 'playwright.config.js',
+        language: 'javascript',
+        content: [
+          "import { defineConfig } from '@playwright/test';",
+          'export default defineConfig({',
+          "  testDir: './tests', workers: 1, retries: 0,",
+          "  reporter: [['list'], ['junit', { outputFile: 'reports/junit.xml' }]],",
+          '  use: {',
+          '    channel: process.env.AUTOMATEPLUS_BROWSER_CHANNEL || undefined,',
+          "    headless: process.env.AUTOMATEPLUS_HEADED !== '1',",
+          '    launchOptions: { executablePath: process.env.AUTOMATEPLUS_BROWSER_EXECUTABLE || undefined },',
+          '  },',
+          '});',
+          '',
+        ].join('\n'),
+      });
+    }
 
     if (this.language === 'typescript' || this.language === 'javascript') {
       const dependency = this.runtimeDependency();
@@ -169,7 +228,7 @@ export abstract class BaseCodeGenerator implements ICodeGenerator {
               },
               dependencies: dependency ? { [dependency.name]: dependency.version } : {},
               devDependencies: this.language === 'typescript'
-                ? { '@types/node': '22.10.2', typescript: '5.7.2' }
+                ? this.typescriptDevDependencies()
                 : {},
             },
             null,
@@ -180,7 +239,7 @@ export abstract class BaseCodeGenerator implements ICodeGenerator {
       if (this.language === 'typescript') files.push(this.typescriptConfigFile());
       const healingSupport = this.generateHealingSupportFile();
       if (healingSupport) files.push(healingSupport);
-      files.push(this.runtimeLockFile(entrypoint));
+      files.push(this.runtimeLockFile(entrypoint), ...webSupport);
       return files;
     }
 
@@ -190,6 +249,7 @@ export abstract class BaseCodeGenerator implements ICodeGenerator {
         locatorEvidenceFile,
         { relativePath: 'requirements.txt', language: 'text', content: `${this.pythonDependency()}\n` },
         this.runtimeLockFile(entrypoint),
+        ...webSupport,
       ];
     }
 
@@ -215,6 +275,7 @@ export abstract class BaseCodeGenerator implements ICodeGenerator {
           content: this.javaBuildFile(projectName),
         },
         this.runtimeLockFile(entrypoint),
+        ...webSupport,
       ];
     }
 
@@ -263,46 +324,41 @@ export abstract class BaseCodeGenerator implements ICodeGenerator {
     return rankLocators(action.locators ?? [], action.platform).slice(0, MAX_GENERATED_HEALING_CANDIDATES);
   }
 
+  private generateInstrumentedWebStep(step: ActionIR, session: SessionIR, options: GeneratorOptions): string {
+    return '    await test.step(' + JSON.stringify(step.id) + ', async () => {\n'
+      + this.generateStep(step, session, options) + '\n    });';
+  }
+
   private generateHealingSupportFile(): GeneratedFile | undefined {
     if (this.framework === 'playwright' && (this.language === 'typescript' || this.language === 'javascript')) {
+      const typed = this.language === 'typescript';
       return {
         relativePath: `tests/automateplus-healing.${this.language === 'typescript' ? 'ts' : 'js'}`,
         language: this.language,
-        content: this.language === 'typescript'
-          ? `import type { Locator } from '@playwright/test';
-
-type LocatorFactory = () => Locator;
-
-/** Retries only locator candidates captured in ActionIR, in ranked order. */
-export async function withLocatorHealing<T>(
-  actionId: string,
-  candidates: readonly LocatorFactory[],
-  operation: (locator: Locator) => Promise<T>,
-): Promise<T> {
-  let lastError: unknown;
-  for (const createLocator of candidates) {
-    try {
-      return await operation(createLocator());
-    } catch (error: unknown) {
-      lastError = error;
-    }
-  }
-  throw new Error('Action ' + actionId + ' failed for every recorded locator candidate: ' + String(lastError));
-}
-`
-          : `/** Retries only locator candidates captured in ActionIR, in ranked order. */
-export async function withLocatorHealing(actionId, candidates, operation) {
-  let lastError;
-  for (const createLocator of candidates) {
-    try {
-      return await operation(createLocator());
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw new Error('Action ' + actionId + ' failed for every recorded locator candidate: ' + String(lastError));
-}
-`,
+        content: [
+          ...(typed ? ["import type { Locator } from '@playwright/test';", ''] : []),
+          '/** Resolve a unique target before committing an action. */',
+          typed
+            ? 'export async function withLocatorHealing<T>(actionId: string, candidates: readonly (() => Locator)[], semantic: readonly boolean[], operation: (locator: Locator) => Promise<T>, timeout: number): Promise<T> {'
+            : 'export async function withLocatorHealing(actionId, candidates, semantic, operation, timeout) {',
+          '  const [primary, ...fallbacks] = candidates.map((candidate) => candidate());',
+          '  await primary.waitFor({ state: "attached", timeout }).catch(() => undefined);',
+          '  const primaryCount = await primary.count();',
+          '  if (primaryCount === 1) return operation(primary);',
+          "  if (primaryCount > 1) throw new Error('Ambiguous primary locator for action ' + actionId);",
+          '  for (const [index, candidate] of fallbacks.entries()) {',
+          '    if (await candidate.count() !== 1) continue;',
+          '    for (const [otherIndex, other] of fallbacks.entries()) {',
+          '      if (index === otherIndex || (!semantic[index + 1] && !semantic[otherIndex + 1])) continue;',
+          '      if (await other.count() !== 1 || await candidate.and(other).count() !== 1) continue;',
+          "      console.info(JSON.stringify({ event: 'locator-resolved', actionId, candidateIndex: index + 1 }));",
+          '      return operation(candidate);',
+          '    }',
+          '  }',
+          "  throw new Error('No uniquely corroborated locator for action ' + actionId);",
+          '}',
+          '',
+        ].join('\n'),
       };
     }
 
@@ -359,7 +415,7 @@ export async function withAppiumLocatorHealing(driver, actionId, selectors, oper
     const dependencies: Record<string, { name: string; version: string }> = {
       playwright: { name: '@playwright/test', version: '1.49.1' },
       cypress: { name: 'cypress', version: '13.17.0' },
-      puppeteer: { name: 'puppeteer', version: '23.11.1' },
+      puppeteer: { name: 'puppeteer-core', version: '25.18.1' },
       selenium: { name: 'selenium-webdriver', version: '4.27.0' },
       appium: { name: 'webdriverio', version: '9.15.0' },
       http: { name: 'axios', version: '1.7.9' },
@@ -399,6 +455,7 @@ export async function withAppiumLocatorHealing(driver, actionId, selectors, oper
           strict: true,
           esModuleInterop: true,
           skipLibCheck: true,
+          rootDir: '.',
           outDir: 'dist',
           ...(types ? { types } : {}),
         },
@@ -433,8 +490,8 @@ export async function withAppiumLocatorHealing(driver, actionId, selectors, oper
   }
 
   private pythonDependency(): string {
-    if (this.framework === 'robot') return 'robotframework==7.1.1\nrobotframework-seleniumlibrary==6.6.1\nselenium==4.27.1';
-    if (this.framework === 'playwright') return 'pytest==8.3.4\nplaywright==1.49.1\npytest-playwright==1.49.1';
+    if (this.framework === 'robot') return 'robotframework==7.1.1\nrobotframework-seleniumlibrary==6.6.1\nrobotframework-pythonlibcore==4.4.1\nselenium==4.27.1';
+    if (this.framework === 'playwright') return 'pytest==8.3.4\nplaywright==1.49.1\nbehave==1.2.6';
     if (this.framework === 'selenium') return 'pytest==8.3.4\nselenium==4.27.1';
     return 'pytest==8.3.4\nrequests==2.32.3';
   }
@@ -470,7 +527,15 @@ export async function withAppiumLocatorHealing(driver, actionId, selectors, oper
     }
     return {
       ...(dependency ? { [dependency.name]: dependency.version } : {}),
-      ...(this.language === 'typescript' ? { typescript: '5.7.2', '@types/node': '22.10.2' } : {}),
+      ...(this.language === 'typescript' ? this.typescriptDevDependencies() : {}),
+    };
+  }
+
+  private typescriptDevDependencies(): Record<string, string> {
+    return {
+      '@types/node': '22.10.2',
+      typescript: '5.7.2',
+      ...(this.framework === 'selenium' ? { '@types/selenium-webdriver': '4.1.28' } : {}),
     };
   }
 
@@ -478,7 +543,7 @@ export async function withAppiumLocatorHealing(driver, actionId, selectors, oper
     const dependencies: Record<string, { coordinate: string; version: string }> = {
       appium: { coordinate: 'io.appium:java-client', version: '9.4.0' },
       http: { coordinate: 'io.rest-assured:rest-assured', version: '5.5.0' },
-      playwright: { coordinate: 'com.microsoft.playwright:playwright', version: '1.49.1' },
+      playwright: { coordinate: 'com.microsoft.playwright:playwright', version: '1.49.0' },
       selenium: { coordinate: 'org.seleniumhq.selenium:selenium-java', version: '4.27.0' },
     };
     const dependency = dependencies[this.framework];
@@ -528,18 +593,9 @@ export async function withAppiumLocatorHealing(driver, actionId, selectors, oper
   }
 
   private javaBuildFile(projectName: string): string {
-    const dependency = {
-      appium: '<groupId>io.appium</groupId><artifactId>java-client</artifactId><version>9.4.0</version>',
-      http: '<groupId>io.rest-assured</groupId><artifactId>rest-assured</artifactId><version>5.5.0</version>',
-      playwright: '<groupId>com.microsoft.playwright</groupId><artifactId>playwright</artifactId><version>1.49.1</version>',
-      selenium: '<groupId>org.seleniumhq.selenium</groupId><artifactId>selenium-java</artifactId><version>4.27.0</version>',
-    }[this.framework];
-    if (!dependency) {
-      throw new CapabilityError(`Framework '${this.framework}' does not have a Maven project contract.`, {
-        framework: this.framework,
-        language: this.language,
-      });
-    }
+    const { coordinate, version } = this.javaDependency();
+    const [groupId, artifactId] = coordinate.split(':');
+    const dependency = `<groupId>${groupId}</groupId><artifactId>${artifactId}</artifactId><version>${version}</version>`;
     return `<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.automateplus.generated</groupId>\n  <artifactId>${projectName}</artifactId>\n  <version>1.0.0</version>\n  <properties><maven.compiler.release>17</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>\n  <dependencies><dependency>${dependency}</dependency><dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.3</version><scope>test</scope></dependency></dependencies>\n  <build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin></plugins></build>\n</project>\n`;
   }
 

@@ -33,23 +33,53 @@
     {
       "id": "nodejs",
       "category": "build",
-      "version": null,
+      "version": "24.11.0",
       "architecture": "win-x64",
       "source": {
-        "url": null,
-        "allowedHost": null,
-        "sha256": null,
-        "sizeBytes": null,
+        "url": "https://nodejs.org/dist/v24.11.0/node-v24.11.0-win-x64.zip",
+        "allowedHost": "nodejs.org",
+        "sha256": "1054540bce22b54ec7e50ebc078ec5d090700a77657607a58f6a64df21f49fdd",
+        "sizeBytes": 36356854,
         "officialReference": "https://nodejs.org/en/download/current"
       },
-      "archive": { "format": "directory", "executablePaths": [] },
-      "license": { "spdx": null, "url": null, "sha256": null, "officialReference": "https://github.com/nodejs/node/blob/main/LICENSE" },
-      "provides": ["node", "npm"],
+      "archive": {
+        "format": "zip",
+        "executablePaths": [
+          "node-v24.11.0-win-x64/node.exe"
+        ],
+        "executableSha256": "b7d912484d42e7a0d0cb5b26a86410ec973a79ece7d61ad535e2d1a97a9026e1",
+        "licensePath": "node-v24.11.0-win-x64/LICENSE"
+      },
+      "license": {
+        "spdx": "MIT",
+        "url": "https://raw.githubusercontent.com/nodejs/node/v24.11.0/LICENSE",
+        "sha256": "b4c7840e841ab8f14543646bd941d01a459fb0f8ce1249244341b2a63272ca79",
+        "officialReference": "https://github.com/nodejs/node/blob/main/LICENSE"
+      },
+      "provides": [
+        "node",
+        "npm"
+      ],
       "requires": [],
-      "healthCommand": [],
-      "generatorIds": ["playwright-typescript", "playwright-javascript", "cypress-typescript", "cypress-javascript", "puppeteer-typescript", "puppeteer-javascript", "selenium-typescript", "selenium-javascript", "appium-typescript", "appium-javascript", "http-typescript", "http-javascript"],
-      "status": "NeedsReview",
-      "reviewReason": "No exact official Node.js win-x64 artifact, pinned version, size, SHA-256, license metadata, executable path, or health command is recorded."
+      "healthCommand": [
+        "node-v24.11.0-win-x64/node.exe",
+        "--version"
+      ],
+      "generatorIds": [
+        "playwright-typescript",
+        "playwright-javascript",
+        "cypress-typescript",
+        "cypress-javascript",
+        "puppeteer-typescript",
+        "puppeteer-javascript",
+        "selenium-typescript",
+        "selenium-javascript",
+        "appium-typescript",
+        "appium-javascript",
+        "http-typescript",
+        "http-javascript"
+      ],
+      "status": "Ready"
     },
     {
       "id": "python",
@@ -213,11 +243,11 @@
       "archive": { "format": "directory", "executablePaths": [] },
       "license": { "spdx": null, "url": null, "sha256": null, "officialReference": "https://github.com/SeleniumHQ/selenium/blob/trunk/LICENSE" },
       "provides": ["selenium", "browser-driver"],
-      "requires": ["nodejs", "python", "temurin-jdk"],
+      "requires": ["nodejs", "python", "temurin-jdk", "browser-chromedriver"],
       "healthCommand": [],
       "generatorIds": ["selenium-typescript", "selenium-javascript", "selenium-python", "selenium-java"],
       "status": "NeedsReview",
-      "reviewReason": "No exact Selenium bindings/driver artifact set, pinned versions, sizes, SHA-256 values, licenses, executable paths, or health commands are recorded."
+      "reviewReason": "The ChromeDriver executable has a separate verified ZIP. A distributable Selenium bindings pack remains unverified."
     },
     {
       "id": "robotframework",
@@ -243,44 +273,125 @@
     {
       "id": "browser-chromium",
       "category": "web",
-      "version": null,
+      "version": "159.0.8154.6",
       "architecture": "win-x64",
       "source": {
-        "url": null,
-        "allowedHost": null,
-        "sha256": null,
-        "sizeBytes": null,
+        "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.6/win64/chrome-win64.zip",
+        "allowedHost": "storage.googleapis.com",
+        "sha256": "3e2514fddb71f6727e2079369e03a6a4e105adcb28f05a6bfd875b782bddc431",
+        "sizeBytes": 217364368,
         "officialReference": "https://www.chromium.org/getting-involved/download-chromium/"
       },
-      "archive": { "format": "directory", "executablePaths": [] },
-      "license": { "spdx": null, "url": null, "sha256": null, "officialReference": "https://chromium.googlesource.com/chromium/src/+/main/LICENSE" },
-      "provides": ["chromium", "browser-binary"],
+      "archive": {
+        "format": "zip",
+        "executablePaths": [
+          "chrome-win64/chrome.exe"
+        ],
+        "executableSha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+        "treeSha256": "2df205e7238c51038255ecc45e49a1eaecc7464f9a2f9879558ec7c4bec1c826"
+      },
+      "license": {
+        "spdx": "LicenseRef-Chrome-for-Testing",
+        "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.6/LICENSE?format=TEXT",
+        "sha256": "368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b",
+        "officialReference": "https://www.google.com/chrome/terms/"
+      },
+      "provides": [
+        "chromium",
+        "browser-binary"
+      ],
       "requires": [],
-      "healthCommand": [],
-      "generatorIds": ["playwright-typescript", "playwright-javascript", "playwright-python", "playwright-java", "cypress-typescript", "cypress-javascript", "puppeteer-typescript", "puppeteer-javascript", "selenium-typescript", "selenium-javascript", "selenium-python", "selenium-java", "robot-robot"],
-      "status": "NeedsReview",
-      "reviewReason": "No exact browser binary/driver artifacts, pinned version, size, SHA-256, license metadata, executable path, or health command is recorded."
+      "healthCommand": [
+        "chrome-win64/chrome.exe",
+        "--headless",
+        "--disable-background-networking",
+        "--disable-sync",
+        "--dump-dom",
+        "about:blank"
+      ],
+      "generatorIds": [
+        "playwright-typescript",
+        "playwright-javascript",
+        "playwright-python",
+        "playwright-java",
+        "cypress-typescript",
+        "cypress-javascript",
+        "puppeteer-typescript",
+        "puppeteer-javascript",
+        "selenium-typescript",
+        "selenium-javascript",
+        "selenium-python",
+        "selenium-java",
+        "robot-robot"
+      ],
+      "status": "Ready"
+    },
+    {
+      "id": "browser-chromedriver",
+      "category": "web",
+      "version": "159.0.8154.6",
+      "architecture": "win-x64",
+      "source": {
+        "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.6/win64/chromedriver-win64.zip",
+        "allowedHost": "storage.googleapis.com",
+        "sha256": "c6d420d7431ce2e339447c86a8a921db9175c664741f2a72a7709194ecb70fab",
+        "sizeBytes": 11796620,
+        "officialReference": "https://googlechromelabs.github.io/chrome-for-testing/"
+      },
+      "archive": {
+        "format": "zip",
+        "executablePaths": ["chromedriver-win64/chromedriver.exe"],
+        "executableSha256": "8fbb1a2b4413380eadfa681aa759b2f990646935ef2115e511479ed6c5f42012",
+        "licensePath": "chromedriver-win64/LICENSE.chromedriver"
+      },
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.6/LICENSE",
+        "sha256": "368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b"
+      },
+      "provides": ["chromedriver", "browser-driver"],
+      "requires": ["browser-chromium"],
+      "healthCommand": ["chromedriver-win64/chromedriver.exe", "--version"],
+      "generatorIds": [],
+      "status": "Ready"
     },
     {
       "id": "k6",
       "category": "api",
-      "version": null,
+      "version": "1.3.0",
       "architecture": "win-x64",
       "source": {
-        "url": null,
-        "allowedHost": null,
-        "sha256": null,
-        "sizeBytes": null,
+        "url": "https://github.com/grafana/k6/releases/download/v1.3.0/k6-v1.3.0-windows-amd64.zip",
+        "allowedHost": "github.com",
+        "sha256": "06a15d69869efb9261e6c132af64078731ad7d048095eaca05198daacb17686d",
+        "sizeBytes": 31220245,
         "officialReference": "https://grafana.com/docs/k6/latest/set-up/install-k6/"
       },
-      "archive": { "format": "directory", "executablePaths": [] },
-      "license": { "spdx": null, "url": null, "sha256": null, "officialReference": "https://github.com/grafana/k6/blob/master/LICENSE.md" },
-      "provides": ["k6"],
+      "archive": {
+        "format": "zip",
+        "executablePaths": [
+          "k6-v1.3.0-windows-amd64/k6.exe"
+        ],
+        "executableSha256": "dad93bac6508f29b7355a9ec747f1c07484b396ded3e17b5553d788718bdb931"
+      },
+      "license": {
+        "spdx": "AGPL-3.0-only",
+        "url": "https://raw.githubusercontent.com/grafana/k6/v1.3.0/LICENSE.md",
+        "sha256": "45bd5efa5e66840e253253f3cc172d07213cb812206cda7bb71cd5b9dbd5a985",
+        "officialReference": "https://github.com/grafana/k6/blob/master/LICENSE.md"
+      },
+      "provides": [
+        "k6"
+      ],
       "requires": [],
-      "healthCommand": [],
-      "generatorIds": ["k6-javascript"],
-      "status": "NeedsReview",
-      "reviewReason": "No exact official k6 win-x64 artifact, pinned version, size, SHA-256, license metadata, executable path, or health command is recorded."
+      "healthCommand": [
+        "k6-v1.3.0-windows-amd64/k6.exe",
+        "version"
+      ],
+      "generatorIds": [
+        "k6-javascript"
+      ],
+      "status": "Ready"
     },
     {
       "id": "http-libraries",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AutomationError } from '@automate-plus/contracts';
-import { ActionIR } from '@automate-plus/ir-schema';
+import { ActionIR, ActionIRSchema } from '@automate-plus/ir-schema';
 import {
   BrowserRecorderTransport,
   BrowserTransportOptions,
@@ -26,6 +26,26 @@ describe('Web Recorder & Locator Extraction', () => {
     expect(locators[0].strategy).toBe('testId');
     expect(locators[0].value).toBe('submit-checkout');
     expect(locators[1].strategy).toBe('role');
+  });
+
+  it('preserves the observed test ID attribute instead of replacing data-test', () => {
+    const locators = extractElementLocators({ ...element, testIdAttribute: 'data-test' });
+    expect(locators[0]).toEqual(expect.objectContaining({
+      strategy: 'css', value: '[data-test="submit-checkout"]',
+    }));
+    expect(locators.some((locator) => locator.strategy === 'testId')).toBe(false);
+  });
+
+  it('stores a reference for a password edit without keeping the input value', async () => {
+    const transport = new FakeTransport();
+    const actions: ActionIR[] = [];
+    await new WebRecorder(transport).start({}, (action) => actions.push(action));
+    transport.emit({
+      type: 'fill', secretInput: true, value: 'discard-this-fixture-value',
+      element: { tagName: 'INPUT', id: 'demo-password' },
+    });
+    expect(actions[0].value).toEqual({ kind: 'secret', key: 'WEB_SECRET_DEMO_PASSWORD' });
+    expect(JSON.stringify(actions)).not.toContain('discard-this-fixture-value');
   });
 
   it('records legacy DOM events through an injected fake transport', async () => {
@@ -101,17 +121,18 @@ describe('Web Recorder & Locator Extraction', () => {
       'dragAndDrop',
       'navigate',
       'waitFor',
-      'fill',
+      'waitFor',
       'assertText',
     ]);
     expect(actions[6].description).toBe('browserEvent:select');
-    expect(actions[6].attributeName).toBe('selectedOption');
+    expect(actions[6].value).toBe('pro');
     expect(actions[7].description).toBe('browserEvent:check');
     expect(actions[9].dragTarget?.locators[0].value).toBe('drop-zone');
     expect(actions[10].description).toBe('browserEvent:popup');
     expect(actions[11].description).toBe('browserEvent:iframe');
     expect(actions[12].description).toBe('browserEvent:fileChooser');
     expect(actions[13].expectedValue).toBe('Welcome');
+    expect(actions.every((action) => ActionIRSchema.safeParse(action).success)).toBe(true);
   });
 
   it('exposes manual assertion capture without requiring a browser page', async () => {

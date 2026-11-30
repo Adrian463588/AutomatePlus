@@ -356,7 +356,17 @@ function stageSupportingResources(packs) {
     throw new Error('native sidecar staging directory already exists; refusing to overwrite it');
   }
   mkdirSync(nativeResourcesRoot, { recursive: true });
-  cpSync(sidecarDist, sidecarDestination, { recursive: true, errorOnExist: true });
+  try {
+    cpSync(sidecarDist, sidecarDestination, { recursive: true, errorOnExist: true });
+    for (const dependency of ['playwright', 'playwright-core', '@playwright/test']) {
+      const destination = join(sidecarDestination, 'node_modules', dependency);
+      mkdirSync(dirname(destination), { recursive: true });
+      cpSync(join(root, 'node_modules', dependency), destination, { recursive: true, errorOnExist: true });
+    }
+  } catch (error) {
+    rmSync(sidecarDestination, { recursive: true, force: true });
+    throw error;
+  }
   staged.push(sidecarDestination);
 
   const nodePack = packs.find((pack) => packMatchesTool(pack, pack.path, 'node'));
@@ -414,6 +424,7 @@ function main() {
       sourceRevision: revision.stdout.trim(), sourceDirty: changes.stdout.trim() !== '',
       executableSha256: sha256(executable),
       frontendIndexSha256: sha256(join(root, 'frontend', 'dist', 'index.html')),
+      workbenchWorkerSha256: sha256(join(sidecarDist, 'workbench.cjs')),
       createdAt: new Date().toISOString(),
     }, null, 2)}\n`);
   }

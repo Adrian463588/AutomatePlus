@@ -22,7 +22,7 @@ export interface ValidationResult<T> {
 
 function formatIssues(error: z.ZodError): ValidationIssue[] {
   return error.issues
-    .map((issue) => ({ path: [...issue.path], message: issue.message, code: issue.code }))
+    .map((issue) => ({ path: issue.path.map((part) => typeof part === 'symbol' ? String(part) : part), message: issue.message, code: issue.code }))
     .sort((left, right) => {
       const leftPath = left.path.join('.');
       const rightPath = right.path.join('.');
@@ -30,7 +30,7 @@ function formatIssues(error: z.ZodError): ValidationIssue[] {
     });
 }
 
-function toValidationResult<T>(result: z.SafeParseReturnType<unknown, T>, migrated = false): ValidationResult<T> {
+function toValidationResult<T>(result: z.ZodSafeParseResult<T>, migrated = false): ValidationResult<T> {
   if (!result.success) {
     const issues = formatIssues(result.error);
     return {

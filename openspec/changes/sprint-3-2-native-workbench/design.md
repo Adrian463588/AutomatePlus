@@ -1,0 +1,6 @@
+# Native workbench design
+
+- Rust resolves fixed runtime IDs, creates the run directory, bounds IPC and owns the worker process tree. The worker uses the existing recorder, generator factory and structured k6 output parser. The renderer provides canonical IR and bounded options. It cannot supply executable paths, flags or program source.
+- Web runs accept a single loopback origin or an explicitly enabled declared demo origin. They use an isolated Chromium context. The recording and generated native replay routes reject cross-origin requests. Load acceptance uses loopback HTTP only, disables redirects and reconciles k6 counts with the fixture's independent count.
+- Verify official releases outside execution. The Runtime Manager imports a catalog-pinned original ZIP and verifies its exact archive hash and size before extraction, preserves the tree, and validates the license and executable before publication.
+- Keep the existing Precision Workbench and tokens. Give the external browser an observable connection state. Keep the timeline central, put inspection in the workspace and keep measured load results in the existing results view. Run and Stop reflect the actual operation. Empty metrics display an unavailable state.

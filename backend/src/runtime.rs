@@ -146,14 +146,10 @@ impl RuntimeManager {
         }
     }
 
-    fn catalog(&self) -> Result<RuntimeCatalog, String> {
+    pub(crate) fn bundled_catalog(workspace: &Path) -> Result<RuntimeCatalog, String> {
         let candidates = [
-            self.state
-                .workspace
-                .join("runtime-packs")
-                .join("catalog.json"),
-            self.state
-                .workspace
+            workspace.join("runtime-packs").join("catalog.json"),
+            workspace
                 .join("resources")
                 .join("runtime-packs")
                 .join("catalog.json"),
@@ -176,17 +172,25 @@ impl RuntimeManager {
         RuntimeCatalog::load(path)
     }
 
+    fn catalog(&self) -> Result<RuntimeCatalog, String> {
+        Self::bundled_catalog(&self.state.workspace)
+    }
+
     fn catalog_list(&self) -> Result<Value, String> {
         let catalog = self.catalog()?;
         Ok(json!({"protocolVersion": PROTOCOL_VERSION, "entries": catalog.entries}))
     }
 
-    fn selected_root(&self) -> PathBuf {
+    pub fn configured_root(&self) -> Option<PathBuf> {
         self.state
             .selected_root
             .lock()
             .ok()
             .and_then(|guard| guard.clone())
+    }
+
+    fn selected_root(&self) -> PathBuf {
+        self.configured_root()
             .unwrap_or_else(|| self.state.workspace.join("runtime-packs"))
     }
 
@@ -211,10 +215,14 @@ impl RuntimeManager {
         let canonical = path
             .canonicalize()
             .map_err(|error| format!("Unable to canonicalize selected runtime root: {error}"))?;
-        if let Ok(mut guard) = self.state.selected_root.lock() {
-            *guard = Some(canonical.clone());
-        }
         self.persist_selected_root(&canonical)?;
+        let mut guard = self
+            .state
+            .selected_root
+            .lock()
+            .map_err(|_| "Runtime selection is unavailable.".to_owned())?;
+        *guard = Some(canonical);
+        drop(guard);
         self.roots_scan()
     }
 
@@ -480,6 +488,12 @@ impl RuntimeManager {
         downloaded_before: u64,
         total: u64,
     ) -> Result<u64, String> {
+        if entry.archive.executable_sha256.is_some() {
+            return Err(
+                "Import the official catalog ZIP and its pinned license in Runtime Manager."
+                    .to_owned(),
+            );
+        }
         if entry.status.as_deref() != Some("Ready") {
             return Err(format!(
                 "NeedsReview: runtime pack '{}' has no verified release metadata.",
@@ -789,9 +803,11 @@ impl RuntimeManager {
         }
         let root = self.selected_root();
         fs::create_dir_all(&root).map_err(|error| error.to_string())?;
-        let staging = root
-            .join(".staging")
-            .join(format!("import-{}", now_nanos()));
+        let staging_parent = root.join(".staging");
+        if !is_inside(&root, &staging_parent) {
+            return Err("Runtime staging directory is outside the selected root.".to_owned());
+        }
+        let staging = staging_parent.join(format!("import-{}", now_nanos()));
         fs::create_dir_all(&staging).map_err(|error| error.to_string())?;
         let import_result = (|| -> Result<Value, String> {
             if source.is_dir() {
@@ -807,6 +823,13 @@ impl RuntimeManager {
             if !extension.eq_ignore_ascii_case("zip") {
                 return Err("Only local ZIP imports are enabled; MSI/install scripts are never executed implicitly.".to_owned());
             }
+            let size = source.metadata().map_err(|error| error.to_string())?.len();
+            let trusted = crate::runtime_catalog::trusted_workbench_catalog()?;
+            if let Some(entry) = trusted.entries.iter().find(|entry| {
+                entry.archive.executable_sha256.is_some() && entry.source.size_bytes == Some(size)
+            }) {
+                return self.import_pinned_zip(&source, &root, &staging, entry);
+            }
             extract_zip(&source, &staging)?;
             let imported_manifest = read_manifest(&staging).ok_or_else(|| {
                 "Imported archive must contain a manifest.json at its root.".to_owned()
@@ -821,7 +844,6 @@ impl RuntimeManager {
                 return Err("Imported manifest contains no runtime packs.".to_owned());
             }
             let catalog = self.catalog()?;
-            let imported: Vec<RuntimeInstalledPack> = Vec::new();
             let mut needs_review = Vec::new();
             for pack in packs {
                 let Some(id) = pack_id(&pack) else {
@@ -842,6 +864,24 @@ impl RuntimeManager {
                     needs_review.push(json!({"id": id, "reason": "imported executable is missing or outside archive"}));
                     continue;
                 }
+                let mut imported_pack = pack.clone();
+                imported_pack["verified"] = Value::Bool(false);
+                imported_pack["healthStatus"] = Value::String("NeedsReview".to_owned());
+                let Some(mut record) = inspect_manifest_pack(&staging, &imported_pack, &catalog)
+                else {
+                    needs_review
+                        .push(json!({"id": id, "reason": "imported pack metadata is incomplete"}));
+                    continue;
+                };
+                if record.architecture != TARGET_ARCHITECTURE
+                    || !pack
+                        .get("sha256")
+                        .and_then(Value::as_str)
+                        .is_some_and(|expected| expected.eq_ignore_ascii_case(&record.sha256))
+                {
+                    needs_review.push(json!({"id": id, "reason": "imported executable checksum or architecture does not match"}));
+                    continue;
+                }
                 let target_file = root.join(path_text);
                 if target_file.exists() {
                     needs_review.push(
@@ -849,26 +889,61 @@ impl RuntimeManager {
                     );
                     continue;
                 }
-                if let Some(parent) = target_file.parent() {
-                    fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+                let parent = target_file
+                    .parent()
+                    .ok_or("Runtime import destination has no parent.")?;
+                let ancestor = parent
+                    .ancestors()
+                    .find(|path| path.exists())
+                    .ok_or("Runtime import root is unavailable.")?;
+                if !is_inside(&root, ancestor) {
+                    needs_review.push(json!({"id": id, "reason": "import destination is outside the selected root"}));
+                    continue;
                 }
-                fs::copy(&source_file, &target_file).map_err(|error| error.to_string())?;
-                let mut imported_pack = pack;
-                imported_pack["verified"] = Value::Bool(false);
-                imported_pack["healthStatus"] = Value::String("NeedsReview".to_owned());
-                if let Some(record) = inspect_manifest_pack(&root, &imported_pack, &catalog) {
-                    let _manifest_guard = self
-                        .state
-                        .manifest_write
-                        .lock()
-                        .map_err(|_| "Runtime manifest writer is unavailable.".to_owned())?;
-                    append_imported_manifest_pack(&root, &imported_pack)?;
-                    needs_review
-                        .push(serde_json::to_value(record).unwrap_or_else(|_| json!({"id": id})));
+                let _manifest_guard = self
+                    .state
+                    .manifest_write
+                    .lock()
+                    .map_err(|_| "Runtime manifest writer is unavailable.".to_owned())?;
+                if read_manifest(&root)
+                    .as_ref()
+                    .and_then(|manifest| manifest["packs"].as_array())
+                    .is_some_and(|records| {
+                        records
+                            .iter()
+                            .any(|record| pack_id(record).as_deref() == Some(id.as_str()))
+                    })
+                {
+                    needs_review.push(json!({"id": id, "reason": "a pack with this ID is already recorded in the selected root"}));
+                    continue;
                 }
+                fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+                if !is_inside(&root, &target_file) {
+                    return Err(
+                        "Runtime import destination is outside the selected root.".to_owned()
+                    );
+                }
+                let mut verified_source =
+                    File::open(&source_file).map_err(|error| error.to_string())?;
+                let mut destination = fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&target_file)
+                    .map_err(|error| error.to_string())?;
+                let copy_result = std::io::copy(&mut verified_source, &mut destination);
+                drop(destination);
+                if let Err(error) = copy_result
+                    .map_err(|error| error.to_string())
+                    .and_then(|_| append_imported_manifest_pack(&root, &imported_pack))
+                {
+                    let _ = fs::remove_file(&target_file);
+                    return Err(error);
+                }
+                record.root_path = root.to_string_lossy().into_owned();
+                needs_review.push(serde_json::to_value(record).map_err(|error| error.to_string())?);
             }
             Ok(
-                json!({"protocolVersion": PROTOCOL_VERSION, "imported": imported, "needsReview": needs_review}),
+                json!({"protocolVersion": PROTOCOL_VERSION, "imported": [], "needsReview": needs_review}),
             )
         })();
         let _ = fs::remove_dir_all(&staging);
@@ -1185,6 +1260,140 @@ impl RuntimeManager {
             .unwrap_or(true)
     }
 
+    fn import_pinned_zip(
+        &self,
+        source: &Path,
+        root: &Path,
+        staging: &Path,
+        entry: &RuntimeCatalogEntry,
+    ) -> Result<Value, String> {
+        let archive = staging.join("official.zip");
+        let expected_size = entry
+            .source
+            .size_bytes
+            .ok_or("Pinned runtime has no archive size.")?;
+        let mut bounded_source = File::open(source)
+            .map_err(|error| error.to_string())?
+            .take(expected_size + 1);
+        let mut staged_archive = File::create(&archive).map_err(|error| error.to_string())?;
+        if io::copy(&mut bounded_source, &mut staged_archive).map_err(|error| error.to_string())?
+            != expected_size
+        {
+            return Err("Official runtime ZIP size does not match the catalog.".to_owned());
+        }
+        drop(staged_archive);
+        let source_sha = sha256_file(&archive)?;
+        if entry.source.sha256.as_deref() != Some(source_sha.as_str()) {
+            return Err("Official runtime ZIP SHA-256 does not match the catalog.".to_owned());
+        }
+        let relative = entry
+            .archive
+            .executable_paths
+            .first()
+            .ok_or("Missing pinned executable.")?;
+        let version = entry
+            .version
+            .as_deref()
+            .ok_or("Missing pinned runtime version.")?;
+        let install_root = root.join(&entry.id).join(version);
+        let parent = install_root
+            .parent()
+            .ok_or("Invalid runtime install path.")?;
+        let ancestor = parent
+            .ancestors()
+            .find(|path| path.exists())
+            .ok_or("Runtime root is unavailable.")?;
+        if !is_inside(root, ancestor) || install_root.exists() {
+            return Err("Runtime destination exists or is outside the selected root.".to_owned());
+        }
+        let extracted = staging.join("pack");
+        fs::create_dir(&extracted).map_err(|error| error.to_string())?;
+        extract_zip(&archive, &extracted)?;
+        let license = match &entry.archive.license_path {
+            Some(path) => extracted.join(path),
+            None => source.with_extension("license"),
+        };
+        if license.metadata().map_err(|_| "Pinned runtime license is missing. Place the .license file next to the ZIP when the catalog requires it.")?.len() > 1024 * 1024 {
+            return Err("Runtime license exceeds the size limit.".to_owned());
+        }
+        let license_copy = extracted.join(".automateplus-license");
+        fs::copy(license, &license_copy).map_err(|error| error.to_string())?;
+        let executable = extracted.join(relative);
+        if entry.license.sha256.as_deref() != Some(sha256_file(&license_copy)?.as_str())
+            || !verify_pinned_executable(entry, &executable)
+        {
+            return Err(
+                "Runtime executable, package contents, or license differs from the catalog pin."
+                    .to_owned(),
+            );
+        }
+        let mut health_args = entry.health_command.clone();
+        if entry.archive.tree_sha256.is_some() {
+            health_args.insert(
+                1,
+                format!(
+                    "--user-data-dir={}",
+                    staging.join("health-profile").display()
+                ),
+            );
+        }
+        let _manifest_guard = self
+            .state
+            .manifest_write
+            .lock()
+            .map_err(|_| "Runtime manifest writer is unavailable.")?;
+        fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        move_runtime_stage(&extracted, &install_root).map_err(|error| {
+            format!("Unable to publish the verified runtime directory: {error}")
+        })?;
+        let health = match run_health_command(
+            &install_root,
+            &health_args,
+            &entry.archive.executable_paths,
+        ) {
+            Ok(result) if result.passed => result,
+            result => {
+                let error = match result {
+                    Ok(result) => result.reason.unwrap_or_default(),
+                    Err(error) => error,
+                };
+                move_runtime_stage(&install_root, &extracted).map_err(|rollback| {
+                    format!("Pinned runtime health failed: {error}. The unregistered installation could not be rolled back: {rollback}")
+                })?;
+                return Err(format!("Pinned runtime health failed: {error}"));
+            }
+        };
+        let installed = install_root.join(relative);
+        let executable_sha = entry
+            .archive
+            .executable_sha256
+            .as_deref()
+            .ok_or("Missing pinned runtime checksum.")?;
+        if let Err(error) = self
+            .record_evidence(entry, root, &installed, executable_sha, &source_sha)
+            .and_then(|_| {
+                append_manifest_pack(root, entry, &installed, executable_sha, &source_sha)
+            })
+        {
+            let _ = move_runtime_stage(&install_root, &extracted);
+            return Err(error);
+        }
+        let pack = RuntimeInstalledPack {
+            id: entry.id.clone(),
+            version: version.to_owned(),
+            architecture: TARGET_ARCHITECTURE.to_owned(),
+            sha256: executable_sha.to_owned(),
+            source_sha256: Some(source_sha),
+            root_path: root.to_string_lossy().into_owned(),
+            verified: true,
+            license_accepted: true,
+            health: "ready".to_owned(),
+        };
+        Ok(
+            json!({"protocolVersion":PROTOCOL_VERSION,"status":"Passed","imported":[pack],"needsReview":[],"healthEvidence":health.evidence}),
+        )
+    }
+
     fn record_evidence(
         &self,
         entry: &RuntimeCatalogEntry,
@@ -1295,7 +1504,7 @@ fn read_manifest(root: &Path) -> Option<Value> {
     serde_json::from_str(&read_bounded_metadata(&root.join("manifest.json")).ok()?).ok()
 }
 
-fn load_selected_root(workspace: &Path) -> Option<PathBuf> {
+pub(crate) fn load_selected_root(workspace: &Path) -> Option<PathBuf> {
     let database = workspace
         .join(".automate-plus")
         .join("automate-plus.sqlite");
@@ -1417,11 +1626,12 @@ fn append_manifest_pack(
         "version": entry.version.clone(),
         "architecture": TARGET_ARCHITECTURE,
         "path": relative,
-        "executable": relative,
+        "executable": entry.archive.executable_paths.first(),
         "sha256": executable_sha,
         "sourceSha256": source_sha,
         "verified": true,
         "license": entry.license.clone(),
+        "licenseFile": entry.archive.executable_sha256.as_ref().and_then(|_| entry.version.as_ref().map(|version| format!("{}/{version}/.automateplus-license", entry.id))),
         "licenseAccepted": true,
         "healthCommand": entry.health_command.clone(),
         "healthStatus": "Passed",
@@ -1535,7 +1745,11 @@ fn extract_zip(archive_path: &Path, destination: &Path) -> Result<(), String> {
             return Err(format!("ZIP symlink entry '{raw_name}' is not allowed."));
         }
         let output = destination.join(&raw_name);
-        if !is_inside(destination, &output) {
+        if !output
+            .ancestors()
+            .find(|path| path.exists())
+            .is_some_and(|ancestor| is_inside(destination, ancestor))
+        {
             return Err("ZIP entry escapes extraction directory.".to_owned());
         }
         if entry.is_dir() {
@@ -1544,6 +1758,9 @@ fn extract_zip(archive_path: &Path, destination: &Path) -> Result<(), String> {
         }
         if let Some(parent) = output.parent() {
             fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        }
+        if !is_inside(destination, &output) {
+            return Err("ZIP entry escapes extraction directory.".to_owned());
         }
         let mut target = OpenOptions::new()
             .write(true)
@@ -1558,6 +1775,22 @@ fn extract_zip(archive_path: &Path, destination: &Path) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+fn move_runtime_stage(source: &Path, target: &Path) -> io::Result<()> {
+    for _ in 0..8 {
+        match fs::rename(source, target) {
+            Err(error)
+                if cfg!(windows)
+                    && matches!(error.raw_os_error(), Some(5 | 32))
+                    && !target.exists() =>
+            {
+                thread::sleep(Duration::from_millis(250));
+            }
+            result => return result,
+        }
+    }
+    fs::rename(source, target)
 }
 
 fn run_health_command(
@@ -1666,7 +1899,73 @@ fn pack_id(pack: &Value) -> Option<String> {
         .map(str::to_owned)
 }
 
-fn sha256_file(path: &Path) -> Result<String, String> {
+pub(crate) fn verify_pinned_executable(entry: &RuntimeCatalogEntry, path: &Path) -> bool {
+    entry
+        .archive
+        .executable_sha256
+        .as_deref()
+        .is_some_and(|expected| {
+            sha256_file(path).as_deref() == Ok(expected)
+                && entry.archive.tree_sha256.as_deref().map_or(true, |sha| {
+                    path.parent()
+                        .and_then(|root| tree_sha256(root).ok())
+                        .as_deref()
+                        == Some(sha)
+                })
+        })
+}
+
+fn tree_sha256(root: &Path) -> Result<String, String> {
+    let mut directories = vec![root.to_path_buf()];
+    let mut files = Vec::new();
+    let mut visited = 0;
+    while let Some(directory) = directories.pop() {
+        for entry in fs::read_dir(directory).map_err(|error| error.to_string())? {
+            visited += 1;
+            if visited > 2048 {
+                return Err("Runtime contents exceed the verification limit.".to_owned());
+            }
+            let path = entry.map_err(|error| error.to_string())?.path();
+            let metadata = fs::symlink_metadata(&path).map_err(|error| error.to_string())?;
+            #[cfg(windows)]
+            {
+                use std::os::windows::fs::MetadataExt;
+                if metadata.file_attributes() & 0x400 != 0 {
+                    return Err("Runtime contents contain a reparse point.".to_owned());
+                }
+            }
+            if metadata.is_dir() {
+                directories.push(path);
+            } else if metadata.is_file() {
+                let relative = path
+                    .strip_prefix(root)
+                    .map_err(|error| error.to_string())?
+                    .to_str()
+                    .ok_or("Runtime file path must be UTF-8.")?
+                    .replace('\\', "/");
+                files.push((relative, path));
+            } else {
+                return Err("Unexpected file type in the runtime pack.".to_owned());
+            }
+        }
+    }
+    files.sort_unstable_by(|left, right| left.0.cmp(&right.0));
+    let mut digest = Sha256::new();
+    let mut total = 0u64;
+    for (relative, path) in files {
+        total = total.saturating_add(path.metadata().map_err(|error| error.to_string())?.len());
+        if total > 2 * 1024 * 1024 * 1024 {
+            return Err("Runtime contents exceed the verification size limit.".to_owned());
+        }
+        digest.update(relative.as_bytes());
+        digest.update([0]);
+        digest.update(sha256_file(&path)?.as_bytes());
+        digest.update(b"\n");
+    }
+    Ok(format!("{:x}", digest.finalize()))
+}
+
+pub(crate) fn sha256_file(path: &Path) -> Result<String, String> {
     let mut file = File::open(path).map_err(|error| error.to_string())?;
     let mut hasher = Sha256::new();
     let mut buffer = [0_u8; 64 * 1024];

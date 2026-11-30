@@ -79,7 +79,8 @@ export function calculateLocatorScore(
   metadata?: Pick<LocatorCandidate, 'role' | 'name'>,
 ): number {
   const weights = platform === 'android' ? ANDROID_WEIGHTS : WEB_WEIGHTS;
-  const baseWeight = weights[strategy] ?? 50;
+  const stableWebTestId = platform === 'web' && strategy === 'css' && /^\[data-(?:test|qa)="[^"]+"\]$/u.test(value);
+  const baseWeight = stableWebTestId ? WEB_WEIGHTS.testId : (weights[strategy] ?? 50);
   return Math.max(5, Math.min(100, baseWeight - qualityPenalty(strategy, value, metadata?.role, metadata?.name)));
 }
 

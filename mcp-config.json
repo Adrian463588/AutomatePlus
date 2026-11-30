@@ -3,7 +3,7 @@
     "automateplus": {
       "command": "node",
       "args": ["scripts/mcp-server.mjs"],
-      "description": "AutomatePlus MCP Server - Automated Web, Android, Phone Farm runner & Universal Test Script Generator"
+      "description": "Tool discovery only. Enable access in MCP Integration and copy its session-scoped configuration to invoke desktop tools."
     }
   }
 }

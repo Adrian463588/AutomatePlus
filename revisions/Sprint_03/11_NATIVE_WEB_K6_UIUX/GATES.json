@@ -1,0 +1,401 @@
+{
+  "npm-ci-offline": {
+    "command": "rtk proxy npm ci --offline",
+    "exitCode": 0,
+    "durationMs": 26929,
+    "startedUtc": "2026-11-30T09:40:45.7981523+00:00",
+    "log": "npm-ci-offline.log"
+  },
+  "lint": {
+    "command": "rtk proxy npm run lint",
+    "exitCode": 0,
+    "durationMs": 1136,
+    "startedUtc": "2026-11-30T09:41:13.3625353+00:00",
+    "log": "lint.log"
+  },
+  "format": {
+    "command": "rtk proxy npm run format:check",
+    "exitCode": 0,
+    "durationMs": 1127,
+    "startedUtc": "2026-11-30T09:41:14.5324669+00:00",
+    "log": "format.log"
+  },
+  "typecheck": {
+    "command": "rtk proxy npm run typecheck",
+    "exitCode": 0,
+    "durationMs": 13353,
+    "startedUtc": "2026-11-30T09:41:15.6666941+00:00",
+    "log": "typecheck.log"
+  },
+  "unit": {
+    "command": "rtk proxy npm test",
+    "exitCode": 0,
+    "durationMs": 17772,
+    "startedUtc": "2026-11-30T09:41:29.0253495+00:00",
+    "log": "unit.log"
+  },
+  "docs": {
+    "command": "rtk proxy npm run verify:docs",
+    "exitCode": 0,
+    "durationMs": 1185,
+    "startedUtc": "2026-11-30T09:41:46.8031808+00:00",
+    "log": "docs.log"
+  },
+  "authenticity": {
+    "command": "rtk proxy npm run verify:authenticity",
+    "exitCode": 0,
+    "durationMs": 1261,
+    "startedUtc": "2026-11-30T09:41:47.9949591+00:00",
+    "log": "authenticity.log"
+  },
+  "build-packages": {
+    "command": "rtk proxy npm run build:packages",
+    "exitCode": 0,
+    "durationMs": 24332,
+    "startedUtc": "2026-11-30T09:41:49.9269292+00:00",
+    "log": "build-packages.log"
+  },
+  "build-sidecar": {
+    "command": "rtk proxy npm run build:sidecar",
+    "exitCode": 0,
+    "durationMs": 4405,
+    "startedUtc": "2026-11-30T09:42:14.3047937+00:00",
+    "log": "build-sidecar.log"
+  },
+  "build-desktop": {
+    "command": "rtk proxy npm run build:desktop",
+    "exitCode": 0,
+    "durationMs": 14450,
+    "startedUtc": "2026-11-30T09:42:18.7162248+00:00",
+    "log": "build-desktop.log"
+  },
+  "verify-sidecar": {
+    "command": "rtk proxy npm run verify:sidecar",
+    "exitCode": 0,
+    "durationMs": 109308,
+    "startedUtc": "2026-11-30T09:28:25.8127353+00:00",
+    "log": "verify-sidecar.log"
+  },
+  "verify-generators": {
+    "command": "rtk proxy npm run verify:generators",
+    "exitCode": 0,
+    "durationMs": 25951,
+    "startedUtc": "2026-11-30T09:30:45.1083401+00:00",
+    "log": "verify-generators.log"
+  },
+  "verify-web-generators": {
+    "command": "rtk proxy npm run verify:web-generators",
+    "exitCode": 2,
+    "durationMs": 39465,
+    "startedUtc": "2026-11-30T09:31:11.0650113+00:00",
+    "log": "verify-web-generators.log"
+  },
+  "verify-android-generators": {
+    "command": "rtk proxy npm run verify:android-generators",
+    "exitCode": 1,
+    "durationMs": 35110,
+    "startedUtc": "2026-11-30T09:31:50.5362836+00:00",
+    "log": "verify-android-generators.log"
+  },
+  "verify-api-generators": {
+    "command": "rtk proxy npm run verify:api-generators",
+    "exitCode": 2,
+    "durationMs": 31548,
+    "startedUtc": "2026-11-30T09:32:25.6525608+00:00",
+    "log": "verify-api-generators.log"
+  },
+  "verify-k6-fixture": {
+    "command": "rtk proxy npm run verify:k6:fixture",
+    "exitCode": 0,
+    "durationMs": 29907,
+    "startedUtc": "2026-11-30T09:30:15.1941419+00:00",
+    "log": "verify-k6-fixture.log"
+  },
+  "verify-mcp": {
+    "command": "rtk proxy npm run verify:mcp",
+    "exitCode": 0,
+    "durationMs": 7688,
+    "startedUtc": "2026-11-30T09:12:22.1335274+00:00",
+    "log": "verify-mcp.log"
+  },
+  "verify-k6": {
+    "command": "rtk proxy npm run verify:k6",
+    "exitCode": 2,
+    "durationMs": 11440,
+    "startedUtc": "2026-11-30T09:12:30.1392363+00:00",
+    "log": "verify-k6.log"
+  },
+  "verify-runtime-catalog": {
+    "command": "rtk proxy npm run verify:runtime-catalog",
+    "exitCode": 2,
+    "durationMs": 15409,
+    "startedUtc": "2026-11-30T09:12:41.6242102+00:00",
+    "log": "verify-runtime-catalog.log"
+  },
+  "verify-offline-install": {
+    "command": "rtk proxy npm run verify:offline-install",
+    "exitCode": 2,
+    "durationMs": 12257,
+    "startedUtc": "2026-11-30T09:13:09.0389243+00:00",
+    "log": "verify-offline-install.log"
+  },
+  "verify-release-manifest": {
+    "command": "rtk proxy npm run verify:release-manifest",
+    "exitCode": 2,
+    "durationMs": 6394,
+    "startedUtc": "2026-11-30T09:13:21.4368104+00:00",
+    "log": "verify-release-manifest.log"
+  },
+  "verify-memory-bounds": {
+    "command": "rtk proxy npm run verify:memory-bounds",
+    "exitCode": 0,
+    "durationMs": 5530,
+    "startedUtc": "2026-11-30T09:13:27.8459554+00:00",
+    "log": "verify-memory-bounds.log"
+  },
+  "verify-ui-contract": {
+    "command": "rtk proxy npm run verify:ui-contract",
+    "exitCode": 0,
+    "durationMs": 5377,
+    "startedUtc": "2026-11-30T09:13:33.3890705+00:00",
+    "log": "verify-ui-contract.log"
+  },
+  "verify-anti-slop": {
+    "command": "rtk proxy npm run verify:anti-slop",
+    "exitCode": 0,
+    "durationMs": 6039,
+    "startedUtc": "2026-11-30T09:13:38.7863498+00:00",
+    "log": "verify-anti-slop.log"
+  },
+  "sprint32SeleniumRerun": [
+    {
+      "command": "rtk proxy npm run lint",
+      "exitCode": 0,
+      "durationMs": 1540,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-lint.log",
+      "artifactSha256": "512bdbae8c980ecad43c49b89f3d738933fde7f4c05245bf9746349af347ae5b"
+    },
+    {
+      "command": "rtk proxy npm run format:check",
+      "exitCode": 0,
+      "durationMs": 1389,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-format-check.log",
+      "artifactSha256": "54e9490c13af134cb713f9a102ba3da015fb80f44765a9f0da311e702aca5c64"
+    },
+    {
+      "command": "rtk proxy npm run typecheck",
+      "exitCode": 0,
+      "durationMs": 14383,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-typecheck.log",
+      "artifactSha256": "17e2d7a50ff30db9e5901c674072e3e3c2445f7cd281aeeb5b7874fa722c476a"
+    },
+    {
+      "command": "rtk proxy npm run test",
+      "exitCode": 0,
+      "durationMs": 20240,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-test.log",
+      "artifactSha256": "00d5aefa05675d7e056ac8d7457e6084b9ce1b7dc3167d82566e87f77ccc52ec"
+    },
+    {
+      "command": "rtk proxy npm run build:packages",
+      "exitCode": 0,
+      "durationMs": 30672,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-build-packages.log",
+      "artifactSha256": "20a3212cdc59b55845de47a937d91cd47fb35cb5370c2b7e33398b29ce2bafd7"
+    },
+    {
+      "command": "rtk proxy npm run build:sidecar",
+      "exitCode": 0,
+      "durationMs": 5054,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-build-sidecar.log",
+      "artifactSha256": "ec508f6d8824f4e39f98667f28201a7ace8c1f2282608448254ce0a34badae59"
+    },
+    {
+      "command": "rtk proxy npm run build:desktop",
+      "exitCode": 0,
+      "durationMs": 14040,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-build-desktop.log",
+      "artifactSha256": "8e0532e38407de28b151d0b175aeeb93830dde0eb88104dde1896d6c464f400f"
+    },
+    {
+      "command": "rtk proxy npm run verify:sidecar",
+      "exitCode": 0,
+      "durationMs": 34488,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-verify-sidecar.log",
+      "artifactSha256": "7524a0231c43128a7f52bee178fa7f0ae0b7b8f8bb91495ea53bca5fce76a804"
+    },
+    {
+      "command": "rtk proxy npm run verify:k6:fixture",
+      "exitCode": 0,
+      "durationMs": 41597,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-verify-k6-fixture.log",
+      "artifactSha256": "ad5c7affdefffb516abf0e827ee10c4c191bc41943de345e87e316e837c1da43"
+    },
+    {
+      "command": "rtk proxy npm run verify:docs",
+      "exitCode": 0,
+      "durationMs": 1676,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-verify-docs.log",
+      "artifactSha256": "f39161c36c07db97311eef4457d2a8f535e6e3d86d0b7fd75923f15d6821a5eb"
+    },
+    {
+      "command": "rtk proxy npm run verify:authenticity",
+      "exitCode": 0,
+      "durationMs": 1882,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-verify-authenticity.log",
+      "artifactSha256": "b69485cd71b34396f36483709bc8d2d6dee39fb33bb59b11bd2ec91cf38a9ca2"
+    },
+    {
+      "command": "rtk proxy npm run verify:runtime-manager",
+      "exitCode": 0,
+      "durationMs": 1565,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-verify-runtime-manager.log",
+      "artifactSha256": "c4de4b905ffb4adcfaebcd8ae1cae50e0df4bdd9788f20cbcf7339ecfd5e288c"
+    },
+    {
+      "command": "rtk proxy npm run verify:generators",
+      "exitCode": 0,
+      "durationMs": 40707,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-verify-generators.log",
+      "artifactSha256": "7a42a0099f5e73d9b7bceae3beb8cd3ffb4c55f10fd0c348d025be13917ebc0d"
+    },
+    {
+      "command": "rtk proxy npm run verify:mcp",
+      "exitCode": 0,
+      "durationMs": 1242,
+      "artifact": ".automateplus/evidence/sprint32/s32-final-verify-mcp.log",
+      "artifactSha256": "e3f2291f712a349a800eedb5e9f9cea8b3bd5ac1950eaaaed3ea5888385c6299"
+    }
+  ],
+  "sprint32JavaRerun": [
+    {
+      "command": "rtk proxy npm run lint",
+      "exitCode": 0,
+      "durationMs": 1746,
+      "artifact": ".automateplus/evidence/sprint32/java-final-lint.log",
+      "artifactSha256": "512bdbae8c980ecad43c49b89f3d738933fde7f4c05245bf9746349af347ae5b"
+    },
+    {
+      "command": "rtk proxy npm run format:check",
+      "exitCode": 0,
+      "durationMs": 2128,
+      "artifact": ".automateplus/evidence/sprint32/java-final-format-check.log",
+      "artifactSha256": "54e9490c13af134cb713f9a102ba3da015fb80f44765a9f0da311e702aca5c64"
+    },
+    {
+      "command": "rtk proxy npm run typecheck",
+      "exitCode": 0,
+      "durationMs": 16949,
+      "artifact": ".automateplus/evidence/sprint32/java-final-typecheck.log",
+      "artifactSha256": "17e2d7a50ff30db9e5901c674072e3e3c2445f7cd281aeeb5b7874fa722c476a"
+    },
+    {
+      "command": "rtk proxy npm run test",
+      "exitCode": 0,
+      "durationMs": 24563,
+      "artifact": ".automateplus/evidence/sprint32/java-final-test.log",
+      "artifactSha256": "575b04c03ddbfed3e8c51864fb2a1b3ea1119d571c7553e85410adb085784540"
+    },
+    {
+      "command": "rtk proxy npm run verify:docs",
+      "exitCode": 0,
+      "durationMs": 1395,
+      "artifact": ".automateplus/evidence/sprint32/java-final-verify-docs.log",
+      "artifactSha256": "f39161c36c07db97311eef4457d2a8f535e6e3d86d0b7fd75923f15d6821a5eb"
+    },
+    {
+      "command": "rtk proxy npm run verify:generators",
+      "exitCode": 0,
+      "durationMs": 32484,
+      "artifact": ".automateplus/evidence/sprint32/java-final-verify-generators.log",
+      "artifactSha256": "7a42a0099f5e73d9b7bceae3beb8cd3ffb4c55f10fd0c348d025be13917ebc0d"
+    }
+  ],
+  "portableDriverBuild": [
+    {
+      "name": "portable-driver-build",
+      "command": "rtk proxy npm run native:build",
+      "exitCode": 0,
+      "durationMs": 192464,
+      "artifact": ".automateplus/evidence/sprint32/portable-driver-build.log",
+      "artifactSha256": "51860500f3c5df47f8408f6d28b1d34f481528a1eaf842f821f087cb3e4b2dc7"
+    },
+    {
+      "name": "portable-driver-package",
+      "command": "rtk proxy npm run release:portable",
+      "exitCode": 0,
+      "durationMs": 140582,
+      "artifact": ".automateplus/evidence/sprint32/portable-driver-package.log",
+      "artifactSha256": "4d04f45c0a98d35de70775db5998ecab22e245dbdaafb676a070351feed439e0"
+    },
+    {
+      "name": "portable-driver-manifest",
+      "command": "rtk proxy npm run verify:release-manifest -- --portable \"<worktree>\\.automateplus\\evidence\\sprint32\\portable-dbb0056a7f1d44afb736473c1bf4ebab\\AutomatePlus\" \"<worktree>\\.automateplus\\release\\1.8.0\\1796049850996\"",
+      "exitCode": 0,
+      "durationMs": 6716,
+      "artifact": ".automateplus/evidence/sprint32/portable-driver-manifest.log",
+      "artifactSha256": "124d32250e6261295e69f697a4be299266d9b55beb403b7a2d49f075c910fa97"
+    },
+    {
+      "name": "portable-driver-native",
+      "command": "rtk proxy node revisions/Sprint_03/11_NATIVE_WEB_K6_UIUX/verify-native.mjs \"<worktree>\\.automateplus\\evidence\\sprint32\\portable-dbb0056a7f1d44afb736473c1bf4ebab\\AutomatePlus\\release\\AutomatePlus.exe\" .automateplus/sprint32-inputs --chromedriver --ui --load-ui --mcp",
+      "exitCode": 1,
+      "durationMs": 118712,
+      "artifact": ".automateplus/evidence/sprint32/portable-driver-native.log",
+      "artifactSha256": "085e12531f4a71f0e3b4fd7811ee68749bbc1a05340ec58fb7a53c295071db02"
+    }
+  ],
+  "portableFinalBuild": [
+    {
+      "name": "portable-final-build",
+      "command": "rtk proxy npm run native:build",
+      "exitCode": 0,
+      "durationMs": 165719,
+      "artifact": ".automateplus/evidence/sprint32/portable-final-build.log"
+    },
+    {
+      "name": "portable-final-package",
+      "command": "rtk proxy npm run release:portable",
+      "exitCode": 0,
+      "durationMs": 30053,
+      "artifact": ".automateplus/evidence/sprint32/portable-final-package.log"
+    },
+    {
+      "name": "portable-final-manifest",
+      "command": "rtk proxy npm run verify:release-manifest -- --portable \"<worktree>\\.automateplus\\evidence\\sprint32\\portable-42b57c25e1b74f8dbd0342a0f478ae5d\\AutomatePlus\" \"<worktree>\\.automateplus\\release\\1.8.0\\1796050702616\"",
+      "exitCode": 0,
+      "durationMs": 4028,
+      "artifact": ".automateplus/evidence/sprint32/portable-final-manifest.log"
+    },
+    {
+      "name": "portable-final-native",
+      "command": "rtk proxy node revisions/Sprint_03/11_NATIVE_WEB_K6_UIUX/verify-native.mjs \"<worktree>\\.automateplus\\evidence\\sprint32\\portable-42b57c25e1b74f8dbd0342a0f478ae5d\\AutomatePlus\\release\\AutomatePlus.exe\" .automateplus/sprint32-inputs --chromedriver --ui --ui-edit --load-ui --mcp",
+      "exitCode": 0,
+      "durationMs": 87515,
+      "artifact": ".automateplus/evidence/sprint32/portable-final-native.log"
+    }
+  ],
+  "additionalPublicWeb": [
+    {
+      "command": "rtk proxy node revisions/Sprint_03/11_NATIVE_WEB_K6_UIUX/verify-native.mjs <extracted EXE> .automateplus/sprint32-inputs --extended-web",
+      "exitCode": 1,
+      "durationMs": 34624,
+      "artifact": ".automateplus/evidence/sprint32/portable-p1-web.log",
+      "artifactSha256": "4aafc2dec7ad1227637e0d40ee6c6fde8d0bd5cac9e783784378bf981af72d24"
+    },
+    {
+      "command": "rtk proxy node .automateplus/evidence/sprint32/verify-demoqa-controls.mjs <extracted EXE> .automateplus/sprint32-inputs --public-web",
+      "exitCode": 1,
+      "durationMs": 350143,
+      "artifact": ".automateplus/evidence/sprint32/portable-demoqa-controls.log",
+      "artifactSha256": "e8c68ada72a779a617c07eb9d7c582d91223238e4b3f15470fc701f4540a6391"
+    },
+    {
+      "command": "rtk proxy curl.exe --silent --show-error --connect-timeout 8 --max-time 14 --output NUL --write-out <status> https://uitestingplayground.com/",
+      "exitCode": 60,
+      "durationMs": 947,
+      "artifact": ".automateplus/evidence/sprint32/ui-testing-playground-preflight.log",
+      "artifactSha256": "aa6e07cb2510b6406b6b9b17cf74e50c93e281e1da983c493ceb2ffd7dadce73"
+    }
+  ]
+}

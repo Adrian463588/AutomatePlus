@@ -1,0 +1,2048 @@
+{
+  "windows": "x64",
+  "baseline": "44e734bb6d69430f318465fce09d0cbb42a41513",
+  "acceptance": "Blocked",
+  "gates": [
+    {
+      "command": "rtk proxy adb devices",
+      "exitCode": 0,
+      "durationMs": 519,
+      "startedUtc": "2026-11-30T04:58:23.2353918+00:00",
+      "log": ".automateplus/evidence/sprint03-web/adb-device-count.log",
+      "receipt": ".automateplus/evidence/sprint03-web/adb-device-count.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:authenticity",
+      "exitCode": 0,
+      "durationMs": 3880,
+      "startedUtc": "2026-11-30T04:58:10.7122961+00:00",
+      "log": ".automateplus/evidence/sprint03-web/authenticity.log",
+      "receipt": ".automateplus/evidence/sprint03-web/authenticity.json"
+    },
+    {
+      "command": "rtk proxy npm run build:desktop",
+      "exitCode": 0,
+      "durationMs": 15640,
+      "startedUtc": "2026-11-30T04:40:01.4252048+00:00",
+      "log": ".automateplus/evidence/sprint03-web/build-desktop.log",
+      "receipt": ".automateplus/evidence/sprint03-web/build-desktop.json"
+    },
+    {
+      "command": "rtk proxy npm run build:packages",
+      "exitCode": 0,
+      "durationMs": 28419,
+      "startedUtc": "2026-11-30T04:39:28.3232043+00:00",
+      "log": ".automateplus/evidence/sprint03-web/build-packages.log",
+      "receipt": ".automateplus/evidence/sprint03-web/build-packages.json"
+    },
+    {
+      "command": "rtk proxy npm run build:sidecar",
+      "exitCode": 0,
+      "durationMs": 4629,
+      "startedUtc": "2026-11-30T04:39:56.7882472+00:00",
+      "log": ".automateplus/evidence/sprint03-web/build-sidecar.log",
+      "receipt": ".automateplus/evidence/sprint03-web/build-sidecar.json"
+    },
+    {
+      "command": "rtk proxy cargo clippy --manifest-path backend/Cargo.toml --offline -- -D warnings",
+      "exitCode": 0,
+      "durationMs": 229641,
+      "startedUtc": "2026-11-30T04:23:34.0357405+00:00",
+      "log": ".automateplus/evidence/sprint03-web/cargo-clippy.log",
+      "receipt": ".automateplus/evidence/sprint03-web/cargo-clippy.json"
+    },
+    {
+      "command": "rtk proxy cargo fmt --manifest-path backend/Cargo.toml -- --check",
+      "exitCode": 0,
+      "durationMs": 1705,
+      "startedUtc": "2026-11-30T04:23:32.2570311+00:00",
+      "log": ".automateplus/evidence/sprint03-web/cargo-fmt.log",
+      "receipt": ".automateplus/evidence/sprint03-web/cargo-fmt.json"
+    },
+    {
+      "command": "rtk proxy cargo test --manifest-path backend/Cargo.toml --offline",
+      "exitCode": 0,
+      "durationMs": 260771,
+      "startedUtc": "2026-11-30T04:27:23.6933732+00:00",
+      "log": ".automateplus/evidence/sprint03-web/cargo-test.log",
+      "receipt": ".automateplus/evidence/sprint03-web/cargo-test.json"
+    },
+    {
+      "command": "rtk proxy node scripts/verify-sprint3-web.mjs --target=demoqa --framework=playwright",
+      "exitCode": 0,
+      "durationMs": 55219,
+      "startedUtc": "2026-11-30T04:43:27.2990026+00:00",
+      "log": ".automateplus/evidence/sprint03-web/demoqa-final.log",
+      "receipt": ".automateplus/evidence/sprint03-web/demoqa-final.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:docs",
+      "exitCode": 0,
+      "durationMs": 1233,
+      "startedUtc": "2026-11-30T05:01:07.9400711+00:00",
+      "log": ".automateplus/evidence/sprint03-web/docs.log",
+      "receipt": ".automateplus/evidence/sprint03-web/docs.json"
+    },
+    {
+      "command": "rtk proxy npm run e2e:android:appium",
+      "exitCode": 2,
+      "durationMs": 1437,
+      "startedUtc": "2026-11-30T04:49:34.2843720+00:00",
+      "log": ".automateplus/evidence/sprint03-web/e2e-android-appium.log",
+      "receipt": ".automateplus/evidence/sprint03-web/e2e-android-appium.json"
+    },
+    {
+      "command": "rtk proxy npm run e2e:android",
+      "exitCode": 2,
+      "durationMs": 1744,
+      "startedUtc": "2026-11-30T04:49:32.5287796+00:00",
+      "log": ".automateplus/evidence/sprint03-web/e2e-android.log",
+      "receipt": ".automateplus/evidence/sprint03-web/e2e-android.json"
+    },
+    {
+      "command": "rtk proxy npm run e2e:online",
+      "exitCode": 2,
+      "durationMs": 1502,
+      "startedUtc": "2026-11-30T04:49:30.9565274+00:00",
+      "log": ".automateplus/evidence/sprint03-web/e2e-online.log",
+      "receipt": ".automateplus/evidence/sprint03-web/e2e-online.json"
+    },
+    {
+      "command": "rtk proxy npm run format:check",
+      "exitCode": 0,
+      "durationMs": 1739,
+      "startedUtc": "2026-11-30T04:56:41.0710406+00:00",
+      "log": ".automateplus/evidence/sprint03-web/format.log",
+      "receipt": ".automateplus/evidence/sprint03-web/format.json"
+    },
+    {
+      "command": "rtk proxy node scripts/verify-sprint3-web.mjs --recording-only",
+      "exitCode": 0,
+      "durationMs": 34323,
+      "startedUtc": "2026-11-30T04:58:19.3146089+00:00",
+      "log": ".automateplus/evidence/sprint03-web/headed-recording-final.log",
+      "receipt": ".automateplus/evidence/sprint03-web/headed-recording-final.json"
+    },
+    {
+      "command": "rtk proxy node .automateplus/evidence/sprint03-web/healing-smoke.mjs",
+      "exitCode": 0,
+      "durationMs": 9298,
+      "startedUtc": "2026-11-30T04:47:14.4445154+00:00",
+      "log": ".automateplus/evidence/sprint03-web/healing-smoke.log",
+      "receipt": ".automateplus/evidence/sprint03-web/healing-smoke.json"
+    },
+    {
+      "command": "rtk proxy npm run lint",
+      "exitCode": 0,
+      "durationMs": 1941,
+      "startedUtc": "2026-11-30T04:56:39.0666889+00:00",
+      "log": ".automateplus/evidence/sprint03-web/lint.log",
+      "receipt": ".automateplus/evidence/sprint03-web/lint.json"
+    },
+    {
+      "command": "rtk proxy node scripts/verify-sprint3-web.mjs",
+      "exitCode": 1,
+      "durationMs": 336181,
+      "startedUtc": "2026-11-30T04:40:17.3025949+00:00",
+      "log": ".automateplus/evidence/sprint03-web/live-web-final.log",
+      "receipt": ".automateplus/evidence/sprint03-web/live-web-final.json"
+    },
+    {
+      "command": "rtk proxy node scripts/verify-sprint3-web.mjs",
+      "exitCode": 1,
+      "durationMs": 618476,
+      "startedUtc": "2026-11-30T04:23:04.8376916+00:00",
+      "log": ".automateplus/evidence/sprint03-web/live-web.log",
+      "receipt": ".automateplus/evidence/sprint03-web/live-web.json"
+    },
+    {
+      "command": "rtk proxy npm run native:build",
+      "exitCode": 0,
+      "durationMs": 240730,
+      "startedUtc": "2026-11-30T04:54:31.1320799+00:00",
+      "log": ".automateplus/evidence/sprint03-web/native-build.log",
+      "receipt": ".automateplus/evidence/sprint03-web/native-build.json"
+    },
+    {
+      "command": "rtk proxy npm run native:check",
+      "exitCode": 0,
+      "durationMs": 30597,
+      "startedUtc": "2026-11-30T04:48:26.1096535+00:00",
+      "log": ".automateplus/evidence/sprint03-web/native-check.log",
+      "receipt": ".automateplus/evidence/sprint03-web/native-check.json"
+    },
+    {
+      "command": "rtk proxy npm run native:preflight",
+      "exitCode": 2,
+      "durationMs": 4851,
+      "startedUtc": "2026-11-30T04:48:21.1929024+00:00",
+      "log": ".automateplus/evidence/sprint03-web/native-preflight.log",
+      "receipt": ".automateplus/evidence/sprint03-web/native-preflight.json"
+    },
+    {
+      "command": "rtk proxy node .automateplus/evidence/sprint03-web/native-web-smoke.mjs backend/target/release/AutomatePlus.exe",
+      "exitCode": 0,
+      "durationMs": 20573,
+      "startedUtc": "2026-11-30T04:59:29.1733468+00:00",
+      "log": ".automateplus/evidence/sprint03-web/native-web-current.log",
+      "receipt": ".automateplus/evidence/sprint03-web/native-web-current.json"
+    },
+    {
+      "command": "rtk proxy npm ci --offline",
+      "exitCode": 0,
+      "durationMs": 25234,
+      "startedUtc": "2026-11-30T04:12:36.2019576+00:00",
+      "log": ".automateplus/evidence/sprint03-web/npm-ci.log",
+      "receipt": ".automateplus/evidence/sprint03-web/npm-ci.json"
+    },
+    {
+      "command": "rtk proxy node scripts/verify-sprint3-web.mjs",
+      "exitCode": 2,
+      "durationMs": 914,
+      "startedUtc": "2026-11-30T04:56:38.0515859+00:00",
+      "log": ".automateplus/evidence/sprint03-web/online-opt-in.log",
+      "receipt": ".automateplus/evidence/sprint03-web/online-opt-in.json"
+    },
+    {
+      "command": "rtk proxy node .automateplus/evidence/sprint03-web/p1-browser.mjs",
+      "exitCode": 1,
+      "durationMs": 45216,
+      "startedUtc": "2026-11-30T04:44:02.2416139+00:00",
+      "log": ".automateplus/evidence/sprint03-web/p1-browser.log",
+      "receipt": ".automateplus/evidence/sprint03-web/p1-browser-command.json"
+    },
+    {
+      "command": "rtk proxy mvn -o -q test",
+      "exitCode": 1,
+      "durationMs": 8103,
+      "startedUtc": "2026-11-30T04:45:59.0877552+00:00",
+      "workingDirectory": "saucedemo-playwright-java",
+      "log": ".automateplus/evidence/sprint03-web/playwright-java-offline.log",
+      "receipt": ".automateplus/evidence/sprint03-web/playwright-java-offline.json"
+    },
+    {
+      "command": "rtk proxy node scripts/verify-sprint3-web.mjs --projects-only --framework=playwright",
+      "exitCode": 0,
+      "durationMs": 228040,
+      "startedUtc": "2026-11-30T04:54:31.1794225+00:00",
+      "log": ".automateplus/evidence/sprint03-web/playwright-triplicate.log",
+      "receipt": ".automateplus/evidence/sprint03-web/playwright-triplicate.json"
+    },
+    {
+      "command": "rtk proxy node scripts/verify-sprint3-web.mjs --projects-only --framework=puppeteer",
+      "exitCode": 1,
+      "durationMs": 62206,
+      "startedUtc": "2026-11-30T04:48:25.6366118+00:00",
+      "log": ".automateplus/evidence/sprint03-web/puppeteer-acceptance.log",
+      "receipt": ".automateplus/evidence/sprint03-web/puppeteer-acceptance.json"
+    },
+    {
+      "command": "rtk proxy node scripts/verify-sprint3-web.mjs --projects-only --framework=puppeteer",
+      "exitCode": 1,
+      "durationMs": 74475,
+      "startedUtc": "2026-11-30T04:46:03.9811843+00:00",
+      "log": ".automateplus/evidence/sprint03-web/puppeteer-final.log",
+      "receipt": ".automateplus/evidence/sprint03-web/puppeteer-final.json"
+    },
+    {
+      "command": "rtk proxy node scripts/verify-sprint3-web.mjs --projects-only --framework=puppeteer",
+      "exitCode": 0,
+      "durationMs": 47912,
+      "startedUtc": "2026-11-30T04:53:21.7896890+00:00",
+      "log": ".automateplus/evidence/sprint03-web/puppeteer-viewport.log",
+      "receipt": ".automateplus/evidence/sprint03-web/puppeteer-viewport.json"
+    },
+    {
+      "command": "rtk proxy mvn -o -q test",
+      "exitCode": 1,
+      "durationMs": 4973,
+      "startedUtc": "2026-11-30T04:46:07.2658287+00:00",
+      "workingDirectory": "saucedemo-selenium-java",
+      "log": ".automateplus/evidence/sprint03-web/selenium-java-offline.log",
+      "receipt": ".automateplus/evidence/sprint03-web/selenium-java-offline.json"
+    },
+    {
+      "command": "rtk proxy npm run typecheck",
+      "exitCode": 0,
+      "durationMs": 31367,
+      "startedUtc": "2026-11-30T04:56:42.8288377+00:00",
+      "log": ".automateplus/evidence/sprint03-web/typecheck.log",
+      "receipt": ".automateplus/evidence/sprint03-web/typecheck.json"
+    },
+    {
+      "command": "rtk proxy npm test",
+      "exitCode": 0,
+      "durationMs": 53754,
+      "startedUtc": "2026-11-30T04:57:14.2138809+00:00",
+      "log": ".automateplus/evidence/sprint03-web/unit.log",
+      "receipt": ".automateplus/evidence/sprint03-web/unit.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:android-generators",
+      "exitCode": 1,
+      "durationMs": 43978,
+      "startedUtc": "2026-11-30T04:48:23.9851865+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-android-generators.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-android-generators.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:anti-slop",
+      "exitCode": 0,
+      "durationMs": 3599,
+      "startedUtc": "2026-11-30T04:23:50.4147119+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-anti-slop.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-anti-slop.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:api-generators",
+      "exitCode": 2,
+      "durationMs": 35902,
+      "startedUtc": "2026-11-30T04:49:07.9687485+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-api-generators.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-api-generators.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:generators",
+      "exitCode": 0,
+      "durationMs": 26011,
+      "startedUtc": "2026-11-30T04:47:24.2341823+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-generators.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-generators.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:k6:fixture",
+      "exitCode": 0,
+      "durationMs": 32080,
+      "startedUtc": "2026-11-30T04:46:52.1438037+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-k6-fixture.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-k6-fixture.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:k6",
+      "exitCode": 2,
+      "durationMs": 1711,
+      "startedUtc": "2026-11-30T04:23:34.6164906+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-k6.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-k6.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:mcp",
+      "exitCode": 0,
+      "durationMs": 1708,
+      "startedUtc": "2026-11-30T04:49:35.7284307+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-mcp.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-mcp.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:memory-bounds",
+      "exitCode": 0,
+      "durationMs": 2340,
+      "startedUtc": "2026-11-30T04:23:45.2101809+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-memory-bounds.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-memory-bounds.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:offline-install",
+      "exitCode": 2,
+      "durationMs": 2170,
+      "startedUtc": "2026-11-30T04:23:40.7196024+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-offline-install.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-offline-install.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:release-manifest",
+      "exitCode": 2,
+      "durationMs": 2304,
+      "startedUtc": "2026-11-30T04:23:42.8988133+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-release-manifest.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-release-manifest.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:runtime-catalog",
+      "exitCode": 2,
+      "durationMs": 2239,
+      "startedUtc": "2026-11-30T04:23:36.3370107+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-runtime-catalog.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-runtime-catalog.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:runtime-manager",
+      "exitCode": 0,
+      "durationMs": 2124,
+      "startedUtc": "2026-11-30T04:23:38.5869506+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-runtime-manager.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-runtime-manager.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:sidecar",
+      "exitCode": 0,
+      "durationMs": 52270,
+      "startedUtc": "2026-11-30T04:45:59.8159145+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-sidecar.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-sidecar.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:ui-browser",
+      "exitCode": 0,
+      "durationMs": 45074,
+      "startedUtc": "2026-11-30T04:23:54.0309014+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-ui-browser.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-ui-browser.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:ui-contract",
+      "exitCode": 0,
+      "durationMs": 2841,
+      "startedUtc": "2026-11-30T04:23:47.5599154+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-ui-contract.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-ui-contract.json"
+    },
+    {
+      "command": "rtk proxy npm run verify:web-generators",
+      "exitCode": 2,
+      "durationMs": 77714,
+      "startedUtc": "2026-11-30T04:54:31.0184306+00:00",
+      "log": ".automateplus/evidence/sprint03-web/verify-web-generators.log",
+      "receipt": ".automateplus/evidence/sprint03-web/verify-web-generators.json"
+    }
+  ],
+  "standalone": {
+    "browser": "Google Chrome 158.0.8127.38",
+    "runtimeVersions": {
+      "node": "24.11.0",
+      "playwrightJsTs": "1.65.1",
+      "playwrightPython": "1.62.0",
+      "pytest": "9.1.1",
+      "behave": "1.2.6",
+      "cypress": "15.15.0",
+      "puppeteerCore": "25.18.1"
+    },
+    "observations": [
+      {
+        "label": "SauceDemo checkout recording",
+        "target": "https://www.saucedemo.com/",
+        "assertions": [
+          "positive login",
+          "sort by price",
+          "add/remove product",
+          "cart",
+          "dummy checkout",
+          "confirmation",
+          "logout"
+        ],
+        "actions": 44,
+        "artifact": ".automateplus/evidence/sprint03-web/live-UIApmG/saucedemo-recording.json",
+        "browserVersion": "158.0.8127.38",
+        "durationMs": 4367,
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIApmG/results.json"
+      },
+      {
+        "label": "SauceDemo invalid login",
+        "target": "https://www.saucedemo.com/",
+        "assertions": [
+          "expected login error"
+        ],
+        "browserVersion": "158.0.8127.38",
+        "durationMs": 1244,
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json"
+      },
+      {
+        "label": "SauceDemo locked-out user",
+        "target": "https://www.saucedemo.com/",
+        "assertions": [
+          "expected login error"
+        ],
+        "browserVersion": "158.0.8127.38",
+        "durationMs": 1077,
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json"
+      },
+      {
+        "label": "DemoQA supported controls",
+        "target": "https://demoqa.com/",
+        "status": "Failed",
+        "error": "TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('label[for=\"tree-node-home\"]')\n",
+        "durationMs": 16219,
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json"
+      },
+      {
+        "label": "OrangeHRM dashboard and filtering",
+        "target": "https://opensource-demo.orangehrmlive.com/",
+        "assertions": [
+          "positive login",
+          "dashboard",
+          "employee ID search",
+          "filtered empty table",
+          "logout"
+        ],
+        "browserVersion": "158.0.8127.38",
+        "durationMs": 17320,
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json"
+      },
+      {
+        "label": "OrangeHRM invalid login",
+        "target": "https://opensource-demo.orangehrmlive.com/",
+        "assertions": [
+          "expected login error"
+        ],
+        "browserVersion": "158.0.8127.38",
+        "durationMs": 7860,
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json"
+      }
+    ],
+    "matrix": [
+      {
+        "framework": "playwright",
+        "language": "typescript",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Verified",
+          "demoqa": "Verified",
+          "orangehrm": "Verified"
+        },
+        "blocker": null
+      },
+      {
+        "framework": "playwright",
+        "language": "javascript",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Verified",
+          "demoqa": "Verified",
+          "orangehrm": "Verified"
+        },
+        "blocker": null
+      },
+      {
+        "framework": "playwright",
+        "language": "python",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Verified",
+          "demoqa": "Verified",
+          "orangehrm": "Verified"
+        },
+        "blocker": null
+      },
+      {
+        "framework": "playwright",
+        "language": "java",
+        "generated": true,
+        "syntax": "NeedsReview",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Blocked",
+          "demoqa": "Blocked",
+          "orangehrm": "Blocked"
+        },
+        "blocker": "Maven offline cannot resolve maven-surefire-plugin 3.5.2."
+      },
+      {
+        "framework": "cypress",
+        "language": "typescript",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Verified",
+          "demoqa": "Verified",
+          "orangehrm": "Verified"
+        },
+        "blocker": null
+      },
+      {
+        "framework": "cypress",
+        "language": "javascript",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Verified",
+          "demoqa": "Verified",
+          "orangehrm": "Verified"
+        },
+        "blocker": null
+      },
+      {
+        "framework": "puppeteer",
+        "language": "typescript",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Verified",
+          "demoqa": "Verified",
+          "orangehrm": "Verified"
+        },
+        "blocker": null
+      },
+      {
+        "framework": "puppeteer",
+        "language": "javascript",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Verified",
+          "demoqa": "Verified",
+          "orangehrm": "Verified"
+        },
+        "blocker": null
+      },
+      {
+        "framework": "selenium",
+        "language": "typescript",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Blocked",
+          "demoqa": "Blocked",
+          "orangehrm": "Blocked"
+        },
+        "blocker": "Verified Selenium dependency and compatible ChromeDriver are unavailable locally."
+      },
+      {
+        "framework": "selenium",
+        "language": "javascript",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Blocked",
+          "demoqa": "Blocked",
+          "orangehrm": "Blocked"
+        },
+        "blocker": "Verified Selenium dependency and compatible ChromeDriver are unavailable locally."
+      },
+      {
+        "framework": "selenium",
+        "language": "python",
+        "generated": true,
+        "syntax": "Verified",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Blocked",
+          "demoqa": "Blocked",
+          "orangehrm": "Blocked"
+        },
+        "blocker": "Chrome is 158 and the latest local ChromeDriver cache is 137."
+      },
+      {
+        "framework": "selenium",
+        "language": "java",
+        "generated": true,
+        "syntax": "NeedsReview",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Blocked",
+          "demoqa": "Blocked",
+          "orangehrm": "Blocked"
+        },
+        "blocker": "Maven offline cannot resolve maven-surefire-plugin 3.5.2."
+      },
+      {
+        "framework": "robot",
+        "language": "robot",
+        "generated": true,
+        "syntax": "NeedsReview",
+        "sourceEvidence": ".automateplus/evidence/web-generators-1796014548586.json",
+        "targets": {
+          "saucedemo": "Blocked",
+          "demoqa": "Blocked",
+          "orangehrm": "Blocked"
+        },
+        "blocker": "The local Python interpreter has no robot module."
+      }
+    ],
+    "projects": [
+      {
+        "label": "saucedemo-pytest",
+        "framework": "playwright",
+        "language": "python",
+        "sessionId": "ccd120ac-f940-4c17-95fa-60c189501a0b",
+        "sourceSha256": "57e5b3b3799638f13b18b8c7eab59ad5fd368b4bad91bee0ddc3b070003fa02f",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_saucedemo_login.py",
+              "--junitxml=junit-1.xml"
+            ],
+            "durationMs": 9378,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/saucedemo-pytest/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          },
+          {
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_saucedemo_login.py",
+              "--junitxml=junit-2.xml"
+            ],
+            "durationMs": 13334,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/saucedemo-pytest/execution-2.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          },
+          {
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_saucedemo_login.py",
+              "--junitxml=junit-3.xml"
+            ],
+            "durationMs": 11132,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/saucedemo-pytest/execution-3.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIc1eC/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "saucedemo-playwright-javascript",
+        "framework": "playwright",
+        "language": "javascript",
+        "sessionId": "ccd120ac-f940-4c17-95fa-60c189501a0b",
+        "sourceSha256": "fb70d21b54bd0e5fcbf117401dc9f4feda35044bd38ae88c5f32f6b755bd6e14",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "<worktree>/.automateplus/sprint03-tooling/node_modules/@playwright/test/cli.js",
+              "test",
+              "tests/saucedemo_login.test.js"
+            ],
+            "durationMs": 6627,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/saucedemo-playwright-javascript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIc1eC/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "saucedemo-playwright-typescript",
+        "framework": "playwright",
+        "language": "typescript",
+        "sessionId": "ccd120ac-f940-4c17-95fa-60c189501a0b",
+        "sourceSha256": "c2e401e5c081f5e10787ce400f89524942260a287021efb87ed7c612e6b295f5",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "<worktree>/.automateplus/sprint03-tooling/node_modules/@playwright/test/cli.js",
+              "test",
+              "tests/saucedemo_login.test.ts"
+            ],
+            "durationMs": 6438,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/saucedemo-playwright-typescript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIc1eC/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "saucedemo-cypress-javascript",
+        "framework": "cypress",
+        "language": "javascript",
+        "sessionId": "01214375-82b5-422a-b738-9d38fdbc4310",
+        "sourceSha256": "e84a0f7b4cefa19375ac04392cf70f819b8840d04664fd075e73bac55326ee10",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "%LOCALAPPDATA%/npm-cache/_npx/8710cb4bb9bd9866/node_modules/cypress/bin/cypress",
+              "run",
+              "--browser",
+              "electron",
+              "--spec",
+              "tests/saucedemo_login.test.js",
+              "--reporter",
+              "junit",
+              "--reporter-options",
+              "mochaFile=junit.xml"
+            ],
+            "durationMs": 20960,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-wpM4BA/saucedemo-cypress-javascript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "saucedemo-cypress-typescript",
+        "framework": "cypress",
+        "language": "typescript",
+        "sessionId": "01214375-82b5-422a-b738-9d38fdbc4310",
+        "sourceSha256": "a3f159d56cba1dddb8b8076ea9dd1c7645225f57d59ad767a497c0475b7471b8",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "%LOCALAPPDATA%/npm-cache/_npx/8710cb4bb9bd9866/node_modules/cypress/bin/cypress",
+              "run",
+              "--browser",
+              "electron",
+              "--spec",
+              "tests/saucedemo_login.test.ts",
+              "--reporter",
+              "junit",
+              "--reporter-options",
+              "mochaFile=junit.xml"
+            ],
+            "durationMs": 18851,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-wpM4BA/saucedemo-cypress-typescript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-pytest",
+        "framework": "playwright",
+        "language": "python",
+        "sessionId": "6bcba0df-dc65-47e1-b438-c356bb259258",
+        "sourceSha256": "c81428009c5846d32e5270c332b7d07f954f78e7946f652b08c67e3383aed413",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_demoqa_form.py",
+              "--junitxml=junit-1.xml"
+            ],
+            "durationMs": 13882,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/demoqa-pytest/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          },
+          {
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_demoqa_form.py",
+              "--junitxml=junit-2.xml"
+            ],
+            "durationMs": 12487,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/demoqa-pytest/execution-2.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          },
+          {
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_demoqa_form.py",
+              "--junitxml=junit-3.xml"
+            ],
+            "durationMs": 12739,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/demoqa-pytest/execution-3.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIc1eC/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "demoqa-playwright-javascript",
+        "framework": "playwright",
+        "language": "javascript",
+        "sessionId": "6bcba0df-dc65-47e1-b438-c356bb259258",
+        "sourceSha256": "98dfe1ea8eb67c284eb8fe7c55609bc7e4e5e1e1919f099c815a20e7557211d3",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "<worktree>/.automateplus/sprint03-tooling/node_modules/@playwright/test/cli.js",
+              "test",
+              "tests/demoqa_form.test.js"
+            ],
+            "durationMs": 7959,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/demoqa-playwright-javascript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIc1eC/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "demoqa-playwright-typescript",
+        "framework": "playwright",
+        "language": "typescript",
+        "sessionId": "6bcba0df-dc65-47e1-b438-c356bb259258",
+        "sourceSha256": "bda9a1ebead6de587059250fa315f8d14943c27b4d5b046cae74de2aeafaca6e",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "<worktree>/.automateplus/sprint03-tooling/node_modules/@playwright/test/cli.js",
+              "test",
+              "tests/demoqa_form.test.ts"
+            ],
+            "durationMs": 8239,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/demoqa-playwright-typescript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIc1eC/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "demoqa-cypress-javascript",
+        "framework": "cypress",
+        "language": "javascript",
+        "sessionId": "844f63f1-1a64-4be9-8398-45545765d4cb",
+        "sourceSha256": "023c21c929050bf220cfef45a10fa215e0095d0a1c243e698143db7bc968b6de",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "%LOCALAPPDATA%/npm-cache/_npx/8710cb4bb9bd9866/node_modules/cypress/bin/cypress",
+              "run",
+              "--browser",
+              "electron",
+              "--spec",
+              "tests/demoqa_form.test.js",
+              "--reporter",
+              "junit",
+              "--reporter-options",
+              "mochaFile=junit.xml"
+            ],
+            "durationMs": 22998,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-wpM4BA/demoqa-cypress-javascript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-cypress-typescript",
+        "framework": "cypress",
+        "language": "typescript",
+        "sessionId": "844f63f1-1a64-4be9-8398-45545765d4cb",
+        "sourceSha256": "3481c764ddde490db215c323ac2d74f0a5e07a1aa00367d3f474f4a5fbad48a9",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "%LOCALAPPDATA%/npm-cache/_npx/8710cb4bb9bd9866/node_modules/cypress/bin/cypress",
+              "run",
+              "--browser",
+              "electron",
+              "--spec",
+              "tests/demoqa_form.test.ts",
+              "--reporter",
+              "junit",
+              "--reporter-options",
+              "mochaFile=junit.xml"
+            ],
+            "durationMs": 21055,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-wpM4BA/demoqa-cypress-typescript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-pytest",
+        "framework": "playwright",
+        "language": "python",
+        "sessionId": "4d88eaf1-1385-4267-ae98-5af82b139a20",
+        "sourceSha256": "451b33fd77afa90c91faed18ba74bbd7e27ba6f6884223ae031df5f247b6feff",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_orangehrm_dashboard.py",
+              "--junitxml=junit-1.xml"
+            ],
+            "durationMs": 21950,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/orangehrm-pytest/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          },
+          {
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_orangehrm_dashboard.py",
+              "--junitxml=junit-2.xml"
+            ],
+            "durationMs": 15423,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/orangehrm-pytest/execution-2.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          },
+          {
+            "command": [
+              "python",
+              "-m",
+              "pytest",
+              "-q",
+              "tests/test_orangehrm_dashboard.py",
+              "--junitxml=junit-3.xml"
+            ],
+            "durationMs": 32797,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/orangehrm-pytest/execution-3.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIc1eC/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "orangehrm-playwright-javascript",
+        "framework": "playwright",
+        "language": "javascript",
+        "sessionId": "4d88eaf1-1385-4267-ae98-5af82b139a20",
+        "sourceSha256": "971abe46ff4c05b485c483d7a7a63724fbe646643aa8689d0cb4580204a1ae62",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "<worktree>/.automateplus/sprint03-tooling/node_modules/@playwright/test/cli.js",
+              "test",
+              "tests/orangehrm_dashboard.test.js"
+            ],
+            "durationMs": 14796,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/orangehrm-playwright-javascript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIc1eC/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "orangehrm-playwright-typescript",
+        "framework": "playwright",
+        "language": "typescript",
+        "sessionId": "4d88eaf1-1385-4267-ae98-5af82b139a20",
+        "sourceSha256": "d3a703d510b46086910b4e6610e3b6c3672f0510a512c3d2068d214417c12242",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "<worktree>/.automateplus/sprint03-tooling/node_modules/@playwright/test/cli.js",
+              "test",
+              "tests/orangehrm_dashboard.test.ts"
+            ],
+            "durationMs": 28265,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIc1eC/orangehrm-playwright-typescript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIc1eC/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "orangehrm-cypress-javascript",
+        "framework": "cypress",
+        "language": "javascript",
+        "sessionId": "ad651a8a-7fcf-40d2-b264-b4df0d2e434c",
+        "sourceSha256": "b206a3bbe504cbca3f6c9bed8f72668a58d941dabbb867e9025248e6138d4ca9",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "%LOCALAPPDATA%/npm-cache/_npx/8710cb4bb9bd9866/node_modules/cypress/bin/cypress",
+              "run",
+              "--browser",
+              "electron",
+              "--spec",
+              "tests/orangehrm_dashboard.test.js",
+              "--reporter",
+              "junit",
+              "--reporter-options",
+              "mochaFile=junit.xml"
+            ],
+            "durationMs": 34832,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-wpM4BA/orangehrm-cypress-javascript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-cypress-typescript",
+        "framework": "cypress",
+        "language": "typescript",
+        "sessionId": "ad651a8a-7fcf-40d2-b264-b4df0d2e434c",
+        "sourceSha256": "5fc7b4ac1ee26954fcf071d7f4d609aa95748d416809521673da407402de2a2d",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "%LOCALAPPDATA%/npm-cache/_npx/8710cb4bb9bd9866/node_modules/cypress/bin/cypress",
+              "run",
+              "--browser",
+              "electron",
+              "--spec",
+              "tests/orangehrm_dashboard.test.ts",
+              "--reporter",
+              "junit",
+              "--reporter-options",
+              "mochaFile=junit.xml"
+            ],
+            "durationMs": 28974,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-wpM4BA/orangehrm-cypress-typescript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "saucedemo-negative-bdd",
+        "framework": "playwright",
+        "language": "python",
+        "sessionId": "d9935178-9d60-4f06-94b0-f0d03b4bcffb",
+        "sourceSha256": "883e2624ab69dc81ef3ab0e6a4ad45a6afe661148145e780405f20d2e0873c2a",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "python",
+              "-m",
+              "behave",
+              "--junit",
+              "--junit-directory",
+              "bdd-results"
+            ],
+            "durationMs": 8788,
+            "exitCode": 1,
+            "log": ".automateplus/evidence/sprint03-web/live-UIApmG/saucedemo-negative-bdd/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIApmG/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "recorded-checkout-bdd",
+        "framework": "playwright",
+        "language": "python",
+        "sessionId": "9af1022b-f466-4614-94ce-ab4833a67a8e",
+        "sourceSha256": "237530def9531d86d29b8fec609bb2f0041e01cf24416c93dcf7725084fe0c23",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "python",
+              "-m",
+              "behave",
+              "--junit",
+              "--junit-directory",
+              "bdd-results-1"
+            ],
+            "durationMs": 6452,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIApmG/recorded-checkout-bdd/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          },
+          {
+            "command": [
+              "python",
+              "-m",
+              "behave",
+              "--junit",
+              "--junit-directory",
+              "bdd-results-2"
+            ],
+            "durationMs": 6173,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIApmG/recorded-checkout-bdd/execution-2.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          },
+          {
+            "command": [
+              "python",
+              "-m",
+              "behave",
+              "--junit",
+              "--junit-directory",
+              "bdd-results-3"
+            ],
+            "durationMs": 6536,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-UIApmG/recorded-checkout-bdd/execution-3.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-UIApmG/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1"
+        }
+      },
+      {
+        "label": "saucedemo-puppeteer-javascript",
+        "framework": "puppeteer",
+        "language": "javascript",
+        "sessionId": "7a0fd59d-1c56-4ccc-b23e-0d1bdc6c9744",
+        "sourceSha256": "eca1a2400ffd8c238406b25ad3432e8281308f9e8635d2a4864bafb7992a2f45",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "--test",
+              "--test-reporter=tap",
+              "tests/saucedemo_login.test.js"
+            ],
+            "durationMs": 3453,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-Vp9OQb/saucedemo-puppeteer-javascript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-Vp9OQb/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "saucedemo-puppeteer-typescript",
+        "framework": "puppeteer",
+        "language": "typescript",
+        "sessionId": "7a0fd59d-1c56-4ccc-b23e-0d1bdc6c9744",
+        "sourceSha256": "eb23795b7bbf39d631eeb54ca1556aa9e379c6bede28770a2feca0eab6d3a3a1",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "--test",
+              "--test-reporter=tap",
+              "dist/tests/saucedemo_login.test.js"
+            ],
+            "durationMs": 3039,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-Vp9OQb/saucedemo-puppeteer-typescript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "compile": {
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<worktree>/node_modules/typescript/bin/tsc",
+            "-p",
+            "tsconfig.json"
+          ],
+          "exitCode": 0,
+          "durationMs": 2106,
+          "log": ".automateplus/evidence/sprint03-web/live-Vp9OQb/saucedemo-puppeteer-typescript/compile.log"
+        },
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-Vp9OQb/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "saucedemo-playwright-java",
+        "framework": "playwright",
+        "language": "java",
+        "sessionId": "01214375-82b5-422a-b738-9d38fdbc4310",
+        "sourceSha256": "d679512cb3d71ab950668b9c04cb8dd171b3bc7d993b4350224b9da9ea2aad2b",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "saucedemo-selenium-typescript",
+        "framework": "selenium",
+        "language": "typescript",
+        "sessionId": "01214375-82b5-422a-b738-9d38fdbc4310",
+        "sourceSha256": "c886e6efad436ae28857c54054209d662b826bcf588a50b6beb32d0a671f2f65",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "saucedemo-selenium-javascript",
+        "framework": "selenium",
+        "language": "javascript",
+        "sessionId": "01214375-82b5-422a-b738-9d38fdbc4310",
+        "sourceSha256": "99fdd095b3633b5698264747bfde4489733b680cb603a17bc5ec2a361186a94f",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "saucedemo-selenium-python",
+        "framework": "selenium",
+        "language": "python",
+        "sessionId": "01214375-82b5-422a-b738-9d38fdbc4310",
+        "sourceSha256": "9287c34921ec1da20439815c0014f9a703a56575fd861b4104372f69eae20348",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "saucedemo-selenium-java",
+        "framework": "selenium",
+        "language": "java",
+        "sessionId": "01214375-82b5-422a-b738-9d38fdbc4310",
+        "sourceSha256": "7e3309b9e7b4fe4a0dafc874be54fd136e1f1d9f18f9c22173248bc8e076d78b",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "saucedemo-robot-robot",
+        "framework": "robot",
+        "language": "robot",
+        "sessionId": "01214375-82b5-422a-b738-9d38fdbc4310",
+        "sourceSha256": "cb12fd0cf03ef2adcb6ed0be1b7ff5c8ffb6d01b8d99bd139fa4abfd8ab3c76b",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-puppeteer-javascript",
+        "framework": "puppeteer",
+        "language": "javascript",
+        "sessionId": "e286b07e-ec89-434d-bf6c-4a64c0bae316",
+        "sourceSha256": "61fb8cd7b2bf4e4ac0793ad5b6fc93edcf417ea4af404501401c4e8eff0331d0",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "--test",
+              "--test-reporter=tap",
+              "tests/demoqa_form.test.js"
+            ],
+            "durationMs": 6021,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-Vp9OQb/demoqa-puppeteer-javascript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-Vp9OQb/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-puppeteer-typescript",
+        "framework": "puppeteer",
+        "language": "typescript",
+        "sessionId": "e286b07e-ec89-434d-bf6c-4a64c0bae316",
+        "sourceSha256": "7f48ee421af2416f7e7e77a525e1897f8612c96d7ffd13bfa96d5ce5f3dc8f65",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "--test",
+              "--test-reporter=tap",
+              "dist/tests/demoqa_form.test.js"
+            ],
+            "durationMs": 5815,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-Vp9OQb/demoqa-puppeteer-typescript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "compile": {
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<worktree>/node_modules/typescript/bin/tsc",
+            "-p",
+            "tsconfig.json"
+          ],
+          "exitCode": 0,
+          "durationMs": 2005,
+          "log": ".automateplus/evidence/sprint03-web/live-Vp9OQb/demoqa-puppeteer-typescript/compile.log"
+        },
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-Vp9OQb/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-playwright-java",
+        "framework": "playwright",
+        "language": "java",
+        "sessionId": "844f63f1-1a64-4be9-8398-45545765d4cb",
+        "sourceSha256": "6fe3d59e3b45890f0d9296d967923e05c5ad0365d4c1685653a6567498f14e14",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-selenium-typescript",
+        "framework": "selenium",
+        "language": "typescript",
+        "sessionId": "844f63f1-1a64-4be9-8398-45545765d4cb",
+        "sourceSha256": "96ea9b0454e57818ea75297a44695a8f71da14d76715cb3aaae9e419421a863c",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-selenium-javascript",
+        "framework": "selenium",
+        "language": "javascript",
+        "sessionId": "844f63f1-1a64-4be9-8398-45545765d4cb",
+        "sourceSha256": "47e3dd8d90a1f8e280ca5a2278cd0316a609a2b9cf6e637f704ab8d3e59633f2",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-selenium-python",
+        "framework": "selenium",
+        "language": "python",
+        "sessionId": "844f63f1-1a64-4be9-8398-45545765d4cb",
+        "sourceSha256": "b07cb2b9c474593f535c3de7605c0ff8f56f953f581824f61c16e913d5e27599",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-selenium-java",
+        "framework": "selenium",
+        "language": "java",
+        "sessionId": "844f63f1-1a64-4be9-8398-45545765d4cb",
+        "sourceSha256": "76857e24d4fda327ea23b62985d4ea5f22ead5cc2fbfd87e91513fca3ba73201",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "demoqa-robot-robot",
+        "framework": "robot",
+        "language": "robot",
+        "sessionId": "844f63f1-1a64-4be9-8398-45545765d4cb",
+        "sourceSha256": "296727db4023816156eb9e64c39d3daef3f996f7284dedceb4a1ce673c47140d",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-puppeteer-javascript",
+        "framework": "puppeteer",
+        "language": "javascript",
+        "sessionId": "a35ee427-3988-4349-b170-03abc75bca5e",
+        "sourceSha256": "3f550e1956e0e5f2b55e182e95128516584b3261c4fc553494ee98db63e4207a",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "--test",
+              "--test-reporter=tap",
+              "tests/orangehrm_dashboard.test.js"
+            ],
+            "durationMs": 10554,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-Vp9OQb/orangehrm-puppeteer-javascript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-Vp9OQb/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-puppeteer-typescript",
+        "framework": "puppeteer",
+        "language": "typescript",
+        "sessionId": "a35ee427-3988-4349-b170-03abc75bca5e",
+        "sourceSha256": "2dbf9a657e252853236b21b7d8ae0238a2a81cb8c8a4af4f78e87f4274375245",
+        "generated": true,
+        "executions": [
+          {
+            "command": [
+              "C:/Program Files/nodejs/node.exe",
+              "--test",
+              "--test-reporter=tap",
+              "dist/tests/orangehrm_dashboard.test.js"
+            ],
+            "durationMs": 10451,
+            "exitCode": 0,
+            "log": ".automateplus/evidence/sprint03-web/live-Vp9OQb/orangehrm-puppeteer-typescript/execution-1.log",
+            "assertionVerified": true,
+            "status": "Verified"
+          }
+        ],
+        "compile": {
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<worktree>/node_modules/typescript/bin/tsc",
+            "-p",
+            "tsconfig.json"
+          ],
+          "exitCode": 0,
+          "durationMs": 2201,
+          "log": ".automateplus/evidence/sprint03-web/live-Vp9OQb/orangehrm-puppeteer-typescript/compile.log"
+        },
+        "status": "Verified",
+        "report": ".automateplus/evidence/sprint03-web/live-Vp9OQb/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-playwright-java",
+        "framework": "playwright",
+        "language": "java",
+        "sessionId": "ad651a8a-7fcf-40d2-b264-b4df0d2e434c",
+        "sourceSha256": "8eecf081c4ebb241feeef74797dee2ad2e241becc4c94d7c6f2b214542110aaa",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-selenium-typescript",
+        "framework": "selenium",
+        "language": "typescript",
+        "sessionId": "ad651a8a-7fcf-40d2-b264-b4df0d2e434c",
+        "sourceSha256": "581731d33311438083166cc9d715182925a52b85d55435f4c1ec869fa92003f8",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-selenium-javascript",
+        "framework": "selenium",
+        "language": "javascript",
+        "sessionId": "ad651a8a-7fcf-40d2-b264-b4df0d2e434c",
+        "sourceSha256": "fbf11153e4cee31b0d9827b93e976c51c4fa763e019551b9255dab21936147e1",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-selenium-python",
+        "framework": "selenium",
+        "language": "python",
+        "sessionId": "ad651a8a-7fcf-40d2-b264-b4df0d2e434c",
+        "sourceSha256": "a5f46c171c2ea032e28e0b0089d7bdbd1a140eef34c36029e0136630ef95b990",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-selenium-java",
+        "framework": "selenium",
+        "language": "java",
+        "sessionId": "ad651a8a-7fcf-40d2-b264-b4df0d2e434c",
+        "sourceSha256": "429a6cb902c2784a9aea27e0bb19a5aa4d9701f7f022479b3870a2f3624d4750",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      },
+      {
+        "label": "orangehrm-robot-robot",
+        "framework": "robot",
+        "language": "robot",
+        "sessionId": "ad651a8a-7fcf-40d2-b264-b4df0d2e434c",
+        "sourceSha256": "f08f221304af02c4e8e9325d5d875386ff9a68e2200806f45d101d74136261d5",
+        "generated": true,
+        "executions": [],
+        "status": "Blocked",
+        "reason": "Local runtime not supplied for this combination.",
+        "report": ".automateplus/evidence/sprint03-web/live-wpM4BA/results.json",
+        "versionContext": {
+          "playwright": "1.65.1",
+          "playwrightTest": "1.65.1",
+          "cypress": "15.15.0",
+          "puppeteer": "25.18.1"
+        }
+      }
+    ],
+    "recordedTranscriptSha256": "a28e620532bd2efaa7c77bfccaf8eb43a94b9949272a5cebad0bdf6d8a246803",
+    "recordedTranscriptArtifact": ".automateplus/evidence/sprint03-web/live-UIApmG/saucedemo-recording.json",
+    "recordedFeatureExecution": ".automateplus/evidence/sprint03-web/live-UIApmG/recorded-checkout-bdd/execution-1.log",
+    "featureSha256": "cf61854d587b693faccbffac1c1361d5d346b5797ed6d5ad1a45c4e4283dea06",
+    "extendedPublicBrowser": {
+      "browserVersion": "158.0.8127.38",
+      "results": [
+        {
+          "name": "Dynamic loading",
+          "url": "https://the-internet.herokuapp.com/dynamic_loading/2",
+          "status": "Verified",
+          "durationMs": 9961
+        },
+        {
+          "name": "Browser confirmation",
+          "url": "https://the-internet.herokuapp.com/javascript_alerts",
+          "status": "Verified",
+          "durationMs": 3428
+        },
+        {
+          "name": "IFrame",
+          "url": "https://the-internet.herokuapp.com/iframe",
+          "status": "Verified",
+          "durationMs": 4935
+        },
+        {
+          "name": "Dummy file upload",
+          "url": "https://the-internet.herokuapp.com/upload",
+          "status": "Verified",
+          "durationMs": 4728
+        },
+        {
+          "name": "TodoMVC create, update, filter and delete",
+          "url": "https://demo.playwright.dev/todomvc/",
+          "status": "Verified",
+          "durationMs": 1862
+        },
+        {
+          "name": "Dynamic identifier",
+          "url": "https://uitestingplayground.com/dynamicid",
+          "status": "Blocked",
+          "detail": "TimeoutError: locator.click: Timeout 7000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Button with Dynamic ID' })\n",
+          "durationMs": 9048,
+          "initialStatus": "Failed",
+          "blocker": "The browser received Bitdefender's Web Protection block page with HTTP 200.",
+          "diagnostic": ".automateplus/evidence/sprint03-web/uitestingplayground-diagnosis.log"
+        },
+        {
+          "name": "Delayed element",
+          "url": "https://uitestingplayground.com/loaddelay",
+          "status": "Blocked",
+          "detail": "TimeoutError: locator.waitFor: Timeout 7000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Button Appearing After Delay' }) to be visible\n",
+          "durationMs": 8315,
+          "initialStatus": "Failed",
+          "blocker": "The browser received Bitdefender's Web Protection block page with HTTP 200.",
+          "diagnostic": ".automateplus/evidence/sprint03-web/uitestingplayground-diagnosis.log"
+        }
+      ]
+    },
+    "loopbackLocatorFixture": [
+      {
+        "name": "changed",
+        "status": "Verified",
+        "exitCode": 0,
+        "durationMs": 4398,
+        "command": [
+          "C:/Program Files/nodejs/node.exe",
+          "<worktree>/.automateplus/sprint03-tooling/node_modules/@playwright/test/cli.js",
+          "test",
+          "tests/healing_changed.test.js"
+        ],
+        "artifact": ".automateplus/evidence/sprint03-web/healing-TO5N1A/changed/execution.log"
+      },
+      {
+        "name": "ambiguous",
+        "status": "Verified",
+        "exitCode": 1,
+        "durationMs": 4040,
+        "command": [
+          "C:/Program Files/nodejs/node.exe",
+          "<worktree>/.automateplus/sprint03-tooling/node_modules/@playwright/test/cli.js",
+          "test",
+          "tests/healing_ambiguous.test.js"
+        ],
+        "artifact": ".automateplus/evidence/sprint03-web/healing-TO5N1A/ambiguous/execution.log"
+      }
+    ]
+  },
+  "native": {
+    "exe": "<worktree>/backend/target/release/AutomatePlus.exe",
+    "sha256": "5fb7946afeb170c376e3016424a06054e84a2a8333efa40b0e848b6ccada8d0b",
+    "native": {
+      "tauri": true,
+      "recordingDisabled": true,
+      "recordingReason": "Recording requires a connected native recorder and verified runtime. Compose explicit actions below.",
+      "bddPreview": true,
+      "nativeRunDisabled": true,
+      "runSession": {
+        "status": "blocked",
+        "reason": "API sessions support in-app runs. Use Device Farm for Android or export the Web project."
+      }
+    },
+    "mcp": {
+      "version": "2024-11-05",
+      "tools": 11,
+      "generated": {
+        "status": "generated",
+        "hasBdd": true
+      },
+      "inspection": {
+        "reason": "The desktop has no verified live element inspector for this session.",
+        "status": "blocked"
+      },
+      "run": {
+        "reason": "In-app Web replay requires a verified browser executor. Generate the project to run it in its supported framework.",
+        "status": "blocked"
+      },
+      "foreignSession": {
+        "reason": "The requested session is outside the desktop grant.",
+        "status": "blocked"
+      },
+      "foreignTarget": {
+        "reason": "The requested target differs from the saved session target.",
+        "status": "blocked"
+      },
+      "revoked": {
+        "status": "blocked",
+        "reason": "The authorized desktop connection is unavailable."
+      }
+    },
+    "codex": {
+      "toolCount": 11,
+      "generate_runnable_test_script": "generated",
+      "inspect_element_context": "blocked",
+      "test_web_page": "blocked"
+    },
+    "claude": {
+      "exitCode": 0,
+      "connected": false,
+      "status": [
+        "  Status: ⏸ Pending approval (run `claude` to approve)"
+      ]
+    },
+    "antigravity": {
+      "exitCode": 0,
+      "listed": false,
+      "status": []
+    },
+    "durationMs": 19409,
+    "artifact": ".automateplus/evidence/sprint03-web/native-web-dbLjnp/summary.json",
+    "screenshot": ".automateplus/evidence/sprint03-web/native-web-dbLjnp/native-web-workbench.png",
+    "bddScreenshot": ".automateplus/evidence/sprint03-web/native-web-dbLjnp/native-bdd-preview.png",
+    "clientVersions": {
+      "codex": "0.172.0",
+      "claudeCode": "2.1.331",
+      "antigravity": "1.5.16"
+    }
+  },
+  "runtimePrerequisites": {
+    "verifiedPackCount": 0,
+    "chromeDriverHighestCachedMajor": 137,
+    "chromeMajor": 158,
+    "mavenOfflineMissing": "org.apache.maven.plugins:maven-surefire-plugin:3.5.2",
+    "robotInstalled": false
+  },
+  "physicalAndroid": {
+    "status": "Blocked",
+    "authorizedDevices": 1,
+    "observation": "A physical target was available and the app launched. Verified farm pack and Appium replay acceptance remain open."
+  }
+}

@@ -7,7 +7,7 @@ import {
   RunRepository,
   SessionRepository,
 } from '@automate-plus/persistence/browser';
-import { PlaywrightCdpBrowserTransport, WebRecorder } from '@automate-plus/recorder-web';
+import type { TestRunRecord } from '@automate-plus/persistence';
 import type {
   AndroidDeviceInfo,
   CapabilityManifest,
@@ -25,9 +25,9 @@ import type {
   IpcResponse,
 } from '@automate-plus/contracts';
 import { createRequest, createRuntimeId, encodeNativeIpcMessage } from '@automate-plus/contracts';
-import type { SessionIR } from '@automate-plus/ir-schema';
-import { AndroidInteractiveStepExecutor, ApiFunctionalRunner, InteractivePlayer, MultiDeviceRunner, WebInteractiveStepExecutor } from '@automate-plus/runner-core/browser';
-import type { LoopingSummary, K6StressMetrics } from '@automate-plus/stress-engine/browser';
+import type { ActionIR, SessionIR } from '@automate-plus/ir-schema';
+import { ApiFunctionalRunner } from '@automate-plus/runner-core/browser';
+import type { LoopingSummary } from '@automate-plus/stress-engine/browser';
 import {
   BROWSER_RUNTIME_BLOCKED_REASON,
   RuntimeManagerClient,
@@ -47,9 +47,44 @@ export interface NativeHostStatus {
   androidRecording: boolean;
   farmReplay: boolean;
   nativeExecution: boolean;
+  webRecording: boolean;
+  k6Execution: boolean;
   reason: string;
   missingPrerequisites: readonly string[];
 }
+
+export interface NativeObservedElement {
+  tagName?: string;
+  text?: string;
+  role?: string;
+  label?: string;
+  locators: { strategy: string; value: string }[];
+}
+
+export interface NativeWebOptions {
+  online?: boolean;
+  headless?: boolean;
+  iterations?: number;
+}
+
+export interface NativeLoadOptions {
+  executor: string;
+  durationSeconds: number;
+  targetRps?: number;
+  vus?: number;
+  preAllocatedVUs?: number;
+  maxVUs?: number;
+  iterations?: number;
+}
+
+type WorkbenchEvent =
+  | { type: 'ready'; data: unknown }
+  | { type: 'action'; data: ActionIR }
+  | { type: 'inspection'; data: { elements: NativeObservedElement[] } }
+  | { type: 'log'; data: { message: string } }
+  | { type: 'metric'; data: Record<string, number> };
+
+type WorkbenchSnapshot = RunSummary & { events: WorkbenchEvent[]; exitCode?: number; artifactDirectory?: string };
 
 export type NativeDialogPickMode = 'folder' | 'file';
 
@@ -126,6 +161,8 @@ function unavailableNativeStatus(reason: string, missingPrerequisites: readonly 
     androidRecording: false,
     farmReplay: false,
     nativeExecution: false,
+    webRecording: false,
+    k6Execution: false,
     reason,
     missingPrerequisites: [...missingPrerequisites],
   };
@@ -232,7 +269,9 @@ function createBlockedFarmSummary(sessionId: string, spec: FarmRunSpec, error: s
 class NativeCapabilityAdapter {
   private status: NativeHostStatus = unavailableNativeStatus(BROWSER_BLOCKED_REASON);
   private preflightChecked = false;
-  private activeFarmRunId: string | undefined;
+  private pendingProbe: Promise<NativeHostStatus> | undefined;
+  private farmRun: { id?: string; cancelRequested: boolean } | undefined;
+  private workbenchRun: { id?: string; kind: string; cancelled: boolean } | undefined;
 
   public getStatus(): NativeHostStatus {
     return this.status;
@@ -256,7 +295,12 @@ class NativeCapabilityAdapter {
     payload: RuntimeMethodPayloads[M],
   ): Promise<RuntimeMethodResponses[M]> => this.request<RuntimeMethodResponses[M]>(method, payload);
 
-  public async probe(): Promise<NativeHostStatus> {
+  public probe(): Promise<NativeHostStatus> {
+    this.pendingProbe ??= this.readHealth().finally(() => { this.pendingProbe = undefined; });
+    return this.pendingProbe;
+  }
+
+  private async readHealth(): Promise<NativeHostStatus> {
     const bridge = this.resolveBridge();
     this.preflightChecked = true;
     if (!bridge) {
@@ -267,10 +311,8 @@ class NativeCapabilityAdapter {
     try {
       const health = await this.request<NativeHealth>('native.health', {});
       const capabilities = health.capabilities;
-      const healthStatus = health.status ?? health.state;
       const available = health.state === 'ready'
         && health.host === 'tauri-rust'
-        && healthStatus !== 'blocked'
         && health.available !== false;
       const healthReason = health.reason
         || (available ? 'Native Tauri desktop host is ready.' : 'Native host runtime prerequisites are blocked.');
@@ -281,6 +323,8 @@ class NativeCapabilityAdapter {
         androidRecording: available && capabilities.androidRecording === true,
         farmReplay: available && capabilities.farmReplay === true,
         nativeExecution: available && capabilities.nativeExecution === true,
+        webRecording: available && capabilities.webRecording === true,
+        k6Execution: available && capabilities.k6Execution === true,
         reason: healthReason,
         missingPrerequisites: health.missingPrerequisites.filter(asNonEmptyString),
       };
@@ -347,6 +391,44 @@ class NativeCapabilityAdapter {
     await this.request('recording.stop', { recordingId: '' });
   }
 
+  public async runWorkbench(
+    kind: 'record' | 'web' | 'k6',
+    session: SessionIR,
+    configuration: { options?: NativeWebOptions | NativeLoadOptions; framework?: string; language?: string },
+    onEvent: (event: WorkbenchEvent) => void | Promise<void>,
+  ): Promise<WorkbenchSnapshot> {
+    const available = kind === 'k6' ? this.status.k6Execution : this.status.webRecording;
+    this.require(available, kind === 'k6' ? 'k6Execution' : 'webRecording');
+    if (this.workbenchRun) throw new Error('A native workbench operation is already active.');
+    const run: NonNullable<NativeCapabilityAdapter['workbenchRun']> = { kind, cancelled: false };
+    this.workbenchRun = run;
+    try {
+      const options = configuration.options;
+      let result = await this.request<WorkbenchSnapshot>('workbench.start', {
+        ...configuration, kind, session, online: options && 'online' in options && options.online === true,
+      });
+      run.id = result.runId;
+      if (run.cancelled) await this.request('workbench.cancel', { runId: run.id });
+      for (;;) {
+        for (const event of result.events) await onEvent(event);
+        if (result.status !== 'queued' && result.status !== 'running') return result;
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        result = await this.request<WorkbenchSnapshot>('workbench.status', { runId: run.id });
+      }
+    } catch (error) {
+      if (run.id) await this.request('workbench.cancel', { runId: run.id }).catch(() => undefined);
+      throw error;
+    } finally {
+      this.workbenchRun = undefined;
+    }
+  }
+
+  public controlRecording(method: 'workbench.inspect' | 'workbench.stop'): Promise<unknown> {
+    const run = this.workbenchRun;
+    if (run?.kind !== 'record' || !run.id) return Promise.reject(new Error('Wait for the browser recorder to connect.'));
+    return this.request(method, { runId: run.id });
+  }
+
   public async runNativeTest(session: SessionIR, framework: string, language: string): Promise<RunSummary> {
     this.require(this.status.nativeExecution, 'nativeExecution');
     const response = await this.request<unknown>('native.run', { session, framework, language });
@@ -358,13 +440,17 @@ class NativeCapabilityAdapter {
 
   public async runFarmTest(session: SessionIR, spec: FarmRunSpec): Promise<MultiDeviceRunSummary> {
     this.require(this.status.farmReplay, 'farmReplay');
+    if (this.farmRun) throw new Error('A native farm run is already in progress.');
+    const run: NonNullable<NativeCapabilityAdapter['farmRun']> = { cancelRequested: false };
+    this.farmRun = run;
     try {
       const response = await this.request<unknown>('farm.run.start', { session, spec } satisfies NativeFarmRunRequest);
       if (!isRecord(response) || typeof response.farmRunId !== 'string' || typeof response.status !== 'string') {
         throw new Error('Native host returned an invalid farm summary.');
       }
-      this.activeFarmRunId = response.farmRunId;
+      run.id = response.farmRunId;
       let summary = response as unknown as MultiDeviceRunSummary;
+      if (run.cancelRequested && summary.status === 'running') await this.request('farm.run.cancel', { runId: run.id });
       while (summary.status === 'running') {
         await new Promise<void>((resolve) => window.setTimeout(resolve, 250));
         const next = await this.request<unknown>('farm.run.status', { runId: summary.farmRunId });
@@ -375,7 +461,7 @@ class NativeCapabilityAdapter {
       }
       return summary;
     } finally {
-      this.activeFarmRunId = undefined;
+      this.farmRun = undefined;
     }
   }
 
@@ -388,10 +474,14 @@ class NativeCapabilityAdapter {
   }
 
   public async cancel(): Promise<void> {
+    if (this.workbenchRun) {
+      this.workbenchRun.cancelled = true;
+      if (this.workbenchRun.id) await this.request('workbench.cancel', { runId: this.workbenchRun.id });
+    }
     if (!this.status.available && !this.status.farmReplay) return;
-    const runId = this.activeFarmRunId;
-    if (!runId) return;
-    await this.request('farm.run.cancel', { runId });
+    if (!this.farmRun) return;
+    this.farmRun.cancelRequested = true;
+    if (this.farmRun.id) await this.request('farm.run.cancel', { runId: this.farmRun.id });
   }
 
   private resolveBridge(): NativeBridgeObject | undefined {
@@ -405,7 +495,7 @@ class NativeCapabilityAdapter {
       ?? globals.__TAURI_INTERNALS__;
   }
 
-  private async request<T>(method: string, payload: unknown): Promise<T> {
+  public async request<T>(method: string, payload: unknown): Promise<T> {
     const bridge = this.resolveBridge();
     if (!bridge?.invoke) {
       throw new NativeIpcError('CAPABILITY_ERROR', BROWSER_RUNTIME_BLOCKED_REASON, { method, mode: 'browser' });
@@ -462,7 +552,6 @@ export class DesktopBridgeService {
   public deviceRepo: DeviceRepository;
   public deviceGroupRepo: DeviceGroupRepository;
   public farmRunRepo: FarmRunRepository;
-  public webRecorder: WebRecorder;
   public apiRunner: ApiFunctionalRunner;
 
   private readonly native = new NativeCapabilityAdapter();
@@ -475,7 +564,6 @@ export class DesktopBridgeService {
     this.deviceRepo = new DeviceRepository(storage);
     this.deviceGroupRepo = new DeviceGroupRepository(storage);
     this.farmRunRepo = new FarmRunRepository(storage);
-    this.webRecorder = new WebRecorder(new PlaywrightCdpBrowserTransport());
     this.apiRunner = new ApiFunctionalRunner();
   }
 
@@ -491,6 +579,10 @@ export class DesktopBridgeService {
 
   public hasNativeBridge(): boolean {
     return this.native.hasBridge();
+  }
+
+  public agentRequest<T>(method: 'agent.open' | 'agent.poll' | 'agent.finish' | 'agent.close' | 'agent.connected', payload: unknown): Promise<T> {
+    return this.native.request<T>(method, payload);
   }
 
   public pickDialog(request: NativeDialogPickRequest): Promise<NativeDialogPickResponse> {
@@ -553,14 +645,16 @@ export class DesktopBridgeService {
       const catalogNeedsReviewCount = catalog.entries.filter((entry) => entry.status === 'NeedsReview').length;
       const healthyPackCount = health.packs.filter((pack) => pack.status === 'ready').length;
       const healthIssueCount = health.packs.filter((pack) => pack.status !== 'ready').length;
-      const status: RuntimePreflightStatus = catalogNeedsReviewCount > 0 || healthIssueCount > 0
+      const status: RuntimePreflightStatus = catalogNeedsReviewCount > 0 || healthIssueCount > 0 || healthyPackCount === 0
         ? 'blocked'
         : 'ready';
       const reason = catalogNeedsReviewCount > 0
         ? `Runtime catalog requires review for ${catalogNeedsReviewCount} pack(s).`
         : healthIssueCount > 0
           ? `${healthIssueCount} runtime pack health check(s) are not ready.`
-          : 'Native runtime catalog, local roots, and health checks completed.';
+          : healthyPackCount === 0
+            ? 'No verified runtime pack passed health checks. Review Runtime Manager for available prerequisites.'
+            : 'Native runtime catalog, local roots, and health checks completed.';
       return {
         ...base,
         status,
@@ -632,40 +726,37 @@ export class DesktopBridgeService {
     return generator.generateFullProject(session);
   }
 
-  public async runInteractiveTest(session: SessionIR, onLog: RunLogCallback): Promise<RunSummary> {
+  public async runInteractiveTest(session: SessionIR, onLog: RunLogCallback, allowedApiOrigin?: string, webOptions?: NativeWebOptions): Promise<RunSummary> {
     if (session.platform === 'api') {
-      const summary = await this.apiRunner.run(session, { executionMode: 'functional' }, onLog);
+      const summary = await this.apiRunner.run(session, { executionMode: 'functional', allowedApiOrigin }, onLog);
       await this.saveRunSummary(session.id, summary);
       return summary;
     }
-    if (session.platform === 'web') {
-      const player = new InteractivePlayer(new WebInteractiveStepExecutor(session.targetConfig.startUrl));
-      const summary = await player.run(session, { executionMode: 'interactive' }, onLog);
-      await this.saveRunSummary(session.id, summary);
-      return summary;
+    if (session.platform === 'web' && this.native.getStatus().webRecording) {
+      return this.runNativeTest(session, 'playwright', 'typescript', onLog, webOptions);
     }
-    if (session.platform === 'android') {
-      const player = new InteractivePlayer(new AndroidInteractiveStepExecutor(session.targetConfig.appPackage, session.targetConfig.appActivity));
-      const summary = await player.run(session, { executionMode: 'interactive' }, onLog);
-      await this.saveRunSummary(session.id, summary);
-      return summary;
-    }
-    const summary = createBlockedRunSummary(session.id, `Interactive execution is not supported for platform "${session.platform}".`, session.steps.length);
+    const reason = session.platform === 'android'
+      ? 'Run Android sessions from Device Farm with a verified Appium runtime and an authorized device.'
+      : 'In-app Web replay requires a verified browser executor. Generate the project to run it in its supported framework.';
+    const summary = createBlockedRunSummary(session.id, reason, session.steps.length);
     onLog({ timestamp: Date.now(), type: 'error', message: summary.error ?? 'Interactive execution is blocked.' });
     return summary;
   }
 
-  private async saveRunSummary(sessionId: string, summary: RunSummary): Promise<void> {
+  private async saveRunSummary(
+    sessionId: string,
+    summary: RunSummary,
+    execution: Pick<TestRunRecord, 'framework' | 'language' | 'executionMode'> = { framework: 'interactive', language: 'ts', executionMode: 'interactive' },
+    iterationsTarget = 1,
+  ): Promise<void> {
     try {
       await this.runRepo.saveRun({
         id: summary.runId,
         sessionId,
-        framework: 'interactive',
-        language: 'ts',
-        executionMode: 'interactive',
-        status: summary.status as any,
-        iterationsTarget: 1,
-        iterationsCompleted: 1,
+        ...execution,
+        status: summary.status,
+        iterationsTarget,
+        iterationsCompleted: summary.metrics?.completedIterations ?? (summary.status === 'passed' || summary.status === 'failed' ? 1 : 0),
         durationMs: summary.durationMs,
         startedAt: Date.now() - summary.durationMs,
         finishedAt: Date.now(),
@@ -676,9 +767,12 @@ export class DesktopBridgeService {
     }
   }
 
-  public async runNativeTest(session: SessionIR, framework: string, language: string, onLog: RunLogCallback): Promise<RunSummary> {
+  public async runNativeTest(session: SessionIR, framework: string, language: string, onLog: RunLogCallback, options?: NativeWebOptions): Promise<RunSummary> {
     try {
-      const summary = await this.native.runNativeTest(session, framework, language);
+      const summary = session.platform === 'web' && this.native.getStatus().webRecording
+        ? await this.native.runWorkbench('web', session, { framework, language, options }, (event) => this.workbenchLog(event, onLog))
+        : await this.native.runNativeTest(session, framework, language);
+      await this.saveRunSummary(session.id, summary, { framework, language, executionMode: options?.iterations ? 'loop' : 'native' }, options?.iterations);
       if (summary.error) onLog({ timestamp: Date.now(), type: 'error', message: summary.error });
       return summary;
     } catch (error) {
@@ -686,6 +780,32 @@ export class DesktopBridgeService {
       onLog({ timestamp: Date.now(), type: 'error', message: summary.error ?? 'Native execution is blocked.' });
       return summary;
     }
+  }
+
+  public runWebRecording(session: SessionIR, online: boolean, onEvent: (event: WorkbenchEvent) => void | Promise<void>): Promise<RunSummary> {
+    return this.native.runWorkbench('record', session, { options: { online } }, onEvent);
+  }
+
+  public controlWebRecording(action: 'inspect' | 'stop'): Promise<unknown> {
+    return this.native.controlRecording(action === 'inspect' ? 'workbench.inspect' : 'workbench.stop');
+  }
+
+  public async inspectSavedWebTarget(session: SessionIR): Promise<{ summary: RunSummary; elements: NativeObservedElement[] }> {
+    let elements: NativeObservedElement[] = [];
+    const summary = await this.native.runWorkbench('record', session, { options: { headless: true } }, async (event) => {
+      if (event.type === 'ready') await this.controlWebRecording('inspect');
+      if (event.type === 'inspection') {
+        elements = event.data.elements;
+        await this.controlWebRecording('stop');
+      }
+    });
+    return { summary, elements };
+  }
+
+  private workbenchLog(event: WorkbenchEvent, onLog: RunLogCallback): void {
+    if (event.type === 'ready') onLog({ timestamp: Date.now(), type: 'state', message: 'Native execution started.' });
+    if (event.type === 'log') onLog({ timestamp: Date.now(), type: 'stdout', message: event.data.message });
+    if (event.type === 'metric') onLog({ timestamp: Date.now(), type: 'metric', message: 'k6 metrics received.', data: event.data });
   }
 
   public startAndroidRecording(session: SessionIR, deviceIds: readonly string[], primaryDeviceId: string): Promise<void> {
@@ -701,28 +821,7 @@ export class DesktopBridgeService {
     spec: FarmRunSpec,
     onLog: RunLogCallback,
     onProgress?: (summary: MultiDeviceRunSummary) => void,
-    devices?: readonly DeviceProfile[],
   ): Promise<MultiDeviceRunSummary> {
-    if (devices && devices.length > 0) {
-      try {
-        const targetPackage = session.targetConfig?.appPackage || 'com.notifplus';
-        const targetActivity = session.targetConfig?.appActivity || '.MainActivity';
-        const runner = new MultiDeviceRunner(
-          undefined,
-          undefined,
-          (_deviceId) => new AndroidInteractiveStepExecutor(targetPackage, targetActivity)
-        );
-        const summary = await runner.runFarm(session, spec, [...devices], onLog, onProgress);
-        onProgress?.(summary);
-        return summary;
-      } catch (error) {
-        const summary = createBlockedFarmSummary(session.id, spec, error instanceof Error ? error.message : String(error));
-        onLog({ timestamp: Date.now(), type: 'error', message: summary.errorSummary ?? 'Farm execution is blocked.' });
-        onProgress?.(summary);
-        return summary;
-      }
-    }
-
     try {
       const summary = await this.native.runFarmTest(session, spec);
       onProgress?.(summary);
@@ -746,37 +845,13 @@ export class DesktopBridgeService {
     onLog: RunLogCallback,
     onProgress?: (current: number, total: number, summary: RunSummary) => void,
   ): Promise<LoopingSummary> {
-    if (!Number.isInteger(iterations) || iterations < 1) throw new Error('Loop iterations must be a positive integer.');
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > MAX_FUNCTIONAL_ITERATIONS) {
+      throw new Error(`Loop iterations must be an integer from 1 to ${MAX_FUNCTIONAL_ITERATIONS}.`);
+    }
     const runId = createRuntimeId();
 
-    if (session.platform === 'android' || session.platform === 'web') {
-      let successfulIterations = 0;
-      let failedIterations = 0;
-      let totalDuration = 0;
-      for (let current = 1; current <= iterations; current += 1) {
-        onLog({ timestamp: Date.now(), type: 'stdout', message: `[LOOP] Starting iteration ${current}/${iterations}...` });
-        const summary = await this.runInteractiveTest(session, onLog);
-        totalDuration += summary.durationMs;
-        if (summary.status === 'passed') successfulIterations += 1;
-        else failedIterations += 1;
-        onProgress?.(current, iterations, summary);
-        if (summary.status !== 'passed') break;
-      }
-      const completedIterations = successfulIterations + failedIterations;
-      return {
-        runId,
-        totalIterations: iterations,
-        completedIterations,
-        successfulIterations,
-        failedIterations,
-        averageIterationMs: completedIterations ? totalDuration / completedIterations : 0,
-        status: failedIterations === 0 ? 'passed' : 'failed',
-      };
-    }
-
     if (session.platform !== 'api') {
-      const summary = createBlockedRunSummary(session.id, 'Browser looping is available only for API sessions.', session.steps.length);
-      onLog({ timestamp: Date.now(), type: 'error', message: summary.error ?? 'Looping is blocked.' });
+      const summary = await this.runInteractiveTest(session, onLog);
       onProgress?.(0, iterations, summary);
       return { runId, totalIterations: iterations, completedIterations: 0, successfulIterations: 0, failedIterations: 0, averageIterationMs: 0, status: 'blocked' };
     }
@@ -784,13 +859,18 @@ export class DesktopBridgeService {
     let successfulIterations = 0;
     let failedIterations = 0;
     let totalDuration = 0;
+    let status: LoopingSummary['status'] = 'passed';
     for (let current = 1; current <= iterations; current += 1) {
       const summary = await this.apiRunner.run(session, { executionMode: 'loop' }, onLog);
       totalDuration += summary.durationMs;
       if (summary.status === 'passed') successfulIterations += 1;
-      else failedIterations += 1;
-      onProgress?.(current, iterations, summary);
-      if (summary.status !== 'passed') break;
+      else if (summary.status === 'failed') failedIterations += 1;
+      onProgress?.(successfulIterations + failedIterations, iterations, summary);
+      if (summary.status !== 'passed') {
+        status = summary.status === 'cancelled' || summary.status === 'stopped' ? 'cancelled'
+          : summary.status === 'blocked' ? 'blocked' : 'failed';
+        break;
+      }
     }
     const completedIterations = successfulIterations + failedIterations;
     return {
@@ -800,25 +880,24 @@ export class DesktopBridgeService {
       successfulIterations,
       failedIterations,
       averageIterationMs: completedIterations ? totalDuration / completedIterations : 0,
-      status: failedIterations === 0 ? 'passed' : 'failed',
+      status,
     };
   }
 
   public async runK6Stress(
-    _session: SessionIR,
-    _targetRps: number,
-    _durationSeconds: number,
-    _maxVus: number | undefined,
+    session: SessionIR,
+    options: NativeLoadOptions,
     onLog: RunLogCallback,
-  ): Promise<K6StressMetrics> {
-    const message = 'k6 execution requires the native desktop host; browser-side metrics are not synthesized.';
-    onLog({ timestamp: Date.now(), type: 'error', message });
-    throw new Error(message);
+  ): Promise<RunSummary> {
+    const summary = await this.native.runWorkbench('k6', session, { options }, (event) => this.workbenchLog(event, onLog));
+    await this.saveRunSummary(session.id, summary, { framework: 'k6', language: 'javascript', executionMode: 'k6_stress' });
+    return summary;
   }
 
   public cancelExecution(): Promise<void> {
-    return this.native.cancel();
+    return Promise.all([this.apiRunner.stop(), this.native.cancel()]).then(() => undefined);
   }
 }
 
 export const bridge = new DesktopBridgeService();
+export const MAX_FUNCTIONAL_ITERATIONS = 100;

@@ -8,20 +8,21 @@ export class PuppeteerJsGenerator extends BaseCodeGenerator {
   public readonly supportedPlatforms = ['web'] as const;
 
   public generateHeader(session: SessionIR, _options?: GeneratorOptions): string {
+    const viewport = session.targetConfig.viewport;
     return [
-      `import puppeteer from 'puppeteer';`,
+      `import puppeteer from 'puppeteer-core';`,
+      `import { test } from 'node:test';`,
       `import { mkdir } from 'node:fs/promises';`,
       `import { basename } from 'node:path';`,
       ``,
       `async function main() {`,
-      `  const launchOptions = {`,
-      `    headless: process.env.AUTOMATEPLUS_HEADLESS !== '0',`,
-      `    ...(process.env.AUTOMATEPLUS_BROWSER_EXECUTABLE ? { executablePath: process.env.AUTOMATEPLUS_BROWSER_EXECUTABLE } : {}),`,
-      `  };`,
+      `  const executablePath = process.env.AUTOMATEPLUS_BROWSER_EXECUTABLE;`,
+      `  if (!executablePath) throw new Error('Set AUTOMATEPLUS_BROWSER_EXECUTABLE to a local browser.');`,
+      `  const launchOptions = { executablePath, headless: process.env.AUTOMATEPLUS_HEADLESS !== '0' && process.env.AUTOMATEPLUS_HEADED !== '1'${viewport ? ', defaultViewport: ' + JSON.stringify(viewport) : ''} };`,
       `  const browser = await puppeteer.launch(launchOptions);`,
-      `  const page = await browser.newPage();`,
-      `  await mkdir('screenshots', { recursive: true });`,
       `  try {`,
+      `    const page = await browser.newPage();`,
+      `    await mkdir('screenshots', { recursive: true });`,
       session.targetConfig.startUrl && !this.hasExplicitNavigate(session)
         ? `    await page.goto(${this.getJsValue(session.targetConfig.startUrl)});`
         : '',
@@ -75,16 +76,16 @@ export class PuppeteerJsGenerator extends BaseCodeGenerator {
         return `    await page.screenshot({ path: 'screenshots/' + basename(${action.value ? val : "'screenshot.png'"}) });`;
 
       case 'assertVisible':
-        return `    const isVisible = await page.$eval(${selector}, (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length));\n    if (!isVisible) throw new Error('Expected element to be visible.');`;
+        return `    await page.waitForSelector(${selector}, { visible: true, timeout: ${action.timeoutMs} });`;
 
       case 'assertText':
-        return `    const text = await page.$eval(${selector}, (el) => el.textContent ?? '');\n    if (text !== ${expected}) throw new Error('Expected element text to equal the requested value.');`;
+        return `    await page.waitForSelector(${selector}, { visible: true, timeout: ${action.timeoutMs} });\n    if (await page.$eval(${selector}, (el) => el.textContent ?? '') !== ${expected}) throw new Error('Expected element text to equal the requested value.');`;
 
       case 'assertValue':
-        return `    const value = await page.$eval(${selector}, (el) => el.value);\n    if (value !== ${expected}) throw new Error('Expected element value to match the requested value.');`;
+        return `    await page.waitForSelector(${selector}, { timeout: ${action.timeoutMs} });\n    if (await page.$eval(${selector}, (el) => el.value) !== ${expected}) throw new Error('Expected element value to match the requested value.');`;
 
       case 'assertUrl':
-        return `    if (page.url() !== ${expected}) throw new Error('Expected URL to equal the requested value.');`;
+        return `    await page.waitForFunction((url) => window.location.href === url, { timeout: ${action.timeoutMs} }, ${expected});`;
 
       default:
         return this.unsupportedAction(action);
@@ -98,7 +99,7 @@ export class PuppeteerJsGenerator extends BaseCodeGenerator {
       `  }`,
       `}`,
       ``,
-      `await main();`,
+      `test('execute recorded Puppeteer session', main);`,
     ].join('\n');
   }
 

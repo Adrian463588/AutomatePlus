@@ -19,11 +19,15 @@ export class SeleniumJsGenerator extends BaseCodeGenerator {
       `  const driverExecutable = process.env.AUTOMATEPLUS_DRIVER_EXECUTABLE;`,
       `  if (!browserExecutable || !driverExecutable) throw new Error('AutomatePlus requires AUTOMATEPLUS_BROWSER_EXECUTABLE and AUTOMATEPLUS_DRIVER_EXECUTABLE for offline Selenium execution.');`,
       `  const chromeOptions = new chrome.Options().setChromeBinaryPath(browserExecutable);`,
+      `  const headless = process.env.AUTOMATEPLUS_HEADLESS === '1';`,
+      `  if (headless) chromeOptions.addArguments('--headless=new', '--window-size=1440,900');`,
+      `  chromeOptions.setPageLoadStrategy(process.env.AUTOMATEPLUS_PAGE_LOAD_STRATEGY || 'eager');`,
       `  const chromeService = new chrome.ServiceBuilder(driverExecutable);`,
       `  const driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptions).setChromeService(chromeService).build();`,
-      `  await mkdir('screenshots', { recursive: true });`,
       `  try {`,
-      `    await driver.manage().window().maximize();`,
+      `    await mkdir('screenshots', { recursive: true });`,
+      `    await driver.manage().setTimeouts({ pageLoad: 20000 });`,
+      `    if (!headless) await driver.manage().window().maximize();`,
       session.targetConfig.startUrl && !this.hasExplicitNavigate(session)
         ? `    await driver.get(${this.getJsValue(session.targetConfig.startUrl)});`
         : '',
@@ -90,7 +94,7 @@ export class SeleniumJsGenerator extends BaseCodeGenerator {
         return `    if (!await driver.wait(async () => { const elements = await driver.findElements(${byClause}); return elements.length === 0 || !(await elements[0].isDisplayed()); }, 10000)) throw new Error('Expected element to be hidden.');`;
 
       case 'assertText':
-        return `    if ((await driver.wait(until.elementLocated(${byClause}), 10000)).getText() !== ${expected}) throw new Error('Expected element text to equal the requested value.');`;
+        return `    if (await (await driver.wait(until.elementLocated(${byClause}), 10000)).getText() !== ${expected}) throw new Error('Expected element text to equal the requested value.');`;
 
       case 'assertValue':
         return `    if (await (await driver.wait(until.elementLocated(${byClause}), 10000)).getAttribute('value') !== ${expected}) throw new Error('Expected element value to match the requested value.');`;

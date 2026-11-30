@@ -1,5 +1,5 @@
-import { ActionIR, LocatorCandidate, SessionIR } from '@automate-plus/ir-schema';
-import { GeneratorOptions } from '@automate-plus/contracts';
+import { ActionIR, isAssertionAction, isSecretRef, LocatorCandidate, SecretRef, SessionIR } from '@automate-plus/ir-schema';
+import { GeneratedFile, GeneratorOptions } from '@automate-plus/contracts';
 import { BaseCodeGenerator } from '../base.generator.js';
 
 export class PlaywrightPythonGenerator extends BaseCodeGenerator {
@@ -12,7 +12,6 @@ export class PlaywrightPythonGenerator extends BaseCodeGenerator {
     return [
       `import os`,
       `from pathlib import Path`,
-      `import pytest`,
       `from playwright.sync_api import Page, expect`,
       ``,
       `def test_${fnName}(page: Page):`,
@@ -37,6 +36,9 @@ export class PlaywrightPythonGenerator extends BaseCodeGenerator {
         return `    page.goto(${val})`;
 
       case 'click':
+        if (action.description === 'browserEvent:check' || action.description === 'browserEvent:checkbox') {
+          return `    ${locatorCode}.set_checked(${action.value === 'unchecked' ? 'False' : 'True'})`;
+        }
         return `    ${locatorCode}.click()`;
 
       case 'doubleClick':
@@ -49,6 +51,7 @@ export class PlaywrightPythonGenerator extends BaseCodeGenerator {
         return `    ${locatorCode}.hover()`;
 
       case 'fill':
+        if (action.description === 'browserEvent:select') return `    ${locatorCode}.select_option(${val})`;
         return `    ${locatorCode}.fill(${val})`;
 
       case 'clear':
@@ -97,6 +100,107 @@ export class PlaywrightPythonGenerator extends BaseCodeGenerator {
 
   public generateFooter(_session: SessionIR, _options?: GeneratorOptions): string {
     return '';
+  }
+
+  protected override generateSupportFiles(session: SessionIR, entrypoint: string): GeneratedFile[] {
+    const files = super.generateSupportFiles(session, entrypoint);
+    const openTarget = session.targetConfig.startUrl && !this.hasExplicitNavigate(session)
+      ? '    page.goto(' + JSON.stringify(session.targetConfig.startUrl) + ')'
+      : '';
+    const setupStep = openTarget ? 'I open the saved target' : 'a fresh browser page';
+    const steps = session.steps.map((action) => ({
+      keyword: isAssertionAction(action.action) ? 'Then' : 'When',
+      text: 'action ' + action.id + ' ' + action.action,
+      code: this.generateStep(action, session),
+    }));
+    return [
+      ...files,
+      {
+        relativePath: 'automateplus_browser.py',
+        language: 'python',
+        content: [
+          'import os',
+          'from contextlib import contextmanager',
+          'from playwright.sync_api import sync_playwright',
+          '',
+          '@contextmanager',
+          'def browser_page():',
+          '    options = {"headless": os.getenv("AUTOMATEPLUS_HEADED") != "1"}',
+          '    channel = os.getenv("AUTOMATEPLUS_BROWSER_CHANNEL")',
+          '    if channel:',
+          '        options["channel"] = channel',
+          '    with sync_playwright() as playwright:',
+          '        browser = playwright.chromium.launch(**options)',
+          '        try:',
+          '            yield browser.new_page()',
+          '        finally:',
+          '            browser.close()',
+          '',
+        ].join('\n'),
+      },
+      {
+        relativePath: 'conftest.py',
+        language: 'python',
+        content: 'import pytest\nfrom automateplus_browser import browser_page\n\n@pytest.fixture\ndef page():\n    with browser_page() as page:\n        yield page\n',
+      },
+      {
+        relativePath: 'features/session.feature',
+        language: 'gherkin',
+        content: [
+          '@automateplus @web',
+          'Feature: ' + session.name.replace(/\s+/gu, ' ').trim(),
+          '',
+          '  Scenario: Recorded session',
+          '    Given ' + setupStep,
+          ...steps.map(({ keyword, text }) => '    ' + keyword + ' ' + text),
+          '',
+        ].join('\n'),
+      },
+      {
+        relativePath: 'features/environment.py',
+        language: 'python',
+        content: [
+          'from pathlib import Path',
+          'from automateplus_browser import browser_page',
+          '',
+          'def before_scenario(context, scenario):',
+          '    Path("screenshots").mkdir(parents=True, exist_ok=True)',
+          '    managed_page = browser_page()',
+          '    context.page = managed_page.__enter__()',
+          '    context.add_cleanup(managed_page.__exit__, None, None, None)',
+          '',
+        ].join('\n'),
+      },
+      {
+        relativePath: 'features/steps/session_steps.py',
+        language: 'python',
+        content: [
+          'import os',
+          'from pathlib import Path',
+          'from behave import given, when, then',
+          'from playwright.sync_api import expect',
+          '',
+          '@given(' + JSON.stringify(setupStep) + ')',
+          'def setup_page(context):',
+          ...(openTarget ? ['    page = context.page', openTarget] : [
+            '    if context.page.is_closed():',
+            '        raise RuntimeError("The scenario browser page is closed")',
+          ]),
+          ...steps.flatMap(({ keyword, text, code }, index) => [
+            '',
+            '@' + keyword.toLowerCase() + '(' + JSON.stringify(text) + ')',
+            'def action_' + (index + 1) + '(context):',
+            '    page = context.page',
+            code,
+          ]),
+          '',
+        ].join('\n'),
+      },
+    ];
+  }
+
+  protected override getPythonValue(value?: string | number | boolean | null | SecretRef): string {
+    return isSecretRef(value) ? 'os.environ[' + JSON.stringify(value.key) + ']' : super.getPythonValue(value);
   }
 
   private formatPythonLocator(loc: LocatorCandidate): string {

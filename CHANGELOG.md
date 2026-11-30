@@ -5,6 +5,23 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
+## 1.8.0 — Sprint 3 local candidate
+
+Sprint 3.2 adds the Rust workbench for headed Web recording, Playwright JavaScript and TypeScript replay and bounded native k6 workloads. Runtime Manager can import catalog-pinned Node.js, Chrome for Testing and k6 ZIPs. See the [R11 report](revisions/Sprint_03/11_NATIVE_WEB_K6_UIUX/REPORT.md) for verification.
+
+Generated Selenium JavaScript and TypeScript projects await actual element text. Selenium TypeScript includes its WebDriver types. Generated Robot Framework projects accept explicit local browser and driver paths. The runtime catalog pins ChromeDriver to the corresponding Chrome for Testing version.
+
+Generated Playwright Java projects pin the published Maven artifact and can use a local Chromium executable. The test process skips automatic browser downloads.
+
+The IR schema uses Zod 4.6.7. External MCP generation rejects literal credentials in URL components and structured request bodies, and requires secret references for opaque request bodies.
+
+- Moved platform and results navigation into the workspace sidebar. Added offline API save, a separate Android launch activity, recent API results, and a collapsible execution log.
+- Removed simulated Web, Android, farm, and MCP success paths. Native farm uses its existing Rust worker, verified runtimes, and authorized devices.
+- Added a session-scoped desktop MCP connection, real shared generation and bounded local API execution, and the stdio entrypoint in the portable ZIP.
+- Unified native workspace and runtime-root resolution. Portable package verification hashes the archive and checks every extracted file.
+- Added a Playwright Python Behave projection, standalone Web project setup, recorder password references, and stricter MCP initialization and credential export checks.
+- Live Web and Android recording, native Web replay, in-app k6, and physical farm acceptance remain open. See the [Sprint 3 index](revisions/Sprint_03/00_INDEX.md).
+
 ## [1.7.0] - 2026-10-13
 
 ### Added

@@ -113,8 +113,8 @@ export const ApiPayloadSchema = z
   .object({
     method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']),
     url: z.string().trim().min(1).max(16_384),
-    headers: z.record(ApiValueSchema).default({}),
-    queryParams: z.record(ApiValueSchema).default({}),
+    headers: z.record(z.string(), ApiValueSchema).default({}),
+    queryParams: z.record(z.string(), ApiValueSchema).default({}),
     bodyType: z.enum(['none', 'json', 'form-data', 'x-www-form-urlencoded', 'raw']).default('none'),
     bodyContent: ApiValueSchema.optional(),
     extractedVariables: z
@@ -297,7 +297,7 @@ function validateActionCompatibility(action: ActionIRLike, ctx: z.RefinementCtx)
 
 export const ActionIRSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.guid(),
     schemaVersion: IrSchemaVersionSchema.default(CURRENT_IR_SCHEMA_VERSION),
     stepNumber: z.number().int().positive(),
     platform: PlatformTypeSchema,

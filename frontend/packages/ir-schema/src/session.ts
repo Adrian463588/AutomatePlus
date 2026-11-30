@@ -23,14 +23,14 @@ export type TargetConfig = z.infer<typeof TargetConfigSchema>;
 
 export const SessionIRSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.guid(),
     schemaVersion: IrSchemaVersionSchema.default(CURRENT_IR_SCHEMA_VERSION),
-    projectId: z.string().uuid(),
+    projectId: z.guid(),
     name: z.string().trim().min(1).max(512),
     description: z.string().trim().max(4096).optional(),
     platform: PlatformTypeSchema,
     targetConfig: TargetConfigSchema.default({}),
-    environmentVariables: z.record(z.union([z.string().max(100_000), SecretRefSchema])).default({}),
+    environmentVariables: z.record(z.string(), z.union([z.string().max(100_000), SecretRefSchema])).default({}),
     steps: z.array(ActionIRSchema).max(MAX_SESSION_STEPS).default([]),
     createdAt: z.number().int().nonnegative().finite().default(() => Date.now()),
     updatedAt: z.number().int().nonnegative().finite().default(() => Date.now()),
