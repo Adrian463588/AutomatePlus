@@ -67,6 +67,17 @@ pub struct RuntimeSource {
 pub struct RuntimeArchive {
     pub format: RuntimeArchiveFormat,
     pub executable_paths: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub executable_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub license_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tree_sha256: Option<String>,
+}
+
+pub(crate) fn trusted_workbench_catalog() -> Result<RuntimeCatalog, String> {
+    serde_json::from_str(include_str!("../../runtime-packs/catalog.json"))
+        .map_err(|error| error.to_string())
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

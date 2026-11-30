@@ -108,20 +108,6 @@ pub struct PortReleaseArgs {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ProcessStartArgs {
-    pub executable: String,
-    #[serde(default)]
-    pub args: Vec<String>,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ProcessStopArgs {
-    pub process_id: u32,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct RecordingCommandArgs {
     #[serde(rename = "session")]
     pub session: Value,
@@ -189,6 +175,8 @@ pub struct NativeCapabilities {
     pub android_recording: bool,
     pub farm_replay: bool,
     pub native_execution: bool,
+    pub web_recording: bool,
+    pub k6_execution: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -432,6 +420,11 @@ impl NativeRequest {
             self.method.as_str(),
             "native.health"
                 | "native.capabilities"
+                | "agent.open"
+                | "agent.poll"
+                | "agent.finish"
+                | "agent.close"
+                | "agent.connected"
                 | "devices.discover"
                 | "device-groups.list"
                 | "device-groups.create"
@@ -448,6 +441,11 @@ impl NativeRequest {
                 | "farm.run.cancel"
                 | "artifacts.list"
                 | "native.run"
+                | "workbench.start"
+                | "workbench.status"
+                | "workbench.stop"
+                | "workbench.cancel"
+                | "workbench.inspect"
                 | "runtime.catalog.list"
                 | "runtime.roots.scan"
                 | "runtime.root.select"

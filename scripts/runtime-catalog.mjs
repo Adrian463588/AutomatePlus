@@ -317,7 +317,7 @@ export function isAllowedSourceUrl(entry, candidateUrl = entry?.source?.url) {
 }
 
 export function isDownloadableEntry(entry) {
-  return entryHasPinnedDownloadMetadata(entry) && isAllowedSourceUrl(entry);
+  return !entry?.archive?.executableSha256 && entryHasPinnedDownloadMetadata(entry) && isAllowedSourceUrl(entry);
 }
 
 export function canTransitionStatus(from, to) {

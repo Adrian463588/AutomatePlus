@@ -4,9 +4,10 @@ import type { FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import crypto from 'node:crypto';
-import { AutomationError, CapabilityError, RunLogCallback } from '@automate-plus/contracts';
+import { AutomationError, CapabilityError, GeneratorOptions, RunLogCallback } from '@automate-plus/contracts';
 import { SessionIR } from '@automate-plus/ir-schema';
 import { GeneratorFactory } from '@automate-plus/generators';
+import { observeK6Points } from './k6-live.js';
 
 export interface K6StressOptions {
   targetRps: number;
@@ -16,6 +17,7 @@ export interface K6StressOptions {
   workspaceDirectory?: string;
   keepArtifacts?: boolean;
   environmentVariables?: Record<string, string>;
+  nativeScenario?: GeneratorOptions['nativeLoadScenario'];
 }
 
 export interface K6StressMetrics {
@@ -31,6 +33,8 @@ export interface K6StressMetrics {
   errorRate: number;
   durationSeconds: number;
   artifactDirectory?: string;
+  processExitCode?: number;
+  additionalMetrics?: Record<string, number>;
 }
 
 export interface K6ProcessRequest {
@@ -102,6 +106,8 @@ interface K6SummaryMetric {
   value?: number;
   med?: number;
   avg?: number;
+  min?: number;
+  max?: number;
   passes?: number;
   fails?: number;
   ['p(90)']?: number;
@@ -113,6 +119,8 @@ interface K6SummaryMetric {
     value?: number;
     med?: number;
     avg?: number;
+    min?: number;
+    max?: number;
     passes?: number;
     fails?: number;
     ['p(90)']?: number;
@@ -329,7 +337,7 @@ export class K6StressRunner {
     this.stopRequested = false;
     const runId = crypto.randomUUID();
     const generator = GeneratorFactory.getGenerator('k6', 'javascript');
-    const project = await generator.generateFullProject(session);
+    const project = await generator.generateFullProject(session, { nativeLoadScenario: options.nativeScenario });
     const root = options.workspaceDirectory
       ? await mkdtemp(join(options.workspaceDirectory, `automateplus-k6-${runId}-`))
       : await mkdtemp(join(tmpdir(), `automateplus-k6-${runId}-`));
@@ -345,13 +353,15 @@ export class K6StressRunner {
 
     const environment: NodeJS.ProcessEnv = {
       ...process.env,
+      ...(options.nativeScenario ? { K6_NO_USAGE_REPORT: 'true' } : {}),
       ...options.environmentVariables,
       TARGET_RPS: String(options.targetRps),
       DURATION: `${options.durationSeconds}s`,
       PREALLOCATED_VUS: String(options.maxVUs ?? 20),
       MAX_VUS: String(options.maxVUs ?? 100),
     };
-    const args = ['run', '--summary-export', summaryPath, scriptPath];
+    const pointsPath = join(root, 'k6-points.ndjson');
+    const args = ['run', '--summary-export', summaryPath, ...(options.nativeScenario ? ['--out', `json=${pointsPath}`] : []), scriptPath];
     // Keep only a bounded diagnostic tail. The live log callback is already
     // bounded by the renderer store, and retaining every k6 chunk here would
     // make a long/verbose run grow the sidecar heap indefinitely.
@@ -371,7 +381,9 @@ export class K6StressRunner {
       data: { executablePath: options.executablePath ?? this.defaultExecutablePath },
     });
 
+    const executionStarted = performance.now();
     let completion: { exitCode: number; signal?: NodeJS.Signals | null };
+    const stopSamples = options.nativeScenario ? observeK6Points(pointsPath, onLog) : undefined;
     try {
       this.activeProcess = this.processFactory({
         executablePath: options.executablePath ?? this.defaultExecutablePath,
@@ -387,18 +399,20 @@ export class K6StressRunner {
           onLog({ timestamp: Date.now(), type: 'stderr', message: boundLiveLogChunk(chunk).trimEnd() });
         },
       });
+      if (options.nativeScenario) onLog({ timestamp: Date.now(), type: 'state', message: 'k6 process started.' });
       completion = await waitForK6Process(
         this.activeProcess,
         Math.ceil(options.durationSeconds * 1000) + K6_PROCESS_GRACE_MS,
       );
     } finally {
       this.activeProcess = undefined;
+      await stopSamples?.();
     }
 
     if (this.stopRequested) {
       throw new AutomationError('CANCELLED', 'k6 execution cancelled by user.');
     }
-    if (completion.exitCode !== 0) {
+    if (completion.exitCode !== 0 && !(options.nativeScenario && completion.exitCode === 99)) {
       const diagnostic = stderrDiagnostic.trim() || stdoutDiagnostic.trim() || `exit code ${completion.exitCode}`;
       throw new Error(`k6 exited unsuccessfully: ${diagnostic}`);
     }
@@ -421,7 +435,7 @@ export class K6StressRunner {
       timestamp: Date.now(),
       type: 'metric',
       message: `[k6 metric] RPS=${actualRps.toFixed(2)} | p95=${p95LatencyMs.toFixed(2)}ms | errors=${(errorRate * 100).toFixed(2)}%`,
-      data: metric,
+      data: options.nativeScenario ? { rps: actualRps, latencyMs: p95LatencyMs, errorRate } : metric,
     });
     onMetric?.(metric);
     onLog({
@@ -431,6 +445,16 @@ export class K6StressRunner {
       data: { summaryPath },
     });
 
+    const additionalMetrics: Record<string, number> = {};
+    for (const [name, metric, key] of [
+      ['iterations', 'iterations', 'count'], ['iterationRate', 'iterations', 'rate'],
+      ['activeVUs', 'vus', 'value'], ['observedMaxVUs', 'vus_max', 'value'],
+      ['averageLatencyMs', 'http_req_duration', 'avg'], ['minLatencyMs', 'http_req_duration', 'min'], ['maxLatencyMs', 'http_req_duration', 'max'],
+      ['checkRate', 'checks', 'rate'], ['droppedIterations', 'dropped_iterations', 'count'],
+      ['bytesSent', 'data_sent', 'count'], ['bytesReceived', 'data_received', 'count'],
+    ] as const) {
+      try { additionalMetrics[name] = metricValue(summary.metrics?.[metric], key, metric); } catch { /* k6 omits unavailable metrics. */ }
+    }
     return {
       runId,
       targetRps: options.targetRps,
@@ -442,8 +466,9 @@ export class K6StressRunner {
       p95LatencyMs,
       p99LatencyMs,
       errorRate,
-      durationSeconds: options.durationSeconds,
+      durationSeconds: options.nativeScenario ? (performance.now() - executionStarted) / 1000 : options.durationSeconds,
       artifactDirectory: options.keepArtifacts ? root : undefined,
+      ...(options.nativeScenario ? { processExitCode: completion.exitCode, additionalMetrics } : {}),
     };
     } finally {
       this.activeProcess = undefined;

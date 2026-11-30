@@ -26,6 +26,8 @@ export interface NativeCapabilitySet {
   androidRecording: boolean;
   farmReplay: boolean;
   nativeExecution: boolean;
+  webRecording?: boolean;
+  k6Execution?: boolean;
 }
 
 export interface NativeHealth {

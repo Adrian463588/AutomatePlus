@@ -1,0 +1,56 @@
+{
+  "sourceRevision": "8a4c97d3a116117a5c8a111832ed05717f9a7111",
+  "passed": {
+    "npm ci --offline": 0,
+    "npm run build": 0,
+    "npm run lint": 0,
+    "npm run format:check": 0,
+    "npm run typecheck": 0,
+    "npm test": 0,
+    "npm run verify:docs": 0,
+    "npm run verify:authenticity": 0,
+    "npm run verify:ui-contract": 0,
+    "npm run verify:anti-slop": 0,
+    "npm run verify:memory-bounds": 0,
+    "npm run verify:runtime-manager": 0,
+    "npm run verify:mcp": 0,
+    "node scripts/verify-generators.mjs": 0,
+    "node scripts/verify-sidecar.mjs": 0,
+    "node scripts/verify-k6-fixture.mjs": 0,
+    "cargo fmt --check": 0,
+    "cargo clippy --offline --locked -- -D warnings": 0,
+    "npm run native:check": 0,
+    "npm run native:build": 0,
+    "npm run release:portable": 0,
+    "Playwright MCP browser workbench": 0,
+    "Chrome DevTools MCP bundled renderer": 0,
+    "freshly extracted portable manifest verification": 0,
+    "packaged WebView2 and MCP smoke": 0,
+    "certutil ZIP SHA-256": 0
+  },
+  "blocked": {
+    "npm run native:preflight": 2,
+    "npm run verify:runtime-catalog": 2,
+    "npm run verify:offline-install": 2,
+    "npm run verify:release-manifest without --portable": 2
+  },
+  "observations": {
+    "vitest": 220,
+    "rustTests": 34,
+    "generators": 27,
+    "playwrightChecks": 198,
+    "workbenchWidths": [
+      390,
+      600,
+      768,
+      840,
+      1024,
+      1280,
+      1440
+    ],
+    "playwrightScreenCases": 49,
+    "verifiedPacks": 0,
+    "catalogNeedsReview": 24,
+    "physicalAuthorizedAndroidDevices": 1
+  }
+}

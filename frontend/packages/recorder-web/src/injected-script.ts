@@ -6,6 +6,7 @@ export interface BrowserElementSnapshot {
   id?: string;
   name?: string;
   testId?: string;
+  testIdAttribute?: 'data-testid' | 'data-test' | 'data-qa';
   role?: string;
   ariaLabel?: string;
   labelText?: string;
@@ -18,14 +19,21 @@ export function extractElementLocators(element: BrowserElementSnapshot): Locator
   const candidates: LocatorCandidate[] = [];
 
   if (element.testId) {
-    candidates.push({ strategy: 'testId', value: element.testId, score: 100 });
+    const attribute = element.testIdAttribute;
+    if (attribute === 'data-test' || attribute === 'data-qa') {
+      const value = element.testId.replace(/[\u0000-\u001f\u007f"\\]/gu,
+        (character) => '\\' + character.codePointAt(0)!.toString(16) + ' ');
+      candidates.push({ strategy: 'css', value: '[' + attribute + '="' + value + '"]', score: 100 });
+    } else {
+      candidates.push({ strategy: 'testId', value: element.testId, score: 100 });
+    }
   }
 
   if (element.role) {
     candidates.push({
       strategy: 'role',
       role: element.role,
-      name: element.ariaLabel || element.innerText?.trim().slice(0, 30),
+      name: element.ariaLabel?.trim() || element.innerText?.trim().slice(0, 30) || undefined,
       value: element.role,
       score: 90,
     });
@@ -81,15 +89,17 @@ export const ELEMENT_SNAPSHOT_SCRIPT = `
     actionable.tagName === 'INPUT' ? 'textbox' :
     undefined
   );
-  const labelledBy = (actionable.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+  const labelledBy = (actionable.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean)
     .map(id => document.getElementById(id)?.textContent || '').join(' ').trim();
   const accessibleName = actionable.getAttribute('aria-label') || labelledBy || labels.join(' ').trim() ||
     (typeof actionable.innerText === 'string' ? actionable.innerText.trim().slice(0, 120) : undefined);
+  const testIdAttribute = ['data-testid', 'data-test', 'data-qa'].find(name => actionable.getAttribute(name));
   return {
     tagName: actionable.tagName,
     id: actionable.id || undefined,
     name: actionable.getAttribute('name') || undefined,
-    testId: actionable.getAttribute('data-testid') || actionable.getAttribute('data-test') || actionable.getAttribute('data-qa') || undefined,
+    testId: testIdAttribute ? actionable.getAttribute(testIdAttribute) : undefined,
+    testIdAttribute,
     role: implicitRole,
     ariaLabel: accessibleName,
     labelText: labels.join(' ').trim() || undefined,
@@ -117,9 +127,11 @@ export const INJECTED_RECORDING_SCRIPT = `
   if (window.__automatePlusInjected) return;
   window.__automatePlusInjected = true;
 
-  const lastValues = new WeakMap();
   let pendingClick;
+  let clickTimer;
+  let pendingEdit;
   let dragSource;
+  const secretFields = new WeakSet();
 
   function actionableElement(target) {
     if (!target || !target.tagName) return undefined;
@@ -138,7 +150,7 @@ export const INJECTED_RECORDING_SCRIPT = `
   }
 
   function accessibleName(element, labels) {
-    const labelledBy = (element.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+    const labelledBy = (element.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean)
       .map(function(id) { const labelled = document.getElementById(id); return labelled ? labelled.textContent || '' : ''; }).join(' ').trim();
     return element.getAttribute('aria-label') || labelledBy || labels.join(' ').trim() ||
       (typeof element.innerText === 'string' ? element.innerText.trim().slice(0, 120) : undefined);
@@ -163,11 +175,13 @@ export const INJECTED_RECORDING_SCRIPT = `
     if (!element || !element.tagName) return undefined;
     const actionable = actionableElement(element);
     const labels = actionable.labels ? Array.from(actionable.labels).map(label => label.innerText).filter(Boolean) : [];
+    const testIdAttribute = ['data-testid', 'data-test', 'data-qa'].find(name => actionable.getAttribute(name));
     return {
       tagName: actionable.tagName,
       id: actionable.id || undefined,
       name: actionable.getAttribute('name') || undefined,
-      testId: actionable.getAttribute('data-testid') || actionable.getAttribute('data-test') || actionable.getAttribute('data-qa') || undefined,
+      testId: testIdAttribute ? actionable.getAttribute(testIdAttribute) : undefined,
+      testIdAttribute,
       role: implicitRole(actionable),
       ariaLabel: accessibleName(actionable, labels),
       labelText: labels.join(' ').trim() || undefined,
@@ -187,7 +201,7 @@ export const INJECTED_RECORDING_SCRIPT = `
     }, extra || {});
     const report = window.__automatePlusReportAction || window.onAutomatePlusAction;
     if (typeof report === 'function') {
-      report(JSON.stringify(data));
+      return Promise.resolve(report(JSON.stringify(data))).catch(function() {});
     }
   }
 
@@ -198,20 +212,47 @@ export const INJECTED_RECORDING_SCRIPT = `
     return !['checkbox', 'radio', 'file', 'button', 'submit', 'reset'].includes((element.type || '').toLowerCase());
   }
 
-  document.addEventListener('click', function(event) {
-    const target = event.target;
+  function flushEdit() {
+    const target = pendingEdit;
+    pendingEdit = undefined;
     if (!target) return;
-    clearTimeout(pendingClick);
-    if (event.detail > 1) return;
-    pendingClick = setTimeout(function() {
-      reportAction('click', target);
-    }, 250);
+    const empty = !target.value;
+    const secretInput = secretFields.has(target);
+    return reportAction(empty ? 'clear' : 'fill', target, secretInput ? undefined : String(target.value), { secretInput });
+  }
+
+  function flushClick() {
+    clearTimeout(clickTimer);
+    const target = pendingClick;
+    pendingClick = undefined;
+    if (target) return reportAction('click', target);
+  }
+
+  window.__automatePlusFlushRecording = function() {
+    return Promise.all([flushEdit(), flushClick()]);
+  };
+  window.addEventListener('pagehide', window.__automatePlusFlushRecording, true);
+
+  document.addEventListener('click', function(event) {
+    const target = actionableElement(event.target);
+    if (!target) return;
+    flushEdit();
+    const control = target.closest('label')?.control || target;
+    if (['checkbox', 'radio'].includes(control.type)) {
+      flushClick();
+      return;
+    }
+    if (event.detail > 1 && pendingClick === target) return;
+    flushClick();
+    pendingClick = target;
+    clickTimer = setTimeout(flushClick, 250);
   }, true);
 
   document.addEventListener('dblclick', function(event) {
     const target = event.target;
     if (!target) return;
-    clearTimeout(pendingClick);
+    clearTimeout(clickTimer);
+    pendingClick = undefined;
     reportAction('doubleClick', target);
   }, true);
 
@@ -228,11 +269,12 @@ export const INJECTED_RECORDING_SCRIPT = `
   document.addEventListener('input', function(event) {
     const target = event.target;
     if (!target) return;
-    const value = target.value !== undefined ? String(target.value) : '';
-    const previous = lastValues.get(target);
-    lastValues.set(target, value);
     if (isTextField(target)) {
-      reportAction(value === '' && previous ? 'clear' : 'fill', target, value);
+      if (target.type === 'password' || /password|one-time-code/i.test(target.autocomplete || '')
+        || /password|passcode|passwd/i.test(target.id + ' ' + target.name)) secretFields.add(target);
+      flushClick();
+      if (pendingEdit && pendingEdit !== target) flushEdit();
+      pendingEdit = target;
     }
   }, true);
 
@@ -241,6 +283,8 @@ export const INJECTED_RECORDING_SCRIPT = `
     if (!target) return;
     const tagName = target.tagName;
     const type = (target.type || '').toLowerCase();
+    if (target === pendingEdit) flushEdit();
+    if (type === 'checkbox' || type === 'radio' || tagName === 'SELECT') flushClick();
     if (type === 'checkbox' || type === 'radio') {
       reportAction('check', target, target.checked ? 'checked' : 'unchecked');
       return;
@@ -251,13 +295,23 @@ export const INJECTED_RECORDING_SCRIPT = `
       return;
     }
     if (tagName === 'SELECT') {
-      const selected = Array.from(target.selectedOptions || []).map(option => option.value || option.text).join(',');
-      reportAction('select', target, selected);
+      const selected = Array.from(target.selectedOptions).map(option => option.value);
+      reportAction('select', target, target.multiple ? JSON.stringify(selected) : target.value,
+        target.multiple ? { description: 'browserEvent:multiSelect' } : undefined);
     }
   }, true);
 
   document.addEventListener('keydown', function(event) {
-    if (event.target) reportAction('keyboard', actionableElement(event.target), event.key);
+    const target = actionableElement(event.target);
+    if (!target || event.isComposing || ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock'].includes(event.key)) return;
+    if (isTextField(target) && (Array.from(event.key).length === 1 || ['Backspace', 'Delete'].includes(event.key))) return;
+    const nativeClick = target.matches('button, input[type=button], input[type=submit], input[type=reset]');
+    const nativeCheck = target.matches('input[type=checkbox], input[type=radio]');
+    if ((event.key === 'Enter' && (nativeClick || target.matches('a[href]'))) ||
+        (event.key === ' ' && (nativeClick || nativeCheck))) return;
+    flushClick();
+    flushEdit();
+    reportAction('keyboard', target, event.key);
   }, true);
 
   document.addEventListener('wheel', function(event) {

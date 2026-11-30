@@ -1,7 +1,6 @@
 import { AutomationError, IRecorder, RecorderOptions, RecorderState, ActionCallback } from '@automate-plus/contracts';
 import { ActionIR, PlatformType } from '@automate-plus/ir-schema';
 import {
-  AdaptiveBrowserTransport,
   BrowserRecorderTransport,
   BrowserTransportOptions,
   BrowserTransportSession,
@@ -25,7 +24,7 @@ export class WebRecorder implements IRecorder {
   private stepCounter = 1;
   private _lastError?: AutomationError;
 
-  public constructor(private readonly transport: BrowserRecorderTransport = new AdaptiveBrowserTransport()) {}
+  public constructor(private readonly transport: BrowserRecorderTransport = new PlaywrightCdpBrowserTransport()) {}
 
   public get state(): RecorderState {
     return this._state;
@@ -78,7 +77,7 @@ export class WebRecorder implements IRecorder {
   }
 
   public handleRawBrowserEvent(raw: RawBrowserEvent): void {
-    if ((this._state !== 'recording' && this._state !== 'starting') || !this.actionCallback) return;
+    if (this._state === 'idle' || this._state === 'paused' || !this.actionCallback) return;
     const action = normalizeBrowserEvent(raw, this.stepCounter++);
     this.actionCallback(action);
   }

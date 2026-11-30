@@ -16,7 +16,8 @@ const receipt = JSON.parse(readFileSync(join(root, '.automateplus', 'native-buil
 const binaryVersion = run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', '(Get-Item -LiteralPath ' + quote(executable) + ').VersionInfo.ProductVersion']).trim();
 if (binaryVersion !== version || receipt.version !== version || receipt.sourceRevision !== sourceRevision || receipt.sourceDirty !== false
   || receipt.executableSha256 !== sha256FileSync(executable)
-  || receipt.frontendIndexSha256 !== sha256FileSync(join(root, 'frontend', 'dist', 'index.html'))) {
+  || receipt.frontendIndexSha256 !== sha256FileSync(join(root, 'frontend', 'dist', 'index.html'))
+  || receipt.workbenchWorkerSha256 !== sha256FileSync(join(root, 'frontend', 'sidecar', 'dist', 'workbench.cjs'))) {
   throw new Error('Native binary/build receipt does not match the committed release. Run npm run native:build again.');
 }
 const output = join(root, '.automateplus', 'release', version, String(Date.now()));
@@ -37,10 +38,12 @@ for (const [source, destination] of [
   ['Run-AutomatePlus.bat', 'Run-AutomatePlus.bat'],
   ['runtime-packs/catalog.json', 'runtime-packs/catalog.json'],
   ['runtime-packs/manifest.json', 'runtime-packs/manifest.json'],
+  ['scripts/mcp-server.mjs', 'scripts/mcp-server.mjs'],
   ['LICENSE', 'LICENSE'],
 ]) copyLocal(join(root, source), destination);
-// The preview intentionally does not copy arbitrary build resources or user data.
-// Automation sidecars/packs are separate verified Runtime Manager prerequisites.
+const workbenchDependencies = ['@playwright/test', 'playwright', 'playwright-core'];
+const sidecarDestination = 'release/resources/sidecar';
+copyLocal(join(root, 'frontend', 'sidecar', 'dist', 'workbench.cjs'), join(sidecarDestination, 'workbench.cjs'));
 
 const notices = [];
 const supplemental = JSON.parse(readFileSync(join(root, 'assets', 'licenses', 'manifest.json'), 'utf8'));
@@ -68,7 +71,7 @@ function collectLicense(name, dependencyVersion, directory, license, declaredFil
 }
 const locked = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
 for (const [path, entry] of Object.entries(locked.packages)) {
-  if (!path.startsWith('node_modules/') || !entry.version || entry.dev || entry.optional) continue;
+  if (!path.startsWith('node_modules/') || !entry.version || (entry.dev && !workbenchDependencies.includes(path.slice('node_modules/'.length))) || entry.optional) continue;
   const directory = join(root, path);
   const metadata = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'));
   if (metadata.version !== entry.version) throw new Error('Dependency does not match lock: ' + path);
@@ -98,9 +101,13 @@ for (const dependency of cargo.packages) {
     copySource(directory, join('third-party-sources', dependency.name + '-' + dependency.version), directory);
   }
 }
+for (const dependency of workbenchDependencies) {
+  const source = join(root, 'node_modules', dependency);
+  copySource(source, join(sidecarDestination, 'node_modules', dependency), source);
+}
 copyLocal(join(root, 'assets', 'licenses', 'manifest.json'), 'licenses/upstream-provenance.json');
 writeFileSync(join(stage, 'THIRD_PARTY_NOTICES.json'), JSON.stringify({ scope: 'Locked production Node dependencies and the Windows x64 normal Rust dependency tree', dependencies: notices }, null, 2) + '\n');
-writeFileSync(join(stage, 'SETUP.txt'), 'AutomatePlus ' + version + ' Windows x64 portable preview\n\nExtract the entire ZIP. Double-click Run-AutomatePlus.bat.\nThe native app does not require Node.js or Cargo to open.\nMicrosoft Edge WebView2 Runtime must already be installed.\nUse Runtime Manager to inspect local automation dependencies. Missing packs remain Blocked.\nNo startup download, installer, cloud login or automatic browser fallback.\n--doctor, --build-dev and --browser require the developer source checkout.\nThis preview is unsigned. Verify SHA256SUMS.txt and the download source.\n\nSource and history: https://github.com/Adrian463588/AutomatePlus/releases\n');
+writeFileSync(join(stage, 'SETUP.txt'), 'AutomatePlus ' + version + ' Windows x64 portable preview\n\nExtract the entire ZIP. Double-click Run-AutomatePlus.bat.\nThe native app does not require Node.js or Cargo to open.\nMicrosoft Edge WebView2 Runtime must already be installed.\nUse Runtime Manager to inspect local automation dependencies. Missing packs remain Blocked.\nFor MCP, use an installed local Node.js 22 or later, enable access in the running app, and copy its client configuration. The packaged entrypoint is scripts/mcp-server.mjs. Keep the MCP Integration screen open.\nNo startup download, installer, cloud login or automatic browser fallback.\n--doctor, --build-dev and --browser require the developer source checkout.\nThis preview is unsigned. Verify SHA256SUMS.txt and the download source.\n\nSource and history: https://github.com/Adrian463588/AutomatePlus/releases\n');
 
 function inventory(directory) {
   return readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((entry) => {
@@ -113,7 +120,7 @@ function inventory(directory) {
 const manifest = {
   schemaVersion: 1, product: 'AutomatePlus', version, architecture: 'win-x64',
   sourceRevision, distribution: 'portable-preview', buildReceipt: receipt,
-  prerequisites: ['Windows 10/11 x64', 'Installed Microsoft Edge WebView2 Runtime', 'Verified runtime packs for automation execution'],
+  prerequisites: ['Windows 10/11 x64', 'Installed Microsoft Edge WebView2 Runtime', 'Verified runtime packs for native automation execution', 'Local Node.js 22+ for the MCP stdio entrypoint'],
   files: inventory(stage),
 };
 writeFileSync(join(stage, 'release-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

@@ -43,6 +43,9 @@ export interface RuntimeLicenseMetadata {
 export interface RuntimeArchiveMetadata {
   format: RuntimeArchiveFormat;
   executablePaths: readonly string[];
+  executableSha256?: string;
+  licensePath?: string;
+  treeSha256?: string;
 }
 
 export interface RuntimeCatalogEntry {

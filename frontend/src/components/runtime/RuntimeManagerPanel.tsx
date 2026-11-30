@@ -186,6 +186,7 @@ export const RuntimeManagerPanel: React.FC<RuntimeManagerPanelInput> = ({
   const previousFocus = useRef<HTMLElement | null>(null);
 
   const missingPacks = useMemo(() => packs.filter((pack) => pack.status === 'Missing'), [packs]);
+  const downloadablePacks = missingPacks.filter((pack) => !pack.entry.archive.executableSha256);
   const failedPacks = useMemo(() => packs.filter((pack) => pack.status === 'Failed'), [packs]);
   const reviewPacks = useMemo(() => packs.filter((pack) => pack.status === 'NeedsReview'), [packs]);
   const verifiedCount = useMemo(() => packs.filter((pack) => pack.status === 'Ready' || pack.status === 'Installed').length, [packs]);
@@ -272,7 +273,7 @@ export const RuntimeManagerPanel: React.FC<RuntimeManagerPanelInput> = ({
     const purpose = licenseDialogPurpose;
     closeLicenseDialog();
     if (purpose === 'install') {
-      void invokeAction('Runtime download and install', () => onDownloadMissing(missingPacks.map((pack) => pack.entry.id)));
+      void invokeAction('Runtime download and install', () => onDownloadMissing(downloadablePacks.map((pack) => pack.entry.id)));
     } else {
       void invokeAction('Runtime archive import', onImportArchive);
     }
@@ -284,7 +285,7 @@ export const RuntimeManagerPanel: React.FC<RuntimeManagerPanelInput> = ({
   const verifyDisabled = !callbackConnected.onVerifyAll || !actionState('onVerifyAll').enabled || operationBusy || packs.length === 0;
   const checkDisabled = !actionState('onVerifyAll').enabled || operationBusy || !onCheckRuntime;
   const retryDisabled = !callbackConnected.onRetryFailed || !actionState('onRetryFailed').enabled || operationBusy || failedPacks.length === 0;
-  const downloadDisabled = !callbackConnected.onDownloadMissing || !actionState('onDownloadMissing').enabled || operationBusy || missingPacks.length === 0;
+  const downloadDisabled = !callbackConnected.onDownloadMissing || !actionState('onDownloadMissing').enabled || operationBusy || downloadablePacks.length === 0;
   const cancelDisabled = !callbackConnected.onCancel || !activeJob || !ACTIVE_JOB_STATUSES.includes(activeJob.status) || !actionState('onCancel').enabled;
   const openFolderDisabled = !callbackConnected.onOpenFolder || !actionState('onOpenFolder').enabled || operationBusy || !activeRoot;
   const chooseRootTitle = !callbackConnected.onChooseInstallPath
@@ -303,7 +304,7 @@ export const RuntimeManagerPanel: React.FC<RuntimeManagerPanelInput> = ({
     : packs.length === 0
       ? 'Run Check runtime or Scan local to load native catalog evidence.'
       : `${missingPacks.length} missing · ${reviewPacks.length} review · ${verifiedCount} ready`;
-  const dialogEntries = licenseDialogPurpose === 'install' ? missingPacks : [];
+  const dialogEntries = licenseDialogPurpose === 'install' ? downloadablePacks : [];
 
   return (
     <section className="runtime-workspace flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto bg-slate-950/60 text-xs text-slate-200" aria-labelledby="runtime-manager-heading" aria-busy={operationBusy}>
@@ -353,7 +354,7 @@ export const RuntimeManagerPanel: React.FC<RuntimeManagerPanelInput> = ({
         <button type="button" onClick={() => setLicenseDialogPurpose('import')} disabled={importDisabled || !pickerReady} title={importTitle} className="button-muted min-h-12 disabled:cursor-not-allowed disabled:opacity-50"><Upload className="h-4 w-4" aria-hidden="true" />Import archive</button>
         <button type="button" onClick={() => void invokeAction('Runtime verification', () => onVerifyAll(packs.map((pack) => pack.entry.id)))} disabled={verifyDisabled} title={disabledTitle('onVerifyAll', packs.length === 0 ? 'A catalog scan is required first.' : 'Verify every catalog pack in the selected roots.')} className="button-muted min-h-12 disabled:cursor-not-allowed disabled:opacity-50"><ShieldCheck className="h-4 w-4" aria-hidden="true" />Verify all</button>
         <button type="button" onClick={() => void invokeAction('Retry failed runtime packs', () => onRetryFailed(failedPacks.map((pack) => pack.entry.id)))} disabled={retryDisabled} title={disabledTitle('onRetryFailed', failedPacks.length === 0 ? 'No failed pack is available for retry.' : 'Retry only packs with a recorded native failure.')} className="button-muted min-h-12 disabled:cursor-not-allowed disabled:opacity-50"><RefreshCw className="h-4 w-4" aria-hidden="true" />Retry failed</button>
-        <button type="button" onClick={() => setLicenseDialogPurpose('install')} disabled={downloadDisabled} title={disabledTitle('onDownloadMissing', missingPacks.length === 0 ? 'No missing catalog pack is available for download.' : 'Accept licenses and run with AUTOMATEPLUS_RUNTIME_DOWNLOAD=1 before downloading missing packs.')} className="button-execute min-h-12 bg-cyan-600 hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"><Download className="h-4 w-4" aria-hidden="true" />{packs.length === 0 ? 'Download missing' : `Download missing (${missingPacks.length})`}</button>
+        <button type="button" onClick={() => setLicenseDialogPurpose('install')} disabled={downloadDisabled} title={disabledTitle('onDownloadMissing', downloadablePacks.length === 0 ? 'Import the official ZIP for packs marked for local import.' : 'Accept licenses and run with AUTOMATEPLUS_RUNTIME_DOWNLOAD=1 before downloading missing packs.')} className="button-execute min-h-12 bg-cyan-600 hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"><Download className="h-4 w-4" aria-hidden="true" />{packs.length === 0 ? 'Download missing' : `Download missing (${downloadablePacks.length})`}</button>
         {activeJob && (
           <button type="button" onClick={() => void invokeAction('Runtime cancellation', () => onCancel(activeJob.jobId))} disabled={cancelDisabled} title={cancelDisabled ? 'No cancellable native runtime job is active.' : 'Cancel the active native runtime job.'} className="button-muted min-h-12 border-rose-700/70 text-rose-200 disabled:cursor-not-allowed disabled:opacity-50"><Square className="h-4 w-4 fill-current" aria-hidden="true" />Cancel</button>
         )}

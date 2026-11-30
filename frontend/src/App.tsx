@@ -14,6 +14,7 @@ const loadStressModal = () => import('./components/stress/StressModal.js').then(
 const loadRuntimeManager = () => import('./components/runtime/RuntimeManagerContainer.js').then((module) => ({ default: module.RuntimeManagerContainer }));
 const loadMcpBridgeView = () => import('./components/mcp/McpBridgeView.js').then((module) => ({ default: module.McpBridgeView }));
 const loadReleasesModal = () => import('./components/releases/ReleasesModal.js').then((module) => ({ default: module.ReleasesModal }));
+const loadTestResults = () => import('./components/results/TestResults.js').then((module) => ({ default: module.TestResults }));
 
 const LoadingWorkspace: React.FC<{ label: string }> = ({ label }) => (
   <div className="workspace-loading" role="status" aria-live="polite" aria-busy="true">
@@ -82,13 +83,18 @@ function LazySlot<Props extends object>({
 }
 
 export const App: React.FC = () => {
-  const { loadInitialData, activeTab } = useAppStore();
+  const { loadInitialData, activeTab, activeSession } = useAppStore();
+  const [hasOpenedApi, setHasOpenedApi] = useState(false);
   const [isStressModalOpen, setIsStressModalOpen] = useState(false);
   const [isReleasesModalOpen, setIsReleasesModalOpen] = useState(false);
 
   useEffect(() => {
     loadInitialData();
   }, [loadInitialData]);
+
+  useEffect(() => {
+    if (activeTab === 'api_builder') setHasOpenedApi(true);
+  }, [activeTab]);
 
   const runtimeNativePickers = React.useMemo<RuntimeNativePickerCallbacks | undefined>(() => {
     if (!bridge.hasNativeBridge()) return undefined;
@@ -114,20 +120,25 @@ export const App: React.FC = () => {
   const renderCenterView = () => {
     switch (activeTab) {
       case 'api_builder':
-        return <LazySlot load={loadApiBuilderView} label="API Builder" componentProps={{}} />;
+        return null;
       case 'device_farm':
         return <LazySlot load={loadDeviceFarmView} label="Device Farm" componentProps={{}} />;
       case 'runtime':
         return <LazySlot load={loadRuntimeManager} label="Runtime Manager" componentProps={{ nativePickers: runtimeNativePickers }} />;
       case 'mcp':
         return <LazySlot load={loadMcpBridgeView} label="MCP Bridge" componentProps={{}} />;
+      case 'results':
+        return <LazySlot load={loadTestResults} label="Test Results" componentProps={{}} />;
+      case 'android':
+        return <LazySlot load={loadVisualCanvas} label="Android automation" componentProps={{ platform: 'android' as const }} />;
       case 'visual':
       default:
-        return <LazySlot load={loadVisualCanvas} label="Recorder" componentProps={{}} />;
+        return <LazySlot load={loadVisualCanvas} label="Web automation" componentProps={{ platform: 'web' as const }} />;
     }
   };
 
-  const showsGeneratedCode = activeTab === 'visual' || activeTab === 'api_builder';
+  const showsGeneratedCode = activeTab === 'visual' || activeTab === 'android' || activeTab === 'api_builder';
+  const editorSession = activeTab === 'visual' ? 'web' : activeTab === 'android' ? 'android' : 'api';
   const workspaceLayoutClass = showsGeneratedCode ? 'workspace-layout' : 'workspace-layout workspace-layout--full';
 
   return (
@@ -137,10 +148,17 @@ export const App: React.FC = () => {
         onOpenReleasesModal={() => setIsReleasesModalOpen(true)}
       />
       <main className={`${workspaceLayoutClass} flex-1 min-h-0`} data-layout={showsGeneratedCode ? 'editor' : 'full-workspace'}>
-        <Sidebar onOpenReleasesModal={() => setIsReleasesModalOpen(true)} />
+        <Sidebar />
+        {hasOpenedApi || activeTab === 'api_builder' ? (
+          <div className="sprint-route" hidden={activeTab !== 'api_builder'}>
+            <LazySlot load={loadApiBuilderView} label="API Builder" componentProps={{}} />
+          </div>
+        ) : null}
         {renderCenterView()}
         {showsGeneratedCode ? (
-          <LazySlot load={loadMonacoView} label="generated code" componentProps={{}} />
+          activeSession?.platform === editorSession
+            ? <LazySlot load={loadMonacoView} label="generated code" componentProps={{}} />
+            : <section className="sprint-workspace"><h2>Generated project</h2><p>Select a matching session to generate files.</p></section>
         ) : null}
       </main>
       <TerminalPanel />

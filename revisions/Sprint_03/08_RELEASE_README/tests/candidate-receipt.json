@@ -1,0 +1,15 @@
+{
+  "product": "AutomatePlus",
+  "version": "1.8.0",
+  "distribution": "local unsigned Windows x64 portable candidate",
+  "sourceRevision": "8a4c97d3a116117a5c8a111832ed05717f9a7111",
+  "archive": "AutomatePlus-v1.8.0-windows-x64.zip",
+  "archiveSizeBytes": 6451682,
+  "archiveSha256": "265407b833371c761201d93b8e0929385c3bfdd1fe51c29e3d30e61f4c34db24",
+  "executableSha256": "d40ca74d824db4f7e690ed959d420019481feb0ad5f789da99831ef1d801ff97",
+  "launcherSha256": "45aff7c2758dc8d45f98f0fd050f2f60ee09274666dac9aaa8fafaa436dc3957",
+  "manifestSha256": "b0e6ef377a902e6881550bf7228336237e57a42c85b237fb650746083c4a90ab",
+  "extractedFileCount": 549,
+  "dependencyNotices": 276,
+  "packagedMcpEntrypoint": "scripts/mcp-server.mjs"
+}

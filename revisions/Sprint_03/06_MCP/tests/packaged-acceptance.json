@@ -1,0 +1,24 @@
+{
+  "status": "passed with executor blockers",
+  "sourceRevision": "8a4c97d3a116117a5c8a111832ed05717f9a7111",
+  "inspectorGenerated": true,
+  "independentClient": "Independent stdio JSON-RPC client",
+  "toolCount": 11,
+  "aliasGenerated": true,
+  "outsideScopeBlocked": true,
+  "revokedScopeBlocked": true,
+  "k6Blocked": true,
+  "cancellationObserved": true,
+  "apiResult": {
+    "durationMs": 13,
+    "failedSteps": 0,
+    "metrics": {
+      "lastResponseTimeMs": 10,
+      "lastStatusCode": 200
+    },
+    "passedSteps": 2,
+    "runId": "6db7561e-089a-44e0-bdb4-74bb007ef066",
+    "status": "passed",
+    "totalSteps": 2
+  }
+}

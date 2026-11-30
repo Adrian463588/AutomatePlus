@@ -1,0 +1,13 @@
+{
+  "runId": "fd1e8992-7608-4851-99c8-05865669c464",
+  "targetRps": 5,
+  "maxVUs": 5,
+  "actualRps": 5.989197284857303,
+  "totalRequests": 6,
+  "p50LatencyMs": 1.4695,
+  "p90LatencyMs": 4.9432,
+  "p95LatencyMs": 6.62665,
+  "p99LatencyMs": 7.973410000000001,
+  "errorRate": 0,
+  "durationSeconds": 1
+}

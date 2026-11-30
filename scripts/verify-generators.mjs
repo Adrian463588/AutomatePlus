@@ -92,8 +92,10 @@ function assertNoForbiddenOutput(framework, language, files) {
 
 function assertSupportContract(framework, language, files) {
   const content = files.map((file) => file.content).join('\n');
-  if (language === 'python' && framework === 'playwright' && !content.includes('pytest-playwright==')) {
-    throw new Error('playwright/python must declare pytest-playwright');
+  if (language === 'python' && framework === 'playwright'
+    && (!files.some((file) => file.relativePath === 'conftest.py' && file.content.includes('@pytest.fixture'))
+      || !content.includes('playwright==') || !content.includes('behave=='))) {
+    throw new Error('playwright/python must declare its browser fixture and pytest/Behave runtime');
   }
   if (language === 'java') {
     const expected = {

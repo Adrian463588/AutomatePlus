@@ -1,0 +1,105 @@
+{
+  "benchmark": "Windows 11, same WebView2 and BAT, alternating versions with three fresh/warm profiles. OS file cache was retained. Aggregate working set includes shared pages.",
+  "measurements": [
+    {
+      "version": "baseline-v1.7.1",
+      "iteration": 1,
+      "freshProfileMs": 1599,
+      "warmProfileMs": 2366,
+      "idleWorkingSetMiB": 382,
+      "activeWorkingSetMiB": 406,
+      "runtimeViewMs": 79
+    },
+    {
+      "version": "candidate-v1.8.0",
+      "iteration": 1,
+      "freshProfileMs": 1482,
+      "warmProfileMs": 2892,
+      "idleWorkingSetMiB": 379,
+      "activeWorkingSetMiB": 395,
+      "runtimeViewMs": 84
+    },
+    {
+      "version": "baseline-v1.7.1",
+      "iteration": 2,
+      "freshProfileMs": 2621,
+      "warmProfileMs": 2490,
+      "idleWorkingSetMiB": 382,
+      "activeWorkingSetMiB": 406,
+      "runtimeViewMs": 80
+    },
+    {
+      "version": "candidate-v1.8.0",
+      "iteration": 2,
+      "freshProfileMs": 2722,
+      "warmProfileMs": 2657,
+      "idleWorkingSetMiB": 383,
+      "activeWorkingSetMiB": 409,
+      "runtimeViewMs": 72
+    },
+    {
+      "version": "baseline-v1.7.1",
+      "iteration": 3,
+      "freshProfileMs": 2492,
+      "warmProfileMs": 2563,
+      "idleWorkingSetMiB": 384,
+      "activeWorkingSetMiB": 407,
+      "runtimeViewMs": 76
+    },
+    {
+      "version": "candidate-v1.8.0",
+      "iteration": 3,
+      "freshProfileMs": 2317,
+      "warmProfileMs": 2300,
+      "idleWorkingSetMiB": 381,
+      "activeWorkingSetMiB": 406,
+      "runtimeViewMs": 73
+    }
+  ],
+  "summary": {
+    "baseline-v1.7.1": {
+      "freshProfileMs": {
+        "median": 2492,
+        "worst": 2621
+      },
+      "warmProfileMs": {
+        "median": 2490,
+        "worst": 2563
+      },
+      "idleWorkingSetMiB": {
+        "median": 382,
+        "worst": 384
+      },
+      "activeWorkingSetMiB": {
+        "median": 406,
+        "worst": 407
+      },
+      "runtimeViewMs": {
+        "median": 79,
+        "worst": 80
+      }
+    },
+    "candidate-v1.8.0": {
+      "freshProfileMs": {
+        "median": 2317,
+        "worst": 2722
+      },
+      "warmProfileMs": {
+        "median": 2657,
+        "worst": 2892
+      },
+      "idleWorkingSetMiB": {
+        "median": 381,
+        "worst": 383
+      },
+      "activeWorkingSetMiB": {
+        "median": 406,
+        "worst": 409
+      },
+      "runtimeViewMs": {
+        "median": 73,
+        "worst": 84
+      }
+    }
+  }
+}

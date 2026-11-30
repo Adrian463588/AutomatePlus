@@ -182,8 +182,9 @@ export const RuntimeManagerContainer: React.FC<RuntimeManagerContainerProps> = (
     setBusy(true);
     try {
       const response = await managerRef.current.importArchive(archivePath.trim(), true);
-      setStatusMessage(`Imported ${response.imported.length} verified pack(s); ${response.needsReview.length} need review.`);
       await scanLocal();
+      await bridge.probeNativeHost();
+      setStatusMessage(`Imported ${response.imported.length} verified pack(s); ${response.needsReview.length} need review.`);
     } finally {
       setBusy(false);
     }

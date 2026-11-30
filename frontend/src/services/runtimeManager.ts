@@ -41,6 +41,8 @@ export interface RuntimeCatalogEntry {
   archive: {
     format: RuntimeArchiveFormat;
     executablePaths: readonly string[];
+    executableSha256?: string;
+    licensePath?: string;
   };
   license: {
     spdx?: string | null;

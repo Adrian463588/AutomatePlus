@@ -1,5 +1,5 @@
 import { AutomationError, CapabilityError } from '@automate-plus/contracts';
-import { ActionIR, ActionType, LocatorCandidate } from '@automate-plus/ir-schema';
+import { ActionIR, ActionType, CURRENT_IR_SCHEMA_VERSION, LocatorCandidate } from '@automate-plus/ir-schema';
 import { BrowserElementSnapshot, extractElementLocators } from './injected-script.js';
 
 type DragTarget = {
@@ -27,6 +27,7 @@ export interface RawBrowserEvent {
   target?: BrowserElementSnapshot;
   sourceElement?: BrowserElementSnapshot;
   value?: string;
+  secretInput?: boolean;
   text?: string;
   key?: string;
   url?: string;
@@ -94,8 +95,8 @@ const ACTION_ALIASES: Record<string, ActionType> = {
   popup: 'navigate',
   iframe: 'waitFor',
   frame: 'waitFor',
-  filechooser: 'fill',
-  file: 'fill',
+  filechooser: 'waitFor',
+  file: 'waitFor',
   assertion: 'assertText',
   assertvisible: 'assertVisible',
   asserthidden: 'assertHidden',
@@ -150,7 +151,7 @@ export function normalizeBrowserEvent(
 
   const base: ActionIR = {
     id: idGenerator(),
-    schemaVersion: 1,
+    schemaVersion: CURRENT_IR_SCHEMA_VERSION,
     stepNumber,
     platform: 'web',
     action,
@@ -177,21 +178,24 @@ export function normalizeBrowserEvent(
       return base;
     case 'fill':
     case 'input':
-      base.value = raw.value ?? raw.text ?? '';
+      if (raw.secretInput === true) {
+        const field = (element?.id || element?.name || 'password').toUpperCase().replace(/[^A-Z0-9]+/gu, '_');
+        base.value = { kind: 'secret', key: 'WEB_SECRET_' + field.slice(0, 100) };
+      } else {
+        base.value = raw.value ?? raw.text ?? '';
+      }
       return base;
     case 'select':
     case 'selectoption':
       base.value = raw.value ?? raw.text ?? '';
-      base.attributeName = 'selectedOption';
       return base;
     case 'filechooser':
     case 'file':
       if (raw.filePaths && raw.filePaths.length > 0) {
         base.value = raw.filePaths.join('\n');
-      } else if (raw.value) {
-        base.value = raw.value;
+      } else {
+        base.value = raw.value || 'File chooser opened';
       }
-      base.attributeName = 'filePath';
       return base;
     case 'keyboard':
     case 'keydown':
@@ -202,7 +206,6 @@ export function normalizeBrowserEvent(
     case 'check':
     case 'checkbox':
       base.value = raw.value ?? 'checked';
-      base.expectedValue = base.value;
       return base;
     case 'scroll':
     case 'wheel':

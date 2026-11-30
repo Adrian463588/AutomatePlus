@@ -112,7 +112,7 @@ export class ApiFunctionalRunner implements ITestRunner {
     return this._status;
   }
 
-  public async run(session: SessionIR, _options: RunOptions, onLog: RunLogCallback): Promise<RunSummary> {
+  public async run(session: SessionIR, options: RunOptions, onLog: RunLogCallback): Promise<RunSummary> {
     this._status = 'running';
     this.stopRequested = false;
     const startedAt = Date.now();
@@ -132,7 +132,7 @@ export class ApiFunctionalRunner implements ITestRunner {
         if ((this._status as RunnerStatus) === 'stopped') break;
         try {
           if (step.action === 'httpRequest') {
-            lastResponse = await this.executeRequest(step, variables, onLog);
+            lastResponse = await this.executeRequest(step, variables, onLog, options.allowedApiOrigin);
             for (const extraction of step.apiPayload?.extractedVariables ?? []) {
               variables[extraction.variableName] = safeValue(jsonPathGet(lastResponse.body, extraction.jsonPath));
             }
@@ -193,26 +193,31 @@ export class ApiFunctionalRunner implements ITestRunner {
     this._status = 'stopped';
   }
 
-  private async executeRequest(step: ActionIR, variables: Record<string, string>, onLog: RunLogCallback): Promise<ApiResponseSnapshot> {
+  private async executeRequest(step: ActionIR, variables: Record<string, string>, onLog: RunLogCallback, allowedOrigin?: string): Promise<ApiResponseSnapshot> {
     const payload = step.apiPayload;
     if (!payload) throw new AutomationError('CAPABILITY_ERROR', 'httpRequest action is missing apiPayload');
     const resolve = (value: string | SecretRef): Promise<string> => this.resolveValue(value, variables);
     const url = new URL(interpolate(await resolve(payload.url), variables));
+    if (allowedOrigin && (url.origin !== allowedOrigin || url.username || url.password || !['GET', 'HEAD'].includes(payload.method))) {
+      throw new AutomationError('CAPABILITY_ERROR', 'Request is outside the authorized API scope.');
+    }
     for (const [key, value] of Object.entries(payload.queryParams)) url.searchParams.set(key, interpolate(await resolve(value), variables));
     const headers: Record<string, string> = {};
     for (const [key, value] of Object.entries(payload.headers)) headers[key] = interpolate(await resolve(value), variables);
     const body = payload.bodyContent === undefined ? undefined : await resolve(payload.bodyContent);
+    if (this.stopRequested) throw new AutomationError('CANCELLED', 'Request cancelled.');
     const controller = new AbortController();
     this.controller = controller;
     const timeout = setTimeout(() => controller.abort(), step.timeoutMs);
     const startedAt = Date.now();
-    onLog({ timestamp: startedAt, type: 'stdout', message: `HTTP ${payload.method} ${url.toString()}` });
+    onLog({ timestamp: startedAt, type: 'stdout', message: `HTTP ${payload.method} ${url.origin}` });
     try {
       const response = await (this.options.fetchImplementation ?? fetch)(url, {
         method: payload.method,
         headers,
         body: payload.bodyType === 'none' ? undefined : body,
         signal: controller.signal,
+        ...(allowedOrigin ? { redirect: 'error', credentials: 'omit' } : {}),
       });
       const rawBody = await readResponseBodyBounded(response);
       let parsedBody: unknown = rawBody;
@@ -234,7 +239,7 @@ export class ApiFunctionalRunner implements ITestRunner {
       };
     } catch (error) {
       if (controller.signal.aborted) {
-        throw new AutomationError('PROCESS_TIMEOUT', `HTTP request exceeded ${step.timeoutMs}ms`, { url: url.toString() });
+        throw new AutomationError('PROCESS_TIMEOUT', this.stopRequested ? 'Request cancelled.' : `HTTP request exceeded ${step.timeoutMs}ms`);
       }
       throw error;
     } finally {

@@ -7,7 +7,8 @@ export class K6StressGenerator extends BaseCodeGenerator {
   public readonly language = 'javascript';
   public readonly supportedPlatforms = ['api'] as const;
 
-  public generateHeader(_session: SessionIR, _options?: GeneratorOptions): string {
+  public generateHeader(session: SessionIR, options?: GeneratorOptions): string {
+    const native = options?.nativeLoadScenario;
     return [
       `import http from 'k6/http';`,
       `import { check, sleep } from 'k6';`,
@@ -23,6 +24,12 @@ export class K6StressGenerator extends BaseCodeGenerator {
       ``,
       `export const options = {`,
       `  summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],`,
+      ...(native ? [
+        `  maxRedirects: 0,`,
+        `  systemTags: ['status', 'method', 'scenario', 'expected_response'],`,
+        `  thresholds: ${JSON.stringify({ http_req_failed: ['rate==0'], ...(session.steps.some((step) => step.action.startsWith('assert')) ? { checks: ['rate==1'] } : {}) })},`,
+        `  scenarios: { native: ${JSON.stringify(native)} },`,
+      ] : [
       `  scenarios: {`,
       `    constant_rps: {`,
       `      executor: 'constant-arrival-rate',`,
@@ -33,6 +40,7 @@ export class K6StressGenerator extends BaseCodeGenerator {
       `      maxVUs,`,
       `    },`,
       `  },`,
+      ]),
       `};`,
       ``,
       `let lastResponse;`,
@@ -41,7 +49,7 @@ export class K6StressGenerator extends BaseCodeGenerator {
     ].join('\n');
   }
 
-  public generateStep(action: ActionIR, _session: SessionIR, _options?: GeneratorOptions): string {
+  public generateStep(action: ActionIR, _session: SessionIR, options?: GeneratorOptions): string {
     if (action.action === 'httpRequest' && action.apiPayload) {
       const { method, url, headers, bodyContent } = action.apiPayload;
       const headersStr = this.getK6Record(headers);
@@ -56,7 +64,7 @@ export class K6StressGenerator extends BaseCodeGenerator {
         ...queryEntries,
         `    const queryString = Object.entries(queryParams).map(([key, value]) => \`\${encodeURIComponent(key)}=\${encodeURIComponent(String(value))}\`).join('&');`,
         `    const requestUrl = queryString ? ${this.getJsValue(url)} + (${this.getJsValue(url)}.includes('?') ? '&' : '?') + queryString : ${this.getJsValue(url)};`,
-        `    lastResponse = http.request(${this.getJsValue(method)}, requestUrl, ${bodyStr}, { headers: ${headersStr} });`,
+        `    lastResponse = http.request(${this.getJsValue(method)}, requestUrl, ${bodyStr}, { headers: ${headersStr}${options?.nativeLoadScenario ? `, timeout: '${action.timeoutMs}ms', redirects: 0` : ''} });`,
         `  }`,
       ].join('\n');
     }
@@ -73,8 +81,9 @@ export class K6StressGenerator extends BaseCodeGenerator {
     return this.unsupportedAction(action);
   }
 
-  public generateFooter(_session: SessionIR, _options?: GeneratorOptions): string {
-    return `}`;
+  public generateFooter(_session: SessionIR, options?: GeneratorOptions): string {
+    const pace = options?.nativeLoadScenario && ['constant-vus', 'ramping-vus'].includes(String(options.nativeLoadScenario.executor));
+    return pace ? '  sleep(1);\n}' : '}';
   }
 
   private getK6Value(value?: string | number | boolean | null | SecretRef): string {

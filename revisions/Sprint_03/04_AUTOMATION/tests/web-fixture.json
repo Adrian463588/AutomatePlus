@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "browserVersion": "158.0.8127.38",
+  "target": "loopback fixture",
+  "actions": [
+    "hover",
+    "click"
+  ],
+  "liveAssertion": "Appointment confirmed",
+  "observedLocatorStrategies": [
+    "role",
+    "id",
+    "text",
+    "css",
+    "xpath"
+  ],
+  "framework": "playwright",
+  "generatedFiles": 7,
+  "entrypoint": "tests/local_appointment_journey.test.ts",
+  "entrypointSha256": "4bf5517e3978daceaa867ca642af246393846d44d5bc508770c1fa0d6da999bd"
+}

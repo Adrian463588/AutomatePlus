@@ -1,17 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useAppStore } from '../../store/appStore.js';
-import { Globe, Smartphone, Server, CheckCircle2, XCircle, Clock, Plus, RefreshCw, X, FolderOpen, Loader2, Download, PackageCheck } from 'lucide-react';
+import { useAppStore, type ActiveTab } from '../../store/appStore.js';
+import { Globe, Smartphone, Server, Plus, RefreshCw, X, FolderOpen, Loader2, PackageCheck, Bot, ClipboardList, Layers, Download } from 'lucide-react';
 import { NativeSetupGuide } from '../common/NativeSetupGuide.js';
 
 type DialogKind = 'project' | 'session' | undefined;
 
-export interface SidebarProps {
-  onOpenReleasesModal?: () => void;
-}
+const navigation = [
+  { tab: 'visual', label: 'Web automation', icon: Globe },
+  { tab: 'android', label: 'Android automation', icon: Smartphone },
+  { tab: 'api_builder', label: 'API Builder', icon: Server },
+  { tab: 'device_farm', label: 'Device Farm', icon: Layers },
+  { tab: 'results', label: 'Test Results', icon: ClipboardList },
+  { tab: 'runtime', label: 'Runtime Manager', icon: PackageCheck },
+  { tab: 'mcp', label: 'MCP Integration', icon: Bot },
+] satisfies Array<{ tab: ActiveTab; label: string; icon: typeof Globe }>;
 
-export const Sidebar: React.FC<SidebarProps> = ({ onOpenReleasesModal }) => {
+export const Sidebar: React.FC = () => {
   const { projects, activeProject, sessions, activeSession, selectProject, selectSession, createProject, createSession,
-    devices, activeDevice, setActiveDevice, discoverDevices, deviceDiscoveryMessage, lastRunSummary,
+    devices, activeDevice, setActiveDevice, discoverDevices, deviceDiscoveryMessage, isRecording, activeTab,
     browseWorkspaceFolder, workspaceBrowse, runtimePreflight, checkRuntimePreflight, setActiveTab } = useAppStore();
   const [dialog, setDialog] = useState<DialogKind>();
   const [projectName, setProjectName] = useState('');
@@ -115,13 +121,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenReleasesModal }) => {
             <span id="workspace-heading">Workspace</span><span className="text-slate-400 font-mono">Local only</span>
           </div>
           <div className="flex gap-2">
-            <select id="project-selector" name="project" aria-label="Select project" value={activeProject?.id ?? ''} onChange={(event) => void selectProject(event.target.value)} className="ap-select min-w-0 flex-1 text-xs font-medium">
-              <option value="">No project selected</option>
+            <select id="project-selector" name="project" aria-label="Select project" disabled={isRecording} title={isRecording ? 'Stop recording to switch projects.' : 'Select project'} value={activeProject?.id ?? ''} onChange={(event) => void selectProject(event.target.value)} className="ap-select min-w-0 flex-1 text-xs font-medium">
+              <option value="" disabled>No project selected</option>
               {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
             </select>
             <button type="button" onClick={openProjectDialog} className="shrink-0 p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-md border border-slate-800 min-h-12 min-w-12 flex items-center justify-center tactile-active" aria-label="Create project" title="Create project"><Plus className="w-4 h-4" /></button>
           </div>
         </section>
+
+        <nav className="workspace-nav" aria-label="Workspace view">
+          {navigation.map(({ tab, label, icon: Icon }) => (
+            <button key={tab} type="button" className="workspace-nav-button" aria-pressed={activeTab === tab}
+              onClick={() => setActiveTab(tab)}><Icon size={16} aria-hidden="true" />{label}</button>
+          ))}
+        </nav>
 
         <details aria-labelledby="runtime-preflight-heading">
           <summary id="runtime-preflight-heading">Runtime preflight</summary>
@@ -202,40 +215,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenReleasesModal }) => {
             {devices.map((device) => <div key={device.id} className="flex items-center justify-between text-[10px] font-mono"><span className={device.status === 'device' ? 'text-emerald-300' : 'text-amber-300'}>{device.status}</span><span className="text-slate-500">{device.id}</span></div>)}
           </div>
         </details>
-      </div>
-
-      <div className="p-3 border-t border-slate-800 bg-slate-950/40 flex flex-col gap-2">
-        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between"><span>Latest run</span><Clock className="w-3 h-3 text-slate-500" /></div>
-        {lastRunSummary ? (
-          <button
-            type="button"
-            onClick={() => {
-              const terminal = document.querySelector<HTMLElement>('.terminal-panel');
-              terminal?.focus();
-              terminal?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-            }}
-            title="Focus execution logs in the terminal"
-            className="w-full flex items-center justify-between p-2 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 tactile-active text-left"
-          >
-            <span className="flex items-center gap-1.5 font-bold">
-              {lastRunSummary.status === 'passed' ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <XCircle className="w-4 h-4 text-rose-400" />}
-              {lastRunSummary.status.toUpperCase()}
-            </span>
-            <span className="text-[11px] font-mono text-slate-400">{lastRunSummary.passedSteps}/{lastRunSummary.totalSteps}</span>
-          </button>
-        ) : (
-          <div className="text-slate-500 italic text-[11px] text-center py-1">No run evidence yet.</div>
-        )}
-        <button
-          type="button"
-          onClick={onOpenReleasesModal}
-          disabled={!onOpenReleasesModal}
-          title={onOpenReleasesModal ? 'Open published Windows downloads and release history' : 'Downloads are unavailable in this view'}
-          className="flex min-h-9 items-center justify-center gap-1.5 py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-cyan-200 hover:text-white text-[11px] font-medium tactile-active"
-        >
-          <Download className="w-3.5 h-3.5 text-cyan-400" />
-          <span>App downloads</span>
-        </button>
       </div>
 
       {dialog && <div className="dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialog(); }}>

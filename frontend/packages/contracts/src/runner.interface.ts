@@ -15,6 +15,7 @@ export interface RunOptions {
   maxVus?: number;
   headless?: boolean;
   environmentVariables?: Record<string, string>;
+  allowedApiOrigin?: string;
 }
 
 export interface RunLogEvent {
@@ -37,6 +38,9 @@ export interface RunSummary {
   durationMs: number;
   error?: string;
   metrics?: Record<string, number>;
+  exitCode?: number;
+  artifactDirectory?: string;
+  artifacts?: ReadonlyArray<{ kind: string; path: string; sha256: string }>;
 }
 
 export interface NormalizedReport {

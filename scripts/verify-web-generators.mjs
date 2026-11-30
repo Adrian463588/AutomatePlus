@@ -21,7 +21,7 @@ const targets = [
     steps: [
       { action: 'navigate', value: 'https://www.saucedemo.com/' },
       { action: 'fill', locator: '[data-test="username"]', value: 'standard_user' },
-      { action: 'fill', locator: '[data-test="password"]', value: 'secret_sauce' },
+      { action: 'fill', locator: '[data-test="password"]', value: { kind: 'secret', key: 'WEB_SECRET_PASSWORD' } },
       { action: 'click', locator: '[data-test="login-button"]' },
       { action: 'assertVisible', locator: '#inventory_container' },
       { action: 'assertText', locator: '#item_4_title_link', expectedValue: 'Sauce Labs Backpack' },
@@ -39,6 +39,16 @@ const targets = [
       { action: 'assertText', locator: '#name', expectedValue: 'Name:AutomatePlus User' },
     ],
   },
+  {
+    id: 'orangehrm-login',
+    url: 'https://opensource-demo.orangehrmlive.com/',
+    steps: [
+      { action: 'fill', locator: 'input[name="username"]', value: 'Admin' },
+      { action: 'fill', locator: 'input[name="password"]', value: { kind: 'secret', key: 'WEB_SECRET_PASSWORD' } },
+      { action: 'click', locator: 'button[type="submit"]' },
+      { action: 'assertVisible', locator: '.oxd-topbar-header-breadcrumb h6' },
+    ],
+  },
 ];
 
 function sha256(value) {
@@ -47,7 +57,7 @@ function sha256(value) {
 
 function sessionFor(target) {
   return {
-    id: `00000000-0000-4000-8000-${target.id === 'saucedemo-login' ? '000000000201' : '000000000202'}`,
+    id: '00000000-0000-4000-8000-' + String(201 + targets.indexOf(target)).padStart(12, '0'),
     projectId: '00000000-0000-4000-8000-000000000200',
     name: target.id,
     platform: 'web',
@@ -137,7 +147,7 @@ function writeTempFile(rootPath, relativePath, content) {
 
 function syntaxCheck(file, tempRoot) {
   const filePath = writeTempFile(tempRoot, file.relativePath, file.content);
-  if (file.relativePath.endsWith('.js')) {
+  if (/\.(?:js|cjs)$/u.test(file.relativePath)) {
     const result = spawnSync(process.execPath, ['--check', filePath], { encoding: 'utf8', windowsHide: true });
     return result.status === 0 ? undefined : `${result.stderr || result.stdout}`.trim();
   }
@@ -171,7 +181,8 @@ function assertRunnerContract(project) {
   }
   if (['puppeteer', 'selenium'].includes(project.framework) && ['typescript', 'javascript'].includes(project.language)) {
     assert.match(content, /async function main\(/u, `${project.framework}/${project.language}: standalone runner missing`);
-    assert.match(content, /await main\(\);/u, `${project.framework}/${project.language}: standalone invocation missing`);
+    const invocation = project.framework === 'puppeteer' ? /test\([^,\n]+,\s*main\);/u : /await main\(\);/u;
+    assert.match(content, invocation, `${project.framework}/${project.language}: standalone invocation missing`);
     assert.doesNotMatch(content, /\b(?:describe|beforeAll|afterAll|expect)\s*\(/u, `${project.framework}/${project.language}: undeclared test-runner API emitted`);
   }
   if (project.framework === 'playwright' && ['typescript', 'javascript'].includes(project.language)) assert.match(content, /@playwright\/test/u);
@@ -260,7 +271,7 @@ const blockedRuntimes = results.filter((result) => result.runtime.status === 'Bl
 const report = {
   generatedAt: new Date().toISOString(),
   suite: 'WebGeneratorMatrix',
-  targetContract: 'Real SauceDemo and DemoQA URLs are embedded in SessionIR; this suite parses generated projects and does not claim framework execution.',
+  targetContract: 'Declared SauceDemo, DemoQA and OrangeHRM URLs are embedded in SessionIR. This pass checks source and project structure.',
   combinations: results,
   status: blockedRuntimes.length > 0 ? 'Blocked' : 'NeedsReview',
   runtimeBlockers: blockedRuntimes.map(({ framework, language, runtime }) => ({ framework, language, ...runtime })),

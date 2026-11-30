@@ -1,5 +1,6 @@
 use crate::adb::AdbClient;
 use crate::contracts::{DeviceProfile, NativeCapabilities, NativeHealth};
+use crate::runtime::{load_selected_root, RuntimeManager};
 use crate::runtime_catalog::{
     discover_known_roots, is_sha256, read_bounded_metadata, RuntimeCatalog,
 };
@@ -54,12 +55,7 @@ pub struct PreflightReport {
 pub struct Preflight;
 
 impl Preflight {
-    pub fn run() -> NativeHealth {
-        let root = std::env::var_os("AUTOMATE_PLUS_WORKSPACE")
-            .map(PathBuf::from)
-            .or_else(|| std::env::current_dir().ok())
-            .unwrap_or_else(|| PathBuf::from("."));
-        let report = run(&root);
+    pub fn health(report: PreflightReport) -> NativeHealth {
         let host_ready = report.components.host_ready;
         NativeHealth {
             protocol_version: "1.0".to_owned(),
@@ -78,8 +74,10 @@ impl Preflight {
     }
 }
 
-pub fn run(root: &Path) -> PreflightReport {
-    let runtime = runtime_root(root);
+pub fn run(root: &Path, selected_runtime: Option<&Path>) -> PreflightReport {
+    let runtime = runtime_root(root, selected_runtime);
+    let catalog = RuntimeManager::bundled_catalog(root).ok();
+    let catalog = catalog.as_ref();
     let manifest_path = runtime.join("manifest.json");
     let mut reasons = Vec::new();
     let manifest_present = manifest_path.is_file();
@@ -99,7 +97,7 @@ pub fn run(root: &Path) -> PreflightReport {
         });
     }
     let verified_pack_count = if manifest_valid {
-        verify_packs(&runtime, manifest.as_ref(), &mut reasons)
+        verify_packs(&runtime, manifest.as_ref(), catalog, &mut reasons)
     } else {
         0
     };
@@ -110,7 +108,7 @@ pub fn run(root: &Path) -> PreflightReport {
                 .to_owned(),
         });
     }
-    let adb_path = resolve_tool(&runtime, "adb");
+    let adb_path = resolve_tool(&runtime, "adb", catalog);
     let devices = adb_path
         .as_ref()
         .and_then(|path| {
@@ -125,8 +123,8 @@ pub fn run(root: &Path) -> PreflightReport {
             message: "ADB is unavailable in verified runtime-packs.".to_owned(),
         });
     }
-    let appium_path = resolve_tool(&runtime, "appium");
-    let scrcpy_path = resolve_tool(&runtime, "scrcpy");
+    let appium_path = resolve_tool(&runtime, "appium", catalog);
+    let scrcpy_path = resolve_tool(&runtime, "scrcpy", catalog);
     if appium_path.is_none() {
         reasons.push(PreflightReason {
             code: "appium_pack_missing".to_owned(),
@@ -139,7 +137,7 @@ pub fn run(root: &Path) -> PreflightReport {
             message: "scrcpy is unavailable in verified runtime-packs.".to_owned(),
         });
     }
-    let node_path = resolve_tool(&runtime, "node");
+    let node_path = resolve_tool(&runtime, "node", catalog);
     let authorized = devices
         .iter()
         .filter(|device| device.status == "device")
@@ -160,6 +158,7 @@ pub fn run(root: &Path) -> PreflightReport {
     let capabilities = capabilities(
         &runtime,
         manifest.as_ref(),
+        catalog,
         adb_path.as_ref(),
         appium_path.as_ref(),
         scrcpy_path.as_ref(),
@@ -229,6 +228,7 @@ pub fn run(root: &Path) -> PreflightReport {
 fn verify_packs(
     root: &Path,
     manifest: Option<&Value>,
+    catalog: Option<&RuntimeCatalog>,
     reasons: &mut Vec<PreflightReason>,
 ) -> usize {
     let architecture = manifest
@@ -243,7 +243,7 @@ fn verify_packs(
     };
     let mut verified = 0;
     for pack in packs {
-        if pack_is_verified(root, pack, architecture) {
+        if pack_is_verified(root, pack, architecture, catalog) {
             verified += 1;
         } else {
             reasons.push(PreflightReason {
@@ -273,7 +273,50 @@ fn manifest_is_valid(manifest: &Value) -> bool {
         && manifest.get("packs").and_then(Value::as_array).is_some()
 }
 
-fn pack_is_verified(runtime: &Path, pack: &Value, architecture: &str) -> bool {
+pub(crate) fn verified_workbench_pack(workspace: &Path, id: &str) -> Option<PathBuf> {
+    let catalog = crate::runtime_catalog::trusted_workbench_catalog().ok()?;
+    let entry = catalog.entries.iter().find(|entry| entry.id == id)?;
+    let runtime = runtime_root(workspace, load_selected_root(workspace).as_deref());
+    let manifest: Value =
+        serde_json::from_str(&read_bounded_metadata(&runtime.join("manifest.json")).ok()?).ok()?;
+    if !manifest_is_valid(&manifest) {
+        return None;
+    }
+    let install = runtime.join(id).join(entry.version.as_deref()?);
+    let relative = format!(
+        "{id}/{}/{}",
+        entry.version.as_deref()?,
+        entry.archive.executable_paths.first()?
+    );
+    let pack = manifest["packs"]
+        .as_array()?
+        .iter()
+        .find(|pack| pack["id"].as_str() == Some(id))?;
+    let executable = runtime.join(&relative);
+    let license = install.join(".automateplus-license");
+    if pack["path"].as_str() != Some(relative.as_str())
+        || pack["sha256"].as_str() != entry.archive.executable_sha256.as_deref()
+        || !pack_is_verified(
+            &runtime,
+            pack,
+            crate::runtime_catalog::TARGET_ARCHITECTURE,
+            Some(&catalog),
+        )
+        || !is_runtime_path(&runtime, &license)
+        || crate::runtime::sha256_file(&license).ok().as_deref() != entry.license.sha256.as_deref()
+        || !crate::runtime::verify_pinned_executable(entry, &executable)
+    {
+        return None;
+    }
+    executable.canonicalize().ok()
+}
+
+fn pack_is_verified(
+    runtime: &Path,
+    pack: &Value,
+    architecture: &str,
+    catalog: Option<&RuntimeCatalog>,
+) -> bool {
     let Some(path_text) = pack.get("path").and_then(Value::as_str) else {
         return false;
     };
@@ -303,17 +346,14 @@ fn pack_is_verified(runtime: &Path, pack: &Value, architecture: &str) -> bool {
         && pack.get("architecture").and_then(Value::as_str) == Some(architecture)
         && license_metadata_is_valid(runtime, pack)
         && health_command_is_valid(pack)
-        && catalog_entry_matches(runtime, pack)
+        && catalog.is_some_and(|catalog| catalog_entry_matches(catalog, pack))
         && is_runtime_path(runtime, &path)
         && sha256_file(&path)
             .as_deref()
             .is_some_and(|actual| actual.eq_ignore_ascii_case(expected))
 }
 
-fn catalog_entry_matches(runtime: &Path, pack: &Value) -> bool {
-    let Ok(catalog) = RuntimeCatalog::load(&runtime.join("catalog.json")) else {
-        return false;
-    };
+fn catalog_entry_matches(catalog: &RuntimeCatalog, pack: &Value) -> bool {
     let Some(id) = pack.get("id").and_then(Value::as_str) else {
         return false;
     };
@@ -383,7 +423,7 @@ fn pack_path(runtime: &Path, path_text: &str) -> PathBuf {
         .unwrap_or(direct)
 }
 
-fn resolve_tool(root: &Path, name: &str) -> Option<PathBuf> {
+fn resolve_tool(root: &Path, name: &str, catalog: Option<&RuntimeCatalog>) -> Option<PathBuf> {
     let env_name = format!("AUTOMATE_PLUS_{}", name.to_ascii_uppercase());
     if let Some(value) = std::env::var_os(env_name) {
         let path = PathBuf::from(value);
@@ -392,7 +432,7 @@ fn resolve_tool(root: &Path, name: &str) -> Option<PathBuf> {
         } else {
             root.join(path)
         };
-        if is_runtime_path(root, &path) && is_verified_file(root, &path) {
+        if is_runtime_path(root, &path) && is_verified_file(root, &path, catalog) {
             return Some(path);
         }
     }
@@ -412,7 +452,7 @@ fn resolve_tool(root: &Path, name: &str) -> Option<PathBuf> {
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .filter(|pack| pack_is_verified(root, pack, architecture))
+        .filter(|pack| pack_is_verified(root, pack, architecture, catalog))
         .find_map(|pack| {
             let path_text = pack.get("path").and_then(Value::as_str)?;
             let path = pack_path(root, path_text);
@@ -434,16 +474,17 @@ fn resolve_tool(root: &Path, name: &str) -> Option<PathBuf> {
         })
         .or_else(|| {
             let path = root.join("bin").join(format!("{name}{extension}"));
-            (is_runtime_path(root, &path) && is_verified_file(root, &path)).then_some(path)
+            (is_runtime_path(root, &path) && is_verified_file(root, &path, catalog)).then_some(path)
         })
 }
 
 pub fn verified_tool_path(root: &Path, name: &str) -> Option<PathBuf> {
-    let runtime = runtime_root(root);
-    resolve_tool(&runtime, name)
+    let runtime = runtime_root(root, load_selected_root(root).as_deref());
+    let catalog = RuntimeManager::bundled_catalog(root).ok();
+    resolve_tool(&runtime, name, catalog.as_ref())
 }
 
-fn is_verified_file(runtime: &Path, candidate: &Path) -> bool {
+fn is_verified_file(runtime: &Path, candidate: &Path, catalog: Option<&RuntimeCatalog>) -> bool {
     let manifest_path = runtime.join("manifest.json");
     let Some(manifest) = read_bounded_metadata(&manifest_path)
         .ok()
@@ -463,7 +504,7 @@ fn is_verified_file(runtime: &Path, candidate: &Path) -> bool {
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .filter(|pack| pack_is_verified(runtime, pack, architecture))
+        .filter(|pack| pack_is_verified(runtime, pack, architecture, catalog))
         .filter_map(|pack| {
             let path_text = pack.get("path").and_then(Value::as_str)?;
             let path = pack_path(runtime, path_text);
@@ -514,7 +555,10 @@ fn webview2_available(root: &Path) -> bool {
         .any(|path| path.is_dir())
 }
 
-fn runtime_root(root: &Path) -> PathBuf {
+fn runtime_root(root: &Path, selected_runtime: Option<&Path>) -> PathBuf {
+    if let Some(selected) = selected_runtime {
+        return selected.to_path_buf();
+    }
     let candidates = discover_known_roots(root, None);
     candidates
         .iter()
@@ -527,6 +571,7 @@ fn runtime_root(root: &Path) -> PathBuf {
 fn capabilities(
     runtime: &Path,
     manifest: Option<&Value>,
+    catalog: Option<&RuntimeCatalog>,
     adb_path: Option<&PathBuf>,
     appium_path: Option<&PathBuf>,
     scrcpy_path: Option<&PathBuf>,
@@ -538,25 +583,32 @@ fn capabilities(
     let android_recording = device_discovery
         && scrcpy_path.is_some()
         && ANDROID_RECORDING_EXECUTOR_AVAILABLE
-        && declares_capability(runtime, manifest, "android-recording");
+        && declares_capability(runtime, manifest, catalog, "android-recording");
     let farm_replay = device_discovery
         && appium_path.is_some()
         && authorized_device_count > 0
         && ANDROID_FARM_EXECUTOR_AVAILABLE
-        && declares_capability(runtime, manifest, "appium-uiautomator2");
+        && declares_capability(runtime, manifest, catalog, "appium-uiautomator2");
     let native_execution = node_path.is_some()
         && webview2_available
         && NATIVE_EXECUTION_EXECUTOR_AVAILABLE
-        && declares_capability(runtime, manifest, "native-execution");
+        && declares_capability(runtime, manifest, catalog, "native-execution");
     NativeCapabilities {
         device_discovery,
         android_recording,
         farm_replay,
         native_execution,
+        web_recording: false,
+        k6_execution: false,
     }
 }
 
-fn declares_capability(runtime: &Path, manifest: Option<&Value>, capability: &str) -> bool {
+fn declares_capability(
+    runtime: &Path,
+    manifest: Option<&Value>,
+    catalog: Option<&RuntimeCatalog>,
+    capability: &str,
+) -> bool {
     let expected = normalize_tool_name(capability);
     let architecture = manifest
         .and_then(|value| value.get("architecture"))
@@ -567,7 +619,7 @@ fn declares_capability(runtime: &Path, manifest: Option<&Value>, capability: &st
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .filter(|pack| pack_is_verified(runtime, pack, architecture))
+        .filter(|pack| pack_is_verified(runtime, pack, architecture, catalog))
         .any(|pack| {
             ["capabilities", "provides"]
                 .into_iter()
@@ -614,7 +666,7 @@ mod tests {
     #[test]
     fn missing_runtime_does_not_add_unconditional_executor_blockers() {
         let root = temporary_root("missing-runtime");
-        let report = run(&root);
+        let report = run(&root, None);
         let codes = report
             .reasons
             .iter()
@@ -626,6 +678,22 @@ mod tests {
         assert!(!report.components.capabilities.android_recording);
         assert!(!report.components.capabilities.farm_replay);
 
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn runtime_selection_overrides_the_workspace_manifest() {
+        let root = temporary_root("selected-runtime");
+        let workspace_runtime = root.join("runtime-packs");
+        fs::create_dir_all(&workspace_runtime).expect("workspace runtime");
+        fs::write(workspace_runtime.join("manifest.json"), "{}").expect("workspace manifest");
+        let selected = root.join("selected");
+        assert_eq!(runtime_root(&root, Some(&selected)), selected);
+        let report = run(&root, Some(&selected));
+        assert!(report
+            .reasons
+            .iter()
+            .any(|reason| reason.code == "runtime_manifest_missing"));
         let _ = fs::remove_dir_all(root);
     }
 }

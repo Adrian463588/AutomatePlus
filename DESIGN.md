@@ -1,10 +1,12 @@
 # AutomatePlus System Design
 
-Version: 3.0.0
+Version: 3.1.0
 Status: Active implementation contract
 Desktop runtime: Tauri 2 + Rust on Windows x64
 Renderer and sidecar: React/TypeScript with local versioned IPC
 Operating boundary: offline local control plane; explicit user-requested target E2E may access declared websites/APIs
+
+The [Sprint 3.2 workbench contract](specs/native-web-k6-workbench.md) defines the Rust-owned Web and k6 operation, bundled sidecar, catalog-pinned ZIP import and workspace receipts.
 
 ## 1. Decision summary
 
@@ -56,6 +58,10 @@ Runtime-pack SHA-256 uses fixed-size streaming buffers in Rust and Node. Native 
 Topology: Browser migration shell or Tauri window → React renderer → desktopBridge and IPC 1.0 → Rust native host. The host owns SQLite, ADB with a leased serial, loopback Appium/UiAutomator2, device-bound scrcpy, checksum-verified packs, and process cleanup. The bridge also reaches the TypeScript sidecar for IR, selectors, and generators.
 
 The browser shell may persist user-created projects and sessions in browser storage for migration work, but it has no native authority. Tauri is the only release host.
+
+Projects, sessions, and functional API history use local WebView storage. The Rust host owns its SQLite device groups, device leases, and farm evidence. The MCP entrypoint keeps no parallel store. Its bounded NDJSON connection uses a per-grant token on IPv4 loopback and hands one call at a time through native IPC to the workbench. The workbench resolves the authorized saved session and delegates to the same generator or runner used locally. Before external generation, it checks URL components, structured request data, and credential fields for literal secrets. Opaque bodies use secret references. Revoke access, leaving the view, and a changed session each invalidate the grant or its usable scope.
+
+The same workspace root drives the native lock, runtime catalog, and SQLite whether launched by the BAT or directly from an extracted portable package. The configured Runtime Manager root supplies pack files. The bundled catalog supplies their trust metadata. Generic process IPC returns a capability error. Verified native runners alone can start and stop owned processes.
 
 ## 4. Repository modules
 
@@ -157,17 +163,18 @@ The generator creates one project per framework/language. Appium output requires
 
 Missing context is an explicit capability/runtime error. Generated source contains no fixed serial, 4723 fallback, device-specific path, or source duplicate per device. Capability manifests declare supported strategies, parallel-session model, required packs, physical-device requirement, and project prerequisites.
 
+Playwright Python adds a Behave projection that uses its existing ActionIR emitter and the same fresh-browser fixture as pytest. Generated features carry ActionIDs and omit action values. Standalone execution evidence remains separate from native process acceptance.
+
 ### 10.1 Deterministic locator selection and self-healing
 
 Recording adapters preserve every locator observed from the real target and the
 selector engine ranks that evidence with a platform-aware, deterministic score.
-Generation chooses the highest-ranked candidate, while generated Playwright and
-Appium JavaScript/TypeScript projects may retry only the remaining recorded
-candidates in that order. The in-app player uses the same policy. Healing is
-bounded to eight candidates per action, never invents a selector or coordinate,
-and fails closed when no live evidence remains. Other generator languages still
-receive the ranked locator evidence and require their verified framework pack;
-they do not receive an unverified runtime fallback.
+Generation chooses the highest-ranked candidate. Playwright JavaScript and
+TypeScript only resolve a fallback before the action and only when two recorded
+candidates uniquely identify the same element. Assertions use the primary
+locator and preserve the expected result. The existing Appium project and
+in-app player policies remain bounded to recorded candidates. Other generator
+languages receive ranked locator evidence and require their framework runtime.
 
 ## 11. SQLite and evidence
 

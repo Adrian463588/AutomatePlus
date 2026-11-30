@@ -1,0 +1,22 @@
+# Sprint 3 final acceptance checklist
+
+- [x] Strict OpenSpec change validation passed and baseline defects reproduced.
+- [x] Browser verified 198 checks at seven widths. Native Windows WebView2 launch and API screens captured separately.
+- [x] Native folder picker cancellation preserved the workspace draft and restored focus.
+- [ ] Confirm successful folder selection through the Windows dialog.
+- [ ] Exhaustive native control, keyboard, and screen-reader acceptance.
+- [x] Native Runtime Manager checked corrupt and matching test archives, maintained NeedsReview, and verified configured-root behavior.
+- [ ] Install and health-check official runtime packs with reviewed license and checksum metadata.
+- [x] Authored, generated, ran and inspected a real loopback API session in the extracted Windows app. Two loop iterations passed.
+- [x] Browser recorder component captured live fixture actions and generated Playwright TypeScript.
+- [ ] Live Web recording and Web replay through the packaged application.
+- [x] All 27 supported generator combinations passed the generator gate.
+- [ ] Authorized Android recording and verified replay, two-device strategies, leases, cleanup and disconnect.
+- [x] Actual bounded local k6 fixture produced measurements.
+- [x] Packaged MCP discovery, saved-session generation via Inspector, and independent API, scope, cancellation and revocation tests passed.
+- [ ] Live MCP DOM/hierarchy inspection, native Web replay, native k6, and physical farm tool acceptance.
+- [x] Final Rust, TypeScript, security, packaging and same-workstation performance checks ran with evidence.
+- [ ] Resolve measured warm-start regression and verify the acceptance target.
+- [x] Fresh extraction, all hashes, BAT and EXE smoke passed on the Windows 11 workstation with installed WebView2.
+- [ ] Repeat portable smoke on a separate clean Windows host and verify the legacy offline bootstrap installer.
+- [x] Release assets, release notes, remaining blockers, and Ponytail regression evidence reconciled.

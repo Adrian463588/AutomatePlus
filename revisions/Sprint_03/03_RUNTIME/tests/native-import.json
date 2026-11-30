@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "name": "corrupt",
+      "installed": 0,
+      "needsReview": 1
+    },
+    {
+      "name": "matching",
+      "installed": 0,
+      "needsReview": 1
+    }
+  ]
+}

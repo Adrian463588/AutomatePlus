@@ -1,6 +1,6 @@
 {
   "name": "automate-plus",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "private": true,
   "description": "Offline-First Multiplatform Test Automation & Code Generation Platform",
   "author": "AutomatePlus Core Team",
@@ -67,11 +67,13 @@
     "zustand": "^5.0.2"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "0.25.12",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",

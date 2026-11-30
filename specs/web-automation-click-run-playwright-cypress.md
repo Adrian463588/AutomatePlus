@@ -16,8 +16,13 @@ Canonical contracts: SessionIR/ActionIR v2 and native IPC 1.0 remain unchanged.
   evidence and bounded retry policy. No fixed device/port, fake import or fallback.
 - In-app execution requires a real framework runner and local runtime context.
   A generated file or unit mock cannot promote target execution to Verified.
-- SauceDemo and DemoQA are explicit target-online acceptance profiles. Their live
+- SauceDemo, DemoQA, and OrangeHRM are explicit target-online acceptance profiles. Their live
   DOM/network must not be replaced by interception or fabricated target markup.
+- Playwright Python, JavaScript and TypeScript and Cypress JavaScript and TypeScript
+  replay recorded check state and single-select changes using framework controls.
+  Frame, popup and file chooser observations remain blocked for generated replay.
+- The Playwright Python output includes Behave steps from the same action emitter as pytest.
+  The manifest declares the adapter and the generated feature embeds ActionIDs.
 
 ## BDD
 

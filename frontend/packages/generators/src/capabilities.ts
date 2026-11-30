@@ -134,6 +134,9 @@ export function createCapabilityManifest(
     requiresPhysicalDevice: platform === 'android' && framework !== 'robolectric',
     ...(framework === 'appium' && platform === 'android' ? { runtimeContext: APPIUM_RUNTIME_CONTEXT } : {}),
     runnerCommandId: `${framework}.${language}.run`,
+    ...(framework === 'playwright' && language === 'python' && {
+      bdd: { adapter: 'behave', entrypoint: 'features/session.feature', runCommand: 'python -m behave --junit' },
+    }),
     version: '2.1.0',
   };
 

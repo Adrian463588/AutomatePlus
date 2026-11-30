@@ -46,6 +46,69 @@ describe('Polyglot Code Generators', () => {
     updatedAt: Date.now(),
   };
 
+  it('projects the same Playwright actions into executable Behave steps', async () => {
+    const project = await GeneratorFactory.getGenerator('playwright', 'python').generateFullProject(sampleWebSession);
+    const find = (path: string) => project.files.find((file) => file.relativePath === path)?.content;
+    const feature = find('features/session.feature');
+    const definitions = find('features/steps/session_steps.py');
+    const assertionId = sampleWebSession.steps[2].id;
+
+    expect(project.manifest.bdd?.adapter).toBe('behave');
+    expect(feature).toContain('Given I open the saved target');
+    expect(feature).toContain(`Then action ${assertionId} assertVisible`);
+    expect(feature).not.toContain('admin@automateplus.io');
+    expect(definitions).toContain(`@then("action ${assertionId} assertVisible")`);
+    expect(definitions).toContain('expect(page.get_by_test_id("dashboard-title")).to_be_visible()');
+    expect(find('requirements.txt')).toContain('behave==');
+    expect(find('features/environment.py')).toContain('add_cleanup');
+  });
+
+  it('does not heal an assertion against another locator or substitute frame navigation', async () => {
+    const generator = GeneratorFactory.getGenerator('playwright', 'typescript');
+    const assertion = sampleWebSession.steps[2];
+    const project = await generator.generateFullProject({
+      ...sampleWebSession, steps: [...sampleWebSession.steps.slice(0, 2), {
+        ...assertion, locators: [...assertion.locators ?? [], { strategy: 'css', value: '#dashboard-title', score: 50 }],
+      }],
+    });
+    expect(project.files[0].content).toContain('await expect(page.getByTestId("dashboard-title")).toBeVisible()');
+    await expect(generator.generateFullProject({
+      ...sampleWebSession, steps: [{ ...sampleWebSession.steps[1], stepNumber: 1, action: 'waitFor', description: 'browserEvent:iframe' }],
+    })).rejects.toThrow(/recorded browser event/iu);
+  });
+
+  it.each(['javascript', 'typescript'])('awaits the Selenium %s element text assertion', async (language) => {
+    const project = await GeneratorFactory.getGenerator('selenium', language).generateFullProject({
+      ...sampleWebSession,
+      steps: [{ ...sampleWebSession.steps[2], stepNumber: 1, action: 'assertText', expectedValue: 'Dashboard' }],
+    });
+    const entry = project.files.find((file) => file.relativePath === project.entrypoint)?.content;
+    expect(entry).toContain('if (await (await driver.wait(');
+    expect(entry).toContain('.getText() !== "Dashboard"');
+    if (language === 'typescript') {
+      const manifest = project.files.find((file) => file.relativePath === 'package.json');
+      expect(JSON.parse(manifest?.content ?? '{}').devDependencies['@types/selenium-webdriver']).toBe('4.1.28');
+    }
+  });
+
+  it('uses the selected browser and driver for Robot Framework', async () => {
+    const project = await GeneratorFactory.getGenerator('robot', 'robot').generateFullProject(sampleWebSession);
+    const entry = project.files.find((file) => file.relativePath === project.entrypoint)?.content;
+    expect(entry).toContain('Get Environment Variable    AUTOMATEPLUS_BROWSER_EXECUTABLE');
+    expect(entry).toContain('Get Environment Variable    AUTOMATEPLUS_DRIVER_EXECUTABLE');
+    expect(entry).toContain('Create Webdriver    Chrome    options=${options}    service=${service}');
+  });
+
+  it('pins a published Java Playwright artifact and uses the local browser without downloading', async () => {
+    const project = await GeneratorFactory.getGenerator('playwright', 'java').generateFullProject(sampleWebSession);
+    const entry = project.files.find((file) => file.relativePath === project.entrypoint)?.content;
+    const pom = project.files.find((file) => file.relativePath === 'pom.xml')?.content;
+    expect(pom).toContain('<artifactId>playwright</artifactId><version>1.49.0</version>');
+    expect(entry).toContain('PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD');
+    expect(entry).toContain('System.getenv("AUTOMATEPLUS_BROWSER_EXECUTABLE")');
+    expect(entry).toContain('options.setExecutablePath(java.nio.file.Path.of(browserExecutable))');
+  });
+
   const sampleAndroidSession: SessionIR = {
     id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
     projectId: 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22',
@@ -340,7 +403,9 @@ describe('Polyglot Code Generators', () => {
     const generator = GeneratorFactory.getGenerator('puppeteer', 'javascript');
     const project = await generator.generateFullProject(sampleWebSession);
     expect(project.framework).toBe('puppeteer');
-    expect(project.files[0].content).toContain(`import puppeteer from 'puppeteer';`);
+    expect(project.files[0].content).toContain(`import puppeteer from 'puppeteer-core';`);
+    expect(project.files[0].content).toContain('AUTOMATEPLUS_BROWSER_EXECUTABLE');
+    expect(project.files.find((file) => file.relativePath === 'package.json')?.content).toContain('puppeteer-core');
   });
 
   it('should generate valid Selenium WebDriver Python test project', async () => {
